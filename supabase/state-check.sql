@@ -12,7 +12,7 @@
 -- half-applied file shows up as missing rather than as applied.
 --
 -- Regenerate the file list with:  ls supabase/migrations/
--- Last checked against migrations 0001–0030.
+-- Last checked against migrations 0001–0031.
 -- =============================================================================
 
 with c as (
@@ -174,6 +174,12 @@ probe as (
      and exists (select 1 from pg_policies where tablename = 'book'
                                             and policyname = 'book_insert_needs_name')) as m30,
 
+    -- 0031 0021's internals closed to the API by name (B108)
+    (exists (select 1 from p where proname = 'spend_host_night')
+     and not has_function_privilege('authenticated', 'spend_host_night(uuid,uuid)', 'execute')
+     and not has_function_privilege('anon', 'membership_of(uuid,uuid)', 'execute')
+     and not has_function_privilege('authenticated', 'membership_of(uuid,uuid)', 'execute')) as m31,
+
     -- not a migration, but the app is broken without them
     (select count(*) from information_schema.tables
       where table_schema = 'public'
@@ -228,6 +234,7 @@ select v.n,
     (28, '0028 a dashboard invite is Free',            x.m28, 'run supabase/migrations/0028_invite_is_free.sql'),
     (29, '0029 names: your name, and the admin''s seat', x.m29, 'run supabase/migrations/0029_names.sql'),
     (30, '0030 your own name on your seat; a named admin', x.m30, 'run supabase/migrations/0030_your_own_name.sql'),
+    (31, '0031 0021''s internals closed to the API',  x.m31, 'run supabase/migrations/0031_close_membership_internals.sql'),
     (90, 'all fourteen tables present',                  x.tables_ok,     'a migration above is missing — fix those first'),
     (91, 'row-level security on every public table',  x.rls_ok,        'STOP. Some table is readable by anyone. Do not put real money in this project until it is fixed.'),
     (92, 'JWT hook executable by supabase_auth_admin', x.hook_grant_ok, 'run supabase/migrations/0005_watcher_access.sql'),
