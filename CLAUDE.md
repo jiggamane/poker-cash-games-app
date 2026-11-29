@@ -140,9 +140,12 @@ stands. Read them newest first:
   on opening a game. It speaks on Tonight, the pass sheet, the announcement,
   `/late-changes`, `/players`, `/watch` and O1's gate, and nowhere else. The
   server side is `0020_pass_to_a_person.sql`; the 0016 code sheets are gone.
-  **It names the tiers Free / Regular / Full, and since 27 October so does
-  the server** (`0022_tier_names.sql` renamed 0018's pro and club to `full`):
-  one set of names everywhere. Regular has one host night a billing period,
+  **It names the tiers Free / Regular / Full, and so does the server**
+  (`0022_tier_names.sql` renamed 0018's pro and club to `full`): one set of
+  names everywhere. ⚠ The repo said that from 27 October; the LIVE project got
+  0021 and 0022 only on 29 November, with `0031` closing 0021's internals
+  (B108, B113) — run `supabase/state-check.sql` before believing a migration
+  is on the real project. Regular has one host night a billing period,
   counted on the server and checked inside `pass_night` and on opening a night
   (`0021_membership.sql`). `apps/mobile/src/lib/membership.ts` is still the one seam
   every screen reads, fed by `membershipStore.ts` from `my_membership()` and

@@ -387,3 +387,13 @@ select set_config('request.jwt.claims', '', false);
 
 select '--------------------------------------------------' as " ";
 select 'MEMBERSHIP TESTS PASSED' as " ";
+
+-- B108, for 0021: closed to the API by name (0031). The shim grants every new
+-- function to anon and authenticated, as a real project does.
+reset role;
+select expect_text(
+  (select string_agg(f, ', ' order by f) from unnest(array[
+     'membership_of(uuid,uuid)', 'spend_host_night(uuid,uuid)']) as f
+    where has_function_privilege('anon', f, 'execute')
+       or has_function_privilege('authenticated', f, 'execute')),
+  null, 'no internal function of 0021 is callable through the API');

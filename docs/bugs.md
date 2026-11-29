@@ -181,8 +181,10 @@ Seen        27 Nov: the live project has never had 0021 or 0022 applied, and
 Expected    0018's pro and club read as Full until the server is migrated
 Found       checking the live project before a real game
 Locked by   npm run check — planWords.test.ts, "the server's own names for a plan"
-Status      fixed: `tierName()` in planWords.ts. Open: apply 0021 and 0022 to
-            the live project — after a game night, not the day before one
+Status      fixed: `tierName()` in planWords.ts; and 0021, 0022 and 0031
+            applied to the live project on 29 November — the owner's plan and
+            the promo code now read `full`, and 0021's two internals are closed
+            to the API (db:verify, 14_membership.sql)
 ```
 
 ### B112 — the settled night's time is cut off beside its view control
