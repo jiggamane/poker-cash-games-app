@@ -78,6 +78,32 @@ invite or open the link.
 Build numbers increment on Expo's side (`appVersionSource: remote`), so every
 run is a new TestFlight build of version 0.1.0 without touching the repo.
 
+## External testing — submitted 29 November
+
+External group **App friends**; build 4 sent to Beta App Review on 29 November.
+Both older groups, *Team (Expo)* and *test group*, are internal.
+
+What was entered, so the next submission is a copy rather than a rewrite:
+
+- **Sign-in required: unticked.** The app is fully usable signed out (a night,
+  the demo night, the calculator), so the reviewer needs no account. If Apple
+  ever asks for one, the answer is `app-store-launch.md` D3 — a review-only
+  account made on the server, nothing in the app.
+- **Privacy Policy URL:** `https://jiggamane.github.io/poker-cash-games-app/privacy.html`.
+- **What to Test** (per build — paste again on each new one):
+  > Run a night: seat players, record buy-ins and rebuys, count the chips at the
+  > end, and settle. Check that the figures and the "who pays whom" list are
+  > right, and tell us about anything confusing or cut off on your phone.
+- **Review Notes:** that it is a scorekeeper for a private home game — no money
+  moves through it, no bets, no stakes, no payments; no sign-in needed; first
+  launch opens on an example night; the calculator under Tools is hand odds as
+  a learning aid.
+
+**When it is approved:** App friends → turn on **Public Link** with a tester
+limit, and **Automatically distribute builds**, then send the link. Friends get a
+Full plan with the promo code at sign-in, which needs `pokerclub://auth-callback`
+on Supabase's Redirect URLs (above, *Known gaps*).
+
 ## Known gaps in these builds
 
 Fine for friends, not yet for a public link — `app-store-launch.md` §2 has the
