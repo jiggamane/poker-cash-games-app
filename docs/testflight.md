@@ -101,8 +101,9 @@ What was entered, so the next submission is a copy rather than a rewrite:
 
 **When it is approved:** App friends → turn on **Public Link** with a tester
 limit, and **Automatically distribute builds**, then send the link. Friends get a
-Full plan with the promo code at sign-in, which needs `pokerclub://auth-callback`
-on Supabase's Redirect URLs (above, *Known gaps*).
+Full plan with the promo code at sign-in, and `pokerclub://auth-callback` is on Supabase's
+Redirect URLs (checked 29 November: a dead token sent with it as `redirect_to`
+comes back to it; an unlisted one falls back to `http://localhost:3000`).
 
 ## Known gaps in these builds
 
