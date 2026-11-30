@@ -156,7 +156,7 @@ export default function SignIn() {
           <Text style={[styles.lede, { color: t.text }]}>We sent a link to {typed}.</Text>
           <Text style={[styles.note, { color: t.muted }]}>Open it on this phone.</Text>
           <Button label="Use a different email" variant="secondary" onPress={differentEmail} />
-          {error !== null && <Text style={[styles.note, { color: t.loss }]}>{error}</Text>}
+          {error !== null && <Text style={[styles.note, { color: t.red }]}>{error}</Text>}
           <RedirectNote url={redirect} />
         </View>
       </Sheet>
@@ -181,9 +181,9 @@ export default function SignIn() {
             <Text style={[styles.fieldLabel, { color: t.muted }]}>Promo code (optional)</Text>
             <Input value={code} onChangeText={setCode} placeholder="" accessibilityLabel="Promo code" autoCapitalize="characters" />
           </View>
+          {error !== null && <Text style={[styles.note, { color: t.red }]}>{error}</Text>}
           <Text style={[styles.note, { color: t.muted }]}>A promo code gives you Full. Without one you start on Free.</Text>
           <Button label="Use a different email" variant="secondary" onPress={differentEmail} />
-          {error !== null && <Text style={[styles.note, { color: t.loss }]}>{error}</Text>}
           <RedirectNote url={redirect} />
         </View>
       </Sheet>
@@ -214,7 +214,7 @@ export default function SignIn() {
           />
         </View>
         <Text style={[styles.note, { color: t.muted }]}>We’ll email you a link. No password.</Text>
-        {error !== null && <Text style={[styles.note, { color: t.loss }]}>{error}</Text>}
+        {error !== null && <Text style={[styles.note, { color: t.red }]}>{error}</Text>}
         <RedirectNote url={redirect} />
       </View>
     </Sheet>

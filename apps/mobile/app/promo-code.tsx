@@ -56,7 +56,7 @@ export default function PromoCode() {
             focused && styles.focused,
           ]}
         />
-        {error !== null && <Text style={[styles.note, { color: t.loss }]}>{error}</Text>}
+        {error !== null && <Text style={[styles.note, { color: t.red }]}>{error}</Text>}
       </View>
     </Sheet>
   );

@@ -139,6 +139,24 @@ one was not: the rule at the top of this file is the one that worked. See the
 `B77` note under **where the check went** below for the one thing the merge did
 have to adjudicate.*
 
+### B116 — a second account signing in sent the first account's nights up as its own
+
+```
+Screen      none — the send queue, after Settings → Sign out and a new Sign in
+Seen        30 Nov, mapping every sign-in case: the queue does not record who
+            filled it, so account B signing in on a phone with account A's
+            unsent nights drained them under B — `ensureBook` matched by group
+            name, found none of B's, and made B a book holding A's nights.
+            Nothing on screen said so. Also: Sign out was `global`, signing the
+            account out on every other phone
+Expected    another account's nights are never sent without the person saying so
+Found       reading the code for the owner's sign-in review, not on a phone
+Locked by   npm run check — durability.test.ts, "another account signing in on
+            a phone with nights unsent" (held, then kept, then added)
+Status      fixed: `queueOwner.ts` holds the queue and `/other-account` asks
+            (owner: "ask first"); Sign out is `scope: 'local'`
+```
+
 ### B115 — the calculator's New hand icon takes a header line of its own
 
 ```

@@ -3693,3 +3693,50 @@ swallowed taps on the sheet's first 26 points (pointer events, `ui-odds`); the
 bar's narrow half collapsed to a zero basis on the web and left *Fix* off the
 edge (`label-out-of-its-control`); the audit measured at a NaN scale because
 its fake viewport has no width (`scale.ts` falls back).
+
+## Sign-in and opening an account — every case (30 November)
+
+Owner, 30 November: *work through the whole sign-in and registration process
+for all cases; users see only the texts necessary and never get confused about
+what to do.* Four decisions of theirs, the same day:
+
+- **Anyone may open an account with an email alone**, and starts on **Free**.
+  A **promo code** (the owner's word for it) makes it Full. Before, an address
+  with no account met "Got a code? Type it here." and nothing else.
+- **A promo code on an existing account** is typed on **Your plan → Have a
+  promo code?** (`/promo-code`).
+- **Another account's unsent nights are asked about, not sent** — `queueOwner.ts`
+  and `/other-account`.
+- The sign-in code is a **promo code**; the seat one stays an **invite code**.
+
+| # | Who | What they see now |
+|---|---|---|
+| 1 | Has an account, any phone | Settings → **Sign in** → Email → **Email me a link** → *Check your email · We sent a link to … · Open it on this phone.* → tap the link → *Signed in* → home. |
+| 2 | New, with a promo code | Sign in → Email → **Email me a link** → **Create an account** · *There's no account for … yet.* · Promo code (optional) → **Create account** → Check your email → link → *Your name* → home, on Full. |
+| 3 | New, no code | The same, leaving the code empty → Free. |
+| 4 | Typo in the address | Step 3 shows the address back — *There's no account for … yet* — with **Use a different email**. |
+| 5 | Left before opening the link | Settings: *Waiting for you · Open the link we sent to … to finish.* and **Send the link again**, which opens the sheet on *Check your email* for that address. Sending again never asks for the code twice. |
+| 6 | Claimed a seat / watching, no account | Settings: *You have no account on this phone yet. Sign in to keep your seat if you change phones.* Opening an account from here keeps the seat (the anonymous account becomes theirs). |
+| 7 | Has an account, given a code later | Your plan → **Have a promo code?** → **Use code**. |
+| 8 | Link expired, used, or opened elsewhere | *This link doesn't work any more · Each link works once, and not for long.* → **Send a new link**. |
+| 9 | No signal / too many emails | *No answer from the server, so no email has gone out…* / *Too soon after the last one…* — the bar counts down. |
+| 10 | Another account's nights on the phone | After sign-in: **Nights from another account** — *Add them to my account* or *Keep them on this phone* (nothing is sent until that account signs in here again). Settings says *Not sent* until answered. |
+| 11 | Signing out | This phone only (it signed the account out everywhere before). |
+| 12 | Watch link with no signal | *No connection · Open the link again when you have signal.* (it said the link wasn't live). |
+
+**Gone from every screen a person reads:** the redirect address and the
+Supabase dashboard path under it (development builds only now — reversing
+B86, test in `authLink.test.ts`), *IF THE BUTTON DOES NOTHING* and its paragraph,
+and Supabase's own sentences — every failure goes through `explainSignInError`
+(`signInLink.ts`, tested), which ends in *Something went wrong. Try again in a
+minute.* rather than the server's words.
+
+**⚠ Draft copy, the owner's to confirm** — every sentence in the table is new
+or reworded on 30 November, none is from a board. Two things this repo cannot
+see: the wording of Supabase's own *confirm your email* mail for a new account
+(set in the dashboard, Authentication → Emails), and whether that mail reads
+well beside *We sent a link to …*.
+
+**Not seen on a phone yet.** The web build cannot open a `pokerclub://` link,
+so the last step of every case — the link landing — is held only by the unit
+tests and the live redirect check of 29 November.
