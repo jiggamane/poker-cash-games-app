@@ -1,5 +1,6 @@
 import * as Linking from 'expo-linking';
 import { supabase } from './supabase';
+import { collapseEmptyHost } from './redirectUrl';
 
 /**
  * Where the sign-in email should send the host back to.
@@ -12,9 +13,13 @@ import { supabase } from './supabase';
  * Linking.createURL() returns whatever is correct for how the app is running
  * right now: an exp:// URL pointing at the dev server in Expo Go, and
  * pokerclub:// in a real build. One call, both environments, no branching.
+ *
+ * B117: in a build that is `pokerclub:///auth-callback` — three slashes — which
+ * the allow-list's `pokerclub://auth-callback` does not match, so every link
+ * went to the Site URL. `collapseEmptyHost` gives the listed form.
  */
 export function authRedirectUrl(): string {
-  return Linking.createURL('/auth-callback');
+  return collapseEmptyHost(Linking.createURL('/auth-callback'));
 }
 
 /**
