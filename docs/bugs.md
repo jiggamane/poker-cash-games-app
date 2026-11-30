@@ -139,6 +139,35 @@ one was not: the rule at the top of this file is the one that worked. See the
 `B77` note under **where the check went** below for the one thing the merge did
 have to adjudicate.*
 
+### B117 — every sign-in link from a build went to localhost:3000
+
+```
+Seen        30 Nov, owner: the email arrives, the link does not work
+Expected    the tap opens the app on /auth-callback, signed in
+Actual      auth logs: /otp 200 and /verify 303 "login", both with
+            referer http://localhost:3000 — the redirect the app asked for
+            was not on the allow-list, so the Site URL was substituted
+Cause       Linking.createURL('/auth-callback') in a standalone build returns
+            pokerclub:///auth-callback (empty host, path keeps its slash —
+            expo-linking 58 createURL.js). The allow-list has
+            pokerclub://auth-callback. Glob match fails, silently.
+Fix         authRedirectUrl() collapses the empty host: redirectUrl.ts
+Locked by   npm run check — redirectUrl.test.ts
+```
+
+**The 29 November check that called this fixed tested the wrong string.** It
+sent `pokerclub://auth-callback` by hand as `redirect_to` and saw it honoured,
+which proved the list holds that entry — not that the app asks for it. The app
+never did. The way to check this is the one `docs/email-templates/README.md`
+already names: read `redirect_to` in a delivered mail, or the address the
+sign-in sheet prints on itself, and compare it to the list character for
+character. Adding `pokerclub:///auth-callback` to the list as well would also
+have worked; fixing the app means one entry covers it.
+
+The share and invite links (`/watch`, `/claim`) are built the same way and are
+also triple-slashed. They open fine — no allow-list sits between them and the
+phone — so they were left alone.
+
 ### B116 — a second account signing in sent the first account's nights up as its own
 
 ```
