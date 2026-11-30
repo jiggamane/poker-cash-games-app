@@ -166,8 +166,14 @@ export function isNotInvited(error: unknown): boolean {
  * for the whole email sign-in and not a code. What it sends is the link.
  */
 
+/*
+ * THIS PHONE ONLY (30 November). supabase-js signs out `global` by default,
+ * which revoked the account's sign-in on every other phone too — a host signing
+ * out of a friend's phone was signed out of their own. Nobody reading "Sign
+ * out" in Settings expects that.
+ */
 export async function signOut(): Promise<void> {
-  const { error } = await supabase.auth.signOut();
+  const { error } = await supabase.auth.signOut({ scope: 'local' });
   if (error) throw error;
 }
 

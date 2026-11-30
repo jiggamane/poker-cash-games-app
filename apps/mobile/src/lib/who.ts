@@ -24,7 +24,17 @@ export type Who =
   /** No session at all. Playing signed out is supported on purpose. */
   | { kind: 'nobody' }
   /** A key from a share link or a claimed seat. Reads; never writes. */
-  | { kind: 'anonymous' }
+  | {
+      kind: 'anonymous';
+      /**
+       * An address this phone asked to become an account with and has not
+       * confirmed yet — Supabase's `new_email`. Null for a plain watcher or
+       * claimed seat. The phone is still anonymous until the link is opened,
+       * so this is what lets Settings and Sign in say "finish" rather than
+       * start a person over (30 November).
+       */
+      pendingEmail: string | null;
+    }
   /** An account, reached by the magic link. The only one that can send. */
   | { kind: 'person'; email: string | null };
 
@@ -41,7 +51,10 @@ export type Who =
  */
 export function whoIs(session: Session | null): Who {
   if (session === null) return { kind: 'nobody' };
-  if (session.user.is_anonymous === true) return { kind: 'anonymous' };
+  if (session.user.is_anonymous === true) {
+    const pending = session.user.new_email ?? '';
+    return { kind: 'anonymous', pendingEmail: pending === '' ? null : pending };
+  }
   const email = session.user.email ?? '';
   return { kind: 'person', email: email === '' ? null : email };
 }

@@ -65,6 +65,11 @@ export interface AccountFacts {
   backup: BackupState | null;
   /** Null until somebody taps Connection. */
   probe: Probe | null;
+  /**
+   * The queue belongs to another account (`queueOwner.ts`): its email, or
+   * null for an owner with none on record. Undefined when it does not.
+   */
+  heldFor?: string | null;
 }
 
 export interface AccountLine {
@@ -78,19 +83,22 @@ export interface AccountLine {
   wrong: boolean;
 }
 
-/** Verbatim from Settings, where it was the signed-out note. */
-const SIGN_IN =
-  'Sign in to keep a copy on the server, so a night survives a lost phone and other people can ' +
-  'watch it. Nothing recorded so far is lost either way — it is queued and sent the moment you do.';
-
 /**
- * NEW COPY. There was no string for this state because nothing in the app
- * believed the state existed: a watcher's phone answered "signed in" and was
- * handed the host's controls.
+ * Owner, 30 November: the sign-in screens say only what a person needs to act.
+ * Both lines used to be three clauses long and explained the queue; what a
+ * person can do about it is one thing, and it is the whole sentence now.
  */
-const WATCHER =
-  'This phone holds a watch link or a claimed seat, not an account — it can read somebody ' +
-  'else’s night, and it cannot keep your own. Sign in to put your nights on the server.';
+const SIGN_IN = 'Sign in to keep a copy of your nights on the server.';
+
+/** A watch link or a claimed seat, and no email behind it. */
+const WATCHER = 'You have no account on this phone yet. Sign in to keep your seat if you change phones.';
+
+/** An account asked for and not yet confirmed — `Who.pendingEmail`. */
+const pendingLine = (email: string): string => `Open the link we sent to ${email} to finish.`;
+
+/** Another account's nights are queued here and the person signed in has not said what to do. */
+const heldLine = (email: string | null): string =>
+  `Nights recorded under ${email ?? 'another account'} are waiting on this phone.`;
 
 /** Verbatim from Settings, where it was the not-configured note. */
 const NO_SERVER = 'No server is configured for this build, so nothing leaves the phone.';
@@ -105,7 +113,7 @@ const NO_SERVER = 'No server is configured for this build, so nothing leaves the
  * opposite order and drew all three at once.
  */
 export function accountLine(facts: AccountFacts): AccountLine {
-  const { configured, loading, who, backup, probe } = facts;
+  const { configured, loading, who, backup, probe, heldFor } = facts;
 
   if (!configured) {
     return { where: 'Saved on this phone', detail: NO_SERVER, trouble: null, wrong: false };
@@ -133,6 +141,10 @@ export function accountLine(facts: AccountFacts): AccountLine {
      things at once. */
   const trouble = waiting === null || waiting === 0 ? null : (backup?.lastError ?? null);
 
+  if (who.kind === 'anonymous' && who.pendingEmail !== null) {
+    return { where: 'Waiting for you', detail: pendingLine(who.pendingEmail), trouble: null, wrong: false };
+  }
+
   if (who.kind !== 'person') {
     const detail = who.kind === 'anonymous' ? WATCHER : SIGN_IN;
     /*
@@ -147,6 +159,11 @@ export function accountLine(facts: AccountFacts): AccountLine {
      * and comes back with it.
      */
     return { where: onPhone(waiting), detail, trouble: null, wrong: false };
+  }
+
+  /* Nothing moves until the person signed in says whose nights these are. */
+  if (heldFor !== undefined && (waiting ?? 0) > 0) {
+    return { where: 'Not sent', detail: heldLine(heldFor), trouble: null, wrong: false };
   }
 
   /* Not asked yet. The one string that must never be optimistic. */

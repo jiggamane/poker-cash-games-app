@@ -45,7 +45,7 @@ export default function YourName() {
   function close() {
     if (required) {
       clearMemberships();
-      void supabase.auth.signOut();
+      void supabase.auth.signOut({ scope: 'local' });
     }
     router.back();
   }
@@ -88,7 +88,7 @@ export default function YourName() {
           onBlur={() => setFocused(false)}
           autoCapitalize="words"
           autoFocus={required}
-          maxLength={60}
+          maxLength={40}
           returnKeyType="done"
           onSubmitEditing={() => {
             if (!empty && !saving) void save();

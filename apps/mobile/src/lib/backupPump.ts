@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
-import { drain, syncStatus } from './sync';
+import { drain, heldFor, syncStatus } from './sync';
 import { nextWake } from './retrySchedule';
 import { isSupabaseConfigured, supabase } from './supabase';
 import { canSend } from './who';
@@ -79,7 +79,10 @@ export function useBackupPump(): void {
       if (!alive) return;
 
       const { waiting } = await syncStatus().catch(() => ({ waiting: 0, lastError: null }));
-      const wait = nextWake({ waiting, canSend: isSupabaseConfigured && signedIn === true }, attempt);
+      /* Another account's nights, held (`queueOwner.ts`): nothing will send
+         until somebody answers, so a timer would only wake to do nothing. */
+      const held = (await heldFor().catch(() => undefined)) !== undefined;
+      const wait = nextWake({ waiting, canSend: isSupabaseConfigured && signedIn === true && !held }, attempt);
       if (wait === null) {
         attempt = 0;
         return;

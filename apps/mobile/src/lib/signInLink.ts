@@ -119,3 +119,25 @@ export function explainLinkFailure(e: unknown): string | null {
 
   return null;
 }
+
+/**
+ * EVERY SIGN-IN FAILURE, IN THE APP'S OWN WORDS — owner, 30 November: a person
+ * signing in never reads Supabase's sentences, and never a dashboard path.
+ * Sending failures first (above), then the few refusals a person can act on,
+ * then one plain line for everything else. Pure, so it is tested.
+ */
+export const PROMO_DOES_NOT_WORK = 'That promo code doesn’t work. Check it with whoever gave it to you.';
+export const PROMO_ALREADY_USED = 'You’ve already used this promo code.';
+export const EMAIL_HAS_ACCOUNT = 'That address already has an account. Go back and choose Email me a link.';
+export const SOMETHING_WRONG = 'Something went wrong. Try again in a minute.';
+
+export function explainSignInError(e: unknown): string {
+  const sending = explainLinkFailure(e);
+  if (sending !== null) return sending;
+  const raw = e instanceof Error ? e.message : String(e);
+  const code = typeof e === 'object' && e !== null ? ((e as { code?: string }).code ?? '') : '';
+  if (/does not open anything/i.test(raw)) return PROMO_DOES_NOT_WORK;
+  if (/already been used on this account/i.test(raw)) return PROMO_ALREADY_USED;
+  if (code === 'email_exists' || /already (been )?registered/i.test(raw)) return EMAIL_HAS_ACCOUNT;
+  return SOMETHING_WRONG;
+}

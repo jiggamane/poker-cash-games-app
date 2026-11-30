@@ -1,5 +1,5 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { router } from 'expo-router';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { router, useFocusEffect } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../src/components/Text';
 import { Screen } from '../src/components/Screen';
@@ -45,14 +45,25 @@ export default function YourPlan() {
 
   useEffect(() => {
     let live = true;
-    void myPlan()
-      .then((p) => live && setPlan(p))
-      .catch(() => live && setPlan({ plan: 'free', source: null, endsAt: null }));
     void storePlans().then((p) => live && setPlans(p));
     return () => {
       live = false;
     };
   }, []);
+
+  /* Read on every focus, not once: a promo code spent on the sheet over this
+     screen changes the plan, and closing it lands back here (30 November). */
+  useFocusEffect(
+    useCallback(() => {
+      let live = true;
+      void myPlan()
+        .then((p) => live && setPlan(p))
+        .catch(() => live && setPlan({ plan: 'free', source: null, endsAt: null }));
+      return () => {
+        live = false;
+      };
+    }, []),
+  );
 
   const meId = night?.meId;
   const me = club?.members.find((m) => m.id === meId);
@@ -174,6 +185,17 @@ export default function YourPlan() {
               />
             </Card>
           </>
+        )}
+
+        {/* ── a promo code, for an account that already exists (owner, 30 November) ── */}
+        {!(plan.plan === 'full' && plan.endsAt === null) && (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push('/promo-code')}
+            style={({ pressed }) => [styles.quiet, { opacity: pressed ? 0.6 : 1 }]}
+          >
+            <Text style={[styles.quietLabel, { color: t.text }]}>Have a promo code?</Text>
+          </Pressable>
         )}
 
         {/* ── the store's line and Restore, wherever money is paid ── */}

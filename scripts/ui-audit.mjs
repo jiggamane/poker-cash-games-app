@@ -113,6 +113,8 @@ const ROUTES = [
   '/delete-account', '/your-name', '/seat-name',
   // Your plan and its change sheet (the full board's `plan-*`, 27 November).
   '/plan', '/plan-change',
+  // A promo code on an existing account, and another account's nights (30 November).
+  '/promo-code', '/other-account',
 ];
 
 /*
@@ -1294,7 +1296,7 @@ const SHEET_ROUTES = [
   '/sign-in', '/member', '/hand-over', '/nudge', '/new-group', '/new-night', '/invite',
   '/end-time', '/pass-game', '/late-changes', '/situation', '/table-rules', '/booster',
   '/pick-tool', '/delete-account', '/your-name', '/seat-name',
-  '/plan-change',
+  '/plan-change', '/promo-code', '/other-account',
 ];
 
 /**

@@ -13,7 +13,7 @@ import { moneyColor, useTheme } from '../src/design/useTheme';
 import { radius, space, tabular, type } from '../src/design/tokens';
 import { claimedSeat } from '../src/lib/identity';
 import { openShareLink } from '../src/lib/shareLink';
-import { watchedSessionId } from '../src/lib/supabase';
+import { isNoAnswer, watchedSessionId } from '../src/lib/supabase';
 import { hasEnded, useWatchedNight, type WatchedNight } from '../src/lib/watchNight';
 import { timingOf } from '../src/lib/seatClock';
 
@@ -48,6 +48,8 @@ export default function Watch() {
   const { session: asked, t: token } = useLocalSearchParams<{ session?: string; t?: string }>();
   const [sessionId, setSessionId] = useState<string | null>(asked ?? null);
   const [resolving, setResolving] = useState(asked === undefined);
+  /* No signal when the link was opened — not the link's fault (30 November). */
+  const [offline, setOffline] = useState(false);
   const [me, setMe] = useState<PlayerId | null>(null);
 
   useEffect(() => {
@@ -64,7 +66,10 @@ export default function Watch() {
     const resolve =
       token === undefined
         ? watchedSessionId()
-        : openShareLink(token).catch(() => null);
+        : openShareLink(token).catch((e: unknown) => {
+            if (isNoAnswer(e)) setOffline(true);
+            return null;
+          });
 
     void resolve
       .then((id) => {
@@ -99,6 +104,7 @@ export default function Watch() {
    * server already refuses in one shape (S80, `0009_invite_privacy.sql`); this
    * is the screen keeping that promise rather than reporting what it was told.
    */
+  if (offline && sessionId === null) return <Offline />;
   if (sessionId === null || night === null) return <Refused detail={error} />;
 
   return <Night night={night} me={me} />;
@@ -128,6 +134,18 @@ function Checking() {
  * URL is as enumerable as a ten-character code. It goes to the console for a
  * developer and nowhere near the screen.
  */
+/** The link may be fine; the phone could not reach the server to open it. */
+function Offline() {
+  const t = useTheme();
+  return (
+    <Screen title="No connection" backTo="the club">
+      <Text style={[styles.refusedBody, { color: t.muted }]}>
+        Open the link again when you have signal.
+      </Text>
+    </Screen>
+  );
+}
+
 function Refused({ detail }: { detail: string | null }) {
   const t = useTheme();
   if (detail !== null && __DEV__) console.warn('watch: refused —', detail);

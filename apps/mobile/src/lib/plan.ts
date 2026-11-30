@@ -77,3 +77,62 @@ export async function resendConfirmation(email: string, redirectTo: string): Pro
   if (error) throw error;
 }
 
+
+/**
+ * OPEN AN ACCOUNT — owner, 30 November: anybody may, with an email alone, and
+ * starts on Free; a promo code makes it Full. Replaces `startWithCode` as what
+ * the sign-in sheet calls.
+ *
+ * The account is the one this phone already holds when it holds one — the
+ * anonymous key from a claimed seat or a watch link — so a member keeps every
+ * seat they claimed: the email is attached to it, and Supabase mails a link to
+ * confirm. Until that link is opened the phone is still anonymous with a
+ * pending address (`Who.pendingEmail`), and calling this again just sends the
+ * link again.
+ *
+ * The code is checked before anything is made, so a typo costs a retype. It is
+ * spent last, and a code already on this account is not an error here: that is
+ * a person sending the link a second time.
+ */
+export async function openAccount(email: string, code: string | null, redirectTo: string): Promise<void> {
+  const promo = code === null || code.trim() === '' ? null : code.trim();
+  /* The same person asking for the link again: this phone already asked to
+     become `email` and has not confirmed it yet. */
+  const { data: before } = await supabase.auth.getSession();
+  const again =
+    before.session?.user.is_anonymous === true &&
+    (before.session.user.new_email ?? '').toLowerCase() === email.trim().toLowerCase();
+
+  if (promo !== null && !again) {
+    const { data: opens, error: askError } = await supabase.rpc('promo_code_opens', { code: promo });
+    if (askError) throw askError;
+    if (opens !== true) throw new Error(CODE_OPENS_NOTHING);
+  }
+
+  if (before.session === null) {
+    const { error } = await supabase.auth.signInAnonymously();
+    if (error) throw error;
+  }
+
+  const { error: emailError } = await supabase.auth.updateUser({ email: email.trim() }, { emailRedirectTo: redirectTo });
+  if (emailError) throw emailError;
+
+  if (promo !== null) {
+    await redeemPromoCode(promo).catch((e: unknown) => {
+      /* Spent on this account the first time round: not a failure. */
+      const raw = e instanceof Error ? e.message : String(e);
+      if (again && /already been used on this account|does not open anything/i.test(raw)) return;
+      throw e;
+    });
+  }
+}
+
+/**
+ * Spend a promo code on the account signed in — Your plan's "Have a promo
+ * code?" (owner, 30 November), for a person who already has an account and
+ * so never sees the field on the sign-in sheet.
+ */
+export async function redeemPromoCode(code: string): Promise<void> {
+  const { error } = await supabase.rpc('redeem_promo_code', { code: code.trim() });
+  if (error) throw error;
+}

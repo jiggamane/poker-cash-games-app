@@ -4,207 +4,142 @@ import { Text, TextInput } from '../src/components/Text';
 import { Button } from '../src/components/Button';
 import { Sheet } from '../src/components/Sheet';
 import { useTheme } from '../src/design/useTheme';
-import { L, T, z } from '../src/design/scale';
+import { L, z } from '../src/design/scale';
 import { authRedirectUrl } from '../src/lib/authLink';
 import {
   RESEND_WAIT_SECONDS,
-  explainLinkFailure,
+  explainSignInError,
   isThrottled,
   secondsUntilResend,
   waitSecondsIn,
 } from '../src/lib/signInLink';
-import {
-  explainServerError,
-  isNotInvited,
-  isSupabaseConfigured,
-  sendSignInLink,
-} from '../src/lib/supabase';
-import { resendConfirmation, startWithCode } from '../src/lib/plan';
+import { isNotInvited, isSupabaseConfigured, sendSignInLink } from '../src/lib/supabase';
+import { openAccount } from '../src/lib/plan';
+import { useSession } from '../src/lib/useSession';
 
 /**
- * The host signs in, with a link and only a link.
+ * SIGN IN, AND OPENING AN ACCOUNT — one sheet, three steps (owner, 30
+ * November: "users see only the texts necessary and never get confused about
+ * what to do"). `docs/screens.md` § *Sign-in, 30 November* has every case.
  *
- * A link rather than a password: the app is opened at a kitchen table, often
- * one-handed, and a password is one more thing to have forgotten since last
- * month. This is the only sign-in in the product — players are names the host
- * types, and watchers hold a link of their own.
+ *   email    the address, and "Email me a link". An address with an account
+ *            gets a sign-in link.
+ *   new      an address with no account: "Create an account", with an
+ *            optional promo code. Anybody may open one and starts on Free; a
+ *            promo code makes it Full (owner, 30 November — this replaced a
+ *            sheet whose only way on was a code nobody without one could get).
+ *            The address is shown back, so a typo is seen here and not after
+ *            an email to nowhere.
+ *   sent     "Check your email", and the one thing to do: open it on this
+ *            phone. "Send another link" repeats whichever of the two it was.
  *
- * THE CODE FIELD HAS GONE, and this is the note that keeps it gone. B66 put a
- * six-digit field on the second stage and argued for it well: a link has to be
- * agreed on by four separate systems and three of them refuse silently, so a
- * screen whose only exit is that link has no way out of any of them. All true.
- * What the argument missed is that this project has never sent a code.
- * `{{ .Token }}` reaches the mail only once custom SMTP is on and the template
- * in the dashboard has been replaced by hand — step 4 of
- * `docs/auth-test-period.md`, not done — and until then Supabase's stock
- * magic-link mail carries a link and nothing else. So the sheet said "a link
- * and a six-digit code are on their way", and a host holding an email with no
- * digits in it read that as the app being broken before they had got in. A
- * fallback nobody wired up is worse than no fallback: it spends the one screen
- * a locked-out host is looking at on an instruction that cannot be followed.
+ * A phone part-way into an account — it asked, and the link has not been
+ * opened (`Who.pendingEmail`) — opens straight on `sent` for that address, so
+ * coming back here finishes the account rather than starting it again.
  *
- * WHAT CARRIES THE WEIGHT INSTEAD, because the dead-end is a real risk and
- * removing the code does not make it not one. Three things, and none of them
- * depends on a dashboard setting nobody has touched:
- *
- *   - **The address in the mail, written out as text.** The email prints
- *     `{{ .ConfirmationURL }}` under the button as well as inside it, and that
- *     https address pasted into a browser on the same phone is the same hop —
- *     Supabase verifies the token and redirects to the app itself. It survives
- *     a stripped anchor, a plain-text view and a corporate gateway, which are
- *     the three ways a button arrives dead.
- *   - **The redirect this build asks for**, printed below, which is the only
- *     diagnosis of the silent failure — an address not on the project's
- *     allow-list is not refused, it is quietly swapped for the Site URL.
- *   - **A second email, and a wait that is visible before it is spent.**
- *     Throttling is the failure that got more likely when the code went, so the
- *     button counts down rather than letting a locked-out host meet a 429.
+ * WHAT IS NOT HERE ANY MORE, and why:
+ *   - The redirect address and the dashboard path under it (B86) — developer
+ *     text on every phone. It is shown in development builds only;
+ *     `pokerclub://auth-callback` was checked on the live project on 29
+ *     November (`docs/testflight.md`).
+ *   - "IF THE BUTTON DOES NOTHING" (B88). A paragraph about pasting the
+ *     email's text into a browser, read by everybody to help almost nobody.
+ *   - Supabase's own sentences. Every failure is `explainSignInError`'s.
+ * B66, B86 and B88 in `docs/bugs.md` are the history of each.
  */
 export default function SignIn() {
   const t = useTheme();
+  const { who } = useSession();
+  const pending = who.kind === 'anonymous' ? who.pendingEmail : null;
+
   const [email, setEmail] = useState('');
-  const [stage, setStage] = useState<'email' | 'sent'>('email');
+  const [code, setCode] = useState('');
+  const [stage, setStage] = useState<'email' | 'new' | 'sent'>('email');
+  /* Which email "Send another link" repeats: a sign-in link, or the account's confirmation. */
+  const [via, setVia] = useState<'link' | 'account'>('link');
   /*
-   * When another email may be asked for, and how long that wait was.
-   *
-   * TWO NUMBERS RATHER THAN A TIMESTAMP, because the wait has two sources and
-   * they do not agree. An email that went out starts our own 60-second floor;
-   * a 429 starts whatever the server said in the refusal, which can be longer
-   * and is the only figure that is actually true. Keeping the length beside
-   * the start is what lets the second one replace the first without the button
-   * lying about how long is left.
+   * When another email may be asked for, and how long that wait was — two
+   * numbers, because our 60-second floor and the server's 429 disagree and the
+   * server's is the true one.
    */
   const [cooldown, setCooldown] = useState<{ from: number; seconds: number } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  /*
-   * THE OTHER WAY IN — 0018, `docs/accounts-roadmap.md` Stage 1.
-   *
-   * An address the server does not know used to be the end of this sheet: a
-   * sentence saying the host has to add you. Now a group can be started by
-   * anybody whose account has a plan, and a friend's plan arrives as a code —
-   * so the refusal opens a field for one. With a code, the account is made on
-   * this phone (the anonymous one it already holds, if it holds one, so a
-   * member keeps every seat they claimed) and the email is attached to it;
-   * what arrives in the inbox is a confirmation link, and it lands on
-   * `/auth-callback` exactly as a sign-in link does.
-   *
-   * `via` remembers which of the two sent the mail, because "Send another
-   * link" has to repeat the same one: a sign-in link to an address with no
-   * account would only be refused again.
-   */
-  const [needsCode, setNeedsCode] = useState(false);
-  const [code, setCode] = useState('');
-  const [via, setVia] = useState<'link' | 'code'>('link');
-  const codeOk = code.trim().length >= 4;
 
-  const emailOk = /\S+@\S+\.\S+/.test(email.trim());
+  /* Part-way into an account: open on the step that finishes it. */
+  useEffect(() => {
+    if (pending === null) return;
+    setEmail(pending);
+    setVia('account');
+    setStage('sent');
+  }, [pending]);
+
+  const typed = email.trim();
+  const emailOk = /\S+@\S+\.\S+/.test(typed);
   const redirect = isSupabaseConfigured ? authRedirectUrl() : '';
   const wait = useCountdown(cooldown);
   const cooling = wait > 0;
 
-  async function send() {
+  /* One wrapper for every send: the busy flag, the error in our words, and a throttle that starts the clock. */
+  async function attempt(run: () => Promise<void>, then: () => void) {
     setError(null);
     setBusy(true);
     try {
-      if (via === 'code') await resendConfirmation(email.trim(), redirect);
-      else await sendSignInLink(email.trim(), redirect);
+      await run();
       setCooldown({ from: Date.now(), seconds: RESEND_WAIT_SECONDS });
-      setStage('sent');
+      then();
     } catch (e) {
-      /*
-       * `isNotInvited` has existed since the closed test was set up, saying in
-       * its own comment that "the sign-in screen says it in its own words" —
-       * and this screen had never called it, so what a tester actually read was
-       * Supabase's own "Signups not allowed for otp". That reads like a broken
-       * build rather than a door that is shut, and it is the first thing
-       * anybody hits who was never added in the dashboard. Found beside B66.
-       */
-      if (isNotInvited(e)) {
-        /* Not an error any more: the sheet grows the field for a code and
-           says why underneath it. */
-        setNeedsCode(true);
+      if (stage === 'email' && isNotInvited(e)) {
+        /* Not an error: there is no account for this address yet. */
+        setStage('new');
       } else {
-        /*
-         * The send failures first — no signal, and the throttle — then
-         * everything else in `explainServerError`'s words. Two files, one
-         * vocabulary; see the null at the end of `explainLinkFailure`.
-         */
-        setError(explainLinkFailure(e) ?? explainServerError(e));
-      }
-      /*
-       * A REFUSED SEND STARTS THE CLOCK TOO, when the refusal was a throttle.
-       *
-       * Without this the button comes straight back looking available, the
-       * host taps it, and meets the identical 429 — which is the one thing
-       * that makes a rate limit worse, since each attempt can extend it. The
-       * server's own figure wins over our floor when it names one: it knows
-       * what it is counting and we are guessing.
-       *
-       * Every other failure leaves the clock alone. A bad key or an uninvited
-       * address is not a wait, and making somebody sit out a minute before
-       * they can correct a typo would be a punishment for our own error
-       * message.
-       */
-      if (isThrottled(e)) {
-        const said = waitSecondsIn(e instanceof Error ? e.message : String(e));
-        setCooldown({ from: Date.now(), seconds: said ?? RESEND_WAIT_SECONDS });
+        setError(explainSignInError(e));
+        if (isThrottled(e)) {
+          const said = waitSecondsIn(e instanceof Error ? e.message : String(e));
+          setCooldown({ from: Date.now(), seconds: said ?? RESEND_WAIT_SECONDS });
+        }
       }
     } finally {
       setBusy(false);
     }
   }
 
-  async function spendCode() {
+  const sendLink = () =>
+    attempt(
+      () => sendSignInLink(typed, redirect),
+      () => {
+        setVia('link');
+        setStage('sent');
+      },
+    );
+  const create = () =>
+    attempt(
+      () => openAccount(typed, code, redirect),
+      () => {
+        setVia('account');
+        setStage('sent');
+      },
+    );
+  const sendAgain = () =>
+    attempt(() => (via === 'account' ? openAccount(typed, null, redirect) : sendSignInLink(typed, redirect)), () => undefined);
+
+  const differentEmail = () => {
+    /* The cooldown stays: the server's limit is per project, not per address. */
+    setStage('email');
+    setCode('');
     setError(null);
-    setBusy(true);
-    try {
-      await startWithCode(email.trim(), code.trim(), redirect);
-      setVia('code');
-      setCooldown({ from: Date.now(), seconds: RESEND_WAIT_SECONDS });
-      setStage('sent');
-    } catch (e) {
-      setError(explainLinkFailure(e) ?? explainServerError(e));
-      if (isThrottled(e)) {
-        const said = waitSecondsIn(e instanceof Error ? e.message : String(e));
-        setCooldown({ from: Date.now(), seconds: said ?? RESEND_WAIT_SECONDS });
-      }
-    } finally {
-      setBusy(false);
-    }
-  }
+  };
 
   if (!isSupabaseConfigured) {
     return (
-      <Sheet title="Not connected">
+      <Sheet title="Sign in">
         <View style={styles.page}>
-          <Text style={[styles.lede, { color: t.muted }]}>
-            This build has no Supabase project configured, so there is nothing to sign in to. Put
-            EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY in apps/mobile/.env and restart
-            the server.
-          </Text>
+          <Text style={[styles.lede, { color: t.muted }]}>This version of the app has no server to sign in to.</Text>
         </View>
       </Sheet>
     );
   }
 
-  /*
-   * "Done" was the primary on this stage and has gone, rather than becoming a
-   * third button in the footer. It only ever dismissed the sheet, which is what
-   * the close in the corner already does — Chrome B is a grabber, a close and a
-   * swipe, and doc 09 is explicit that those are the way out of a sheet. The
-   * primary slot now holds the thing there is actually to do.
-   *
-   * AND THE THING TO DO IS NOT ON THIS SHEET. That is the shape of a link
-   * flow and it is why this stage reads the way it does: the host leaves for
-   * the mail app, taps, and comes back signed in — `_layout.tsx` installs the
-   * session off the URL wherever the app happens to be, and `/auth-callback`
-   * is where the link lands. So the primary here is the recovery, not the
-   * action: a second email, once the first has had time to arrive — and on the
-   * full board (`sign-in-sent`, approved) that recovery is the bar, faint while
-   * it counts down. "Use a different email" is the outlined secondary in the
-   * content.
-   */
   if (stage === 'sent') {
     return (
       <Sheet
@@ -212,57 +147,43 @@ export default function SignIn() {
         bar={[
           {
             label: busy ? 'Sending…' : cooling ? `Send another link in ${wait}s` : 'Send another link',
-            onPress: () => void send(),
+            onPress: () => void sendAgain(),
             disabled: cooling || busy,
           },
         ]}
       >
         <View style={styles.page}>
-          {/* Board draft copy (`sign-in-sent`): the owner asked for "much fewer
-              text" on every sign-in screen (24 November), and the board trims
-              the stage to these two lines. The app's longer paragraph said the
-              link works once and expires; that is what the bar is for. */}
-          <Text style={[styles.lede, { color: t.text }]}>A link is on its way to {email.trim()}.</Text>
+          <Text style={[styles.lede, { color: t.text }]}>We sent a link to {typed}.</Text>
           <Text style={[styles.note, { color: t.muted }]}>Open it on this phone.</Text>
+          <Button label="Use a different email" variant="secondary" onPress={differentEmail} />
+          {error !== null && <Text style={[styles.note, { color: t.red }]}>{error}</Text>}
+          <RedirectNote url={redirect} />
+        </View>
+      </Sheet>
+    );
+  }
 
-          <Button
-            label="Use a different email"
-            variant="secondary"
-            /*
-             * The cooldown is NOT cleared here. It belongs to the server's
-             * rate limit, which counts per project and not per address, so
-             * stepping back to change a typo does not buy another email —
-             * and a button that looks available and is not is exactly what
-             * this countdown exists to prevent.
-             */
-            onPress={() => {
-              setStage('email');
-              setError(null);
-            }}
-          />
-
-          {error !== null && <Text style={[styles.note, { color: t.loss }]}>{error}</Text>}
-
-          {/*
-            The one instruction that matters when the button in the email is
-            dead, and it has to be on the screen rather than only in the mail:
-            a host reading a stripped anchor has no button to read a hint under.
-
-            KEPT THROUGH THE TRIM, deliberately. The board's `sign-in-sent`
-            cuts the stage to two lines and does not draw this block, but B88
-            (`docs/bugs.md`) names it as one of the three things that carry the
-            weight the code used to — "both /sign-in and /auth-callback now
-            point at it". A trim of words is not a decision to remove a fix, so
-            it stays, quiet, at the foot.
-          */}
-          <View style={styles.aside}>
-            <Text style={[T.lookLabel, { color: t.muted }]}>IF THE BUTTON DOES NOTHING</Text>
-            <Text style={[styles.note, { color: t.muted }]}>
-              The email prints the same address as text underneath it. Paste that into a browser on
-              this phone — it signs you in the same way.
-            </Text>
+  if (stage === 'new') {
+    return (
+      <Sheet
+        title="Create an account"
+        bar={[
+          {
+            label: busy ? 'Creating…' : cooling ? `Create account in ${wait}s` : 'Create account',
+            onPress: () => void create(),
+            disabled: busy || cooling,
+          },
+        ]}
+      >
+        <View style={styles.page}>
+          <Text style={[styles.lede, { color: t.text }]}>There’s no account for {typed} yet.</Text>
+          <View>
+            <Text style={[styles.fieldLabel, { color: t.muted }]}>Promo code (optional)</Text>
+            <Input value={code} onChangeText={setCode} placeholder="" accessibilityLabel="Promo code" autoCapitalize="characters" />
           </View>
-
+          {error !== null && <Text style={[styles.note, { color: t.red }]}>{error}</Text>}
+          <Text style={[styles.note, { color: t.muted }]}>A promo code gives you Full. Without one you start on Free.</Text>
+          <Button label="Use a different email" variant="secondary" onPress={differentEmail} />
           <RedirectNote url={redirect} />
         </View>
       </Sheet>
@@ -272,79 +193,28 @@ export default function SignIn() {
   return (
     <Sheet
       title="Sign in"
-      /*
-       * THE FULL BOARD (`sign-in`, `sign-in-code`, approved): the send is the
-       * bar, faint until it can go, and with a code field open the bar changes
-       * its words to "Open an account".
-       */
       bar={[
-        needsCode
-          ? {
-              label: busy ? 'Opening…' : cooling ? `Open an account in ${wait}s` : 'Open an account',
-              onPress: () => void spendCode(),
-              disabled: !emailOk || !codeOk || busy || cooling,
-            }
-          : {
-              /*
-               * The wait shows here too. The throttle is the project's, not the
-               * address's, so a host who came back to fix a typo is under it
-               * just the same and should read that on the bar rather than in
-               * an error after spending a tap.
-               */
-              label: busy ? 'Sending…' : cooling ? `Email me a link in ${wait}s` : 'Email me a link',
-              onPress: () => void send(),
-              disabled: !emailOk || busy || cooling,
-            },
+        {
+          label: busy ? 'Sending…' : cooling ? `Email me a link in ${wait}s` : 'Email me a link',
+          onPress: () => void sendLink(),
+          disabled: !emailOk || busy || cooling,
+        },
       ]}
     >
       <View style={styles.page}>
-        {/*
-         * Board draft copy (`sign-in`): the owner asked for "much fewer text"
-         * on every sign-in screen (24 November), and the board trims the sheet
-         * to the field and one line. Gone with it: the lede "Only the host
-         * signs in. Players are names you type, and watchers open a link." and
-         * the hint's "…a link that signs you in."
-         */}
         <View>
           <Text style={[styles.fieldLabel, { color: t.muted }]}>Email</Text>
           <Input
             value={email}
-            onChangeText={(v) => {
-              setEmail(v);
-              /* A different address may well have an account — ask again. */
-              setNeedsCode(false);
-            }}
+            onChangeText={setEmail}
             placeholder="you@example.com"
             keyboardType="email-address"
             autoFocus
             accessibilityLabel="Email"
           />
         </View>
-        <Text style={[styles.note, { color: t.muted }]}>No password. We email you a link.</Text>
-
-        {/*
-         * ⚠ COPY NOT DRAWN until the full board — the sheet was drawn for a
-         * closed test in which this state was a dead end. Board draft copy
-         * (`sign-in-code`), trimmed like the rest at the owner's word.
-         *
-         * A PLAIN FIELD, NOT THE BOARD'S TWO BOXES. The board draws the code in
-         * the invite claim's two boxes "on the reading that it is the
-         * six-character invite code", and its own flag says that if the
-         * sign-up code stays a free word ("FRIDAY") this goes back to a plain
-         * field. It is a free word: `startWithCode` spends a plan code, not an
-         * invite.
-         */}
-        {needsCode && (
-          <>
-            <Text style={[styles.note, { color: t.muted }]}>
-              No account for that address yet. Got a code? Type it here.
-            </Text>
-            <Input value={code} onChangeText={setCode} placeholder="FRIDAY" accessibilityLabel="Code" />
-          </>
-        )}
-
-        {error !== null && <Text style={[styles.note, { color: t.loss }]}>{error}</Text>}
-
+        <Text style={[styles.note, { color: t.muted }]}>We’ll email you a link. No password.</Text>
+        {error !== null && <Text style={[styles.note, { color: t.red }]}>{error}</Text>}
         <RedirectNote url={redirect} />
       </View>
     </Sheet>
@@ -363,6 +233,7 @@ function Input({
   keyboardType,
   autoFocus,
   accessibilityLabel,
+  autoCapitalize = 'none',
 }: {
   value: string;
   onChangeText: (v: string) => void;
@@ -370,6 +241,7 @@ function Input({
   keyboardType?: KeyboardTypeOptions;
   autoFocus?: boolean;
   accessibilityLabel: string;
+  autoCapitalize?: 'none' | 'characters';
 }) {
   const t = useTheme();
   const [focused, setFocused] = useState(false);
@@ -381,7 +253,7 @@ function Input({
       placeholderTextColor={t.dim}
       keyboardType={keyboardType}
       autoFocus={autoFocus}
-      autoCapitalize="none"
+      autoCapitalize={autoCapitalize}
       autoCorrect={false}
       accessibilityLabel={accessibilityLabel}
       onFocus={() => setFocused(true)}
@@ -437,7 +309,8 @@ function useCountdown(cooldown: { from: number; seconds: number } | null): numbe
  * PORT, so it changes whenever either does, which is exactly the sort of thing
  * you want to be able to read off the screen rather than guess at.
  *
- * ON EVERY BUILD — B86. This said `__DEV__` and argued for it: *"A real build
+ * ON EVERY BUILD — B86, UNTIL 30 NOVEMBER: development builds only now, see the
+ * head of this file. B86 had said `__DEV__` before, and argued for it: *"A real build
  * uses pokerclub://auth-callback, which is fixed."* Fixed is not known. An
  * address that never changes and has never been pasted into the allow-list
  * fails exactly as silently as one that changes every morning, and the build
@@ -460,7 +333,8 @@ function useCountdown(cooldown: { from: number; seconds: number } | null): numbe
  */
 function RedirectNote({ url }: { url: string }) {
   const t = useTheme();
-  if (url === '') return null;
+  /* Development builds only since 30 November — see the head of this file. */
+  if (url === '' || !__DEV__) return null;
   return (
     <View style={styles.redirect}>
       <Text style={[styles.noteLabel, { color: t.muted }]}>Redirects to</Text>

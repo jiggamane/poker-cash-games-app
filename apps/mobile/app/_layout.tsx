@@ -217,6 +217,8 @@ export default function RootLayout() {
         <Stack.Screen name="member" options={SHEET} />
         {/* A change of plan, confirmed in one sheet over Your plan. */}
         <Stack.Screen name="plan-change" options={SHEET} />
+        <Stack.Screen name="promo-code" options={SHEET} />
+        <Stack.Screen name="other-account" options={SHEET} />
         <Stack.Screen name="hand-over" options={SHEET} />
         <Stack.Screen name="nudge" options={SHEET} />
         <Stack.Screen name="new-group" options={SHEET} />

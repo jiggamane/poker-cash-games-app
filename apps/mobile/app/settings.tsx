@@ -15,7 +15,7 @@ import { pullBooks } from '../src/lib/pull';
 import { shareLinkFor } from '../src/lib/shareLink';
 import { explainServerError, supabase } from '../src/lib/supabase';
 import { sync } from '../src/lib/ledgerRepo';
-import { syncStatus } from '../src/lib/sync';
+import { heldFor, syncStatus } from '../src/lib/sync';
 import { accountLine, type BackupState } from '../src/lib/accountLine';
 import * as Clipboard from 'expo-clipboard';
 import { readBackup, restoreBackup, useNight } from '../src/lib/nightStore';
@@ -61,8 +61,15 @@ export default function Settings() {
   const [kept, setKept] = useState<string | null>(null);
   const [sharing, setSharing] = useState(false);
 
+  /* Another account's nights held on this phone (`queueOwner.ts`): undefined when none. */
+  const [held, setHeld] = useState<{ email: string | null } | undefined>(undefined);
   useEffect(() => {
     void syncStatus().then(setBackup).catch(() => setBackup(null));
+    /* Kept when unchanged: this effect runs every render, and a fresh object
+       each time would be a render that asks for another render. */
+    void heldFor()
+      .then((h) => setHeld((was) => (was?.email === h?.email && (was === undefined) === (h === undefined) ? was : h)))
+      .catch(() => setHeld(undefined));
   });
 
   /* Passing the book: what this phone handed in for a night after it moved,
@@ -146,7 +153,7 @@ export default function Settings() {
    * whole answer, computed from every fact at once, which is what stops
    * `Backed up` from being drawn over a phone that has never signed in.
    */
-  const line = accountLine({ configured, loading, who, backup, probe: report });
+  const line = accountLine({ configured, loading, who, backup, probe: report, heldFor: held === undefined ? undefined : held.email });
 
   const currency = club === null ? null : currencyFor(club.currency);
 
@@ -419,6 +426,9 @@ export default function Settings() {
         {line.trouble !== null && (
           <Text style={[styles.note, { color: t.muted }]}>{line.trouble}</Text>
         )}
+        {held !== undefined && signedIn && (
+          <Action label="Choose what happens to them" onPress={() => router.push('/other-account')} />
+        )}
 
         {!configured || loading ? null : signedIn ? (
           <>
@@ -487,7 +497,7 @@ export default function Settings() {
               onPress={() => {
                 /* Nobody's tier outlives their account on this phone. */
                 clearMemberships();
-                void supabase.auth.signOut();
+                void supabase.auth.signOut({ scope: 'local' }); // this phone only (30 November)
               }}
               last
             />
@@ -496,7 +506,13 @@ export default function Settings() {
           /* The invitation itself is `line.detail` above, where it is one
              sentence about one thing rather than a note under a heading that
              has already said something else. This is the way out of it. */
-          <Action label="Sign in" onPress={() => router.push('/sign-in')} last />
+          /* Part-way into an account, the sheet opens on "Check your email" for
+             that address — so the row says what it will do (30 November). */
+          <Action
+            label={who.kind === 'anonymous' && who.pendingEmail !== null ? 'Send the link again' : 'Sign in'}
+            onPress={() => router.push('/sign-in')}
+            last
+          />
         )}
 
         {/*
