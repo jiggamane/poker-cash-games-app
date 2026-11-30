@@ -20,7 +20,7 @@ import type { Who } from './who';
  */
 const PERSON: Who = { kind: 'person', email: 'host@example.com' };
 const NOBODY: Who = { kind: 'nobody' };
-const WATCHER: Who = { kind: 'anonymous' };
+const WATCHER: Who = { kind: 'anonymous', pendingEmail: null };
 
 const state = (waiting: number, lastError: string | null = null): BackupState => ({
   waiting,
@@ -98,7 +98,7 @@ describe('and who is holding the phone', () => {
   it('tells a signed-out phone what signing in would buy', () => {
     const line = accountLine(facts({ who: NOBODY, backup: state(0) }));
     expect(line.where).toBe('Saved on this phone');
-    expect(line.detail).toContain('survives a lost phone');
+    expect(line.detail).toContain('keep a copy of your nights');
     expect(line.wrong).toBe(false);
   });
 
@@ -114,7 +114,7 @@ describe('and who is holding the phone', () => {
    */
   it('does not mistake a watch link for an account', () => {
     const line = accountLine(facts({ who: WATCHER, backup: state(0) }));
-    expect(line.detail).toContain('not an account');
+    expect(line.detail).toContain('no account on this phone');
     expect(line.detail).not.toBe(accountLine(facts({ who: NOBODY })).detail);
   });
 
@@ -162,5 +162,36 @@ describe('and what the server makes of it', () => {
   it('but leaves every other verdict to the note it already had', () => {
     const probe = { headline: 'The key was refused', detail: 'Copy the current key.', staleSignIn: false };
     expect(accountLine(facts({ backup: state(0), probe })).where).toBe('Backed up');
+  });
+});
+
+describe('a person part-way into an account, and a queue that is somebody else’s', () => {
+  const base = { configured: true, loading: false, probe: null } as const;
+
+  it('tells a phone waiting on its confirmation link to open it, not to sign in again', () => {
+    const line = accountLine({ ...base, who: { kind: 'anonymous', pendingEmail: 'lena@example.com' }, backup: { waiting: 0, lastError: null } });
+    expect(line.where).toBe('Waiting for you');
+    expect(line.detail).toBe('Open the link we sent to lena@example.com to finish.');
+  });
+
+  it('says another account’s nights are waiting, rather than Backed up or a count', () => {
+    const line = accountLine({
+      ...base,
+      who: { kind: 'person', email: 'b@example.com' },
+      backup: { waiting: 4, lastError: null },
+      heldFor: 'a@example.com',
+    });
+    expect(line.where).toBe('Not sent');
+    expect(line.detail).toContain('a@example.com');
+  });
+
+  it('and is Backed up as usual once that queue is empty', () => {
+    const line = accountLine({
+      ...base,
+      who: { kind: 'person', email: 'b@example.com' },
+      backup: { waiting: 0, lastError: null },
+      heldFor: 'a@example.com',
+    });
+    expect(line.where).toBe('Backed up');
   });
 });

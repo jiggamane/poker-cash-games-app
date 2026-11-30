@@ -1,3 +1,4 @@
+import { heldFor } from '../src/lib/sync';
 import { useEffect, useState } from 'react';
 import { myName } from '../src/lib/account';
 import { router } from 'expo-router';
@@ -63,8 +64,11 @@ export default function AuthCallback() {
        promo code alike. Required: `your-name.tsx` signs the phone out again if
        it is closed with none. An account that already has one goes home. */
     void myName()
-      .then((n) => {
+      .then(async (n) => {
         if (n === null) router.push('/your-name');
+        /* Another account's nights waiting on this phone: ask before any of
+           them is sent (`queueOwner.ts`, owner 30 November). */
+        else if ((await heldFor()) !== undefined) router.push('/other-account');
       })
       .catch(() => {
         // No 0029 on this server, or no signal: asked again at the next sign-in.
@@ -80,39 +84,30 @@ export default function AuthCallback() {
 
   if (signedIn) return <Landing title="Signed in" line="Taking you back to the club." />;
 
+  /*
+   * IN THE APP'S WORDS, NOT SUPABASE'S (owner, 30 November). This line used to
+   * be the server's own `error_description` ("Email link is invalid or has
+   * expired") with a paragraph under it about pasting the email's text into a
+   * browser. Whatever the server said, there is one thing to do: get a new
+   * link. `refusal` still decides that the link failed; it is no longer read
+   * out.
+   */
   if (refusal !== null || settled) {
     return (
       <Landing
-        title="That link did not sign you in"
-        line={
-          refusal ??
-          'The link may have already been used, or it may have expired — each one works once.'
-        }
+        title="This link doesn’t work any more"
+        line="Each link works once, and not for long."
         action={
           <Button
-            label="Send myself another"
+            label="Send a new link"
             variant="primary"
-            /*
-             * Home FIRST, then the sheet. `/sign-in` is Chrome B — a
-             * `transparentModal` — and a sheet is a card over something. Replacing
-             * this screen with it directly would present that card over nothing,
-             * with the ground showing through where the club should be.
-             */
+            /* Home FIRST, then the sheet: a sheet is a card over something. */
             onPress={() => {
               router.replace('/');
               router.push('/sign-in');
             }}
           />
         }
-        /*
-         * This named the six-digit code until 20 September, and the code was
-         * never in the mail — see `sign-in.tsx`. What is in the mail, on every
-         * build and with no dashboard setting behind it, is the same address
-         * written out as text under the button. Pasting it into a browser on
-         * this phone is the identical hop: Supabase verifies the token and
-         * redirects to the app itself.
-         */
-        note="The email prints the same address as text under the button. Pasting that into a browser on this phone signs you in the same way — a fresh email is only needed if the link has expired."
       />
     );
   }

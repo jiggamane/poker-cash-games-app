@@ -144,7 +144,15 @@ describe('where the sign-in email sends the host', () => {
     );
   });
 
-  it('is printed on the sign-in sheet in every build, not only in dev', () => {
+  /*
+   * REVERSED 30 NOVEMBER, by the owner: every sign-in screen shows only what a
+   * person needs to act. B86 put this line on every build because the build
+   * that reached a phone was an Expo Go publish whose redirect nobody could
+   * reconstruct. The app reaches phones through TestFlight now, its redirect is
+   * the fixed `pokerclub://auth-callback`, and that was checked against the
+   * live allow-list on 29 November (`docs/testflight.md`). So: development only.
+   */
+  it('is printed on the sign-in sheet in development builds only', () => {
     const src = read('../../app/sign-in.tsx');
     const start = src.indexOf('function RedirectNote(');
     expect(start, 'sign-in.tsx no longer has a RedirectNote to print the address').not.toBe(-1);
@@ -154,7 +162,7 @@ describe('where the sign-in email sends the host', () => {
       .replace(/\/\*[\s\S]*?\*\//g, '')
       .replace(/^\s*\/\/.*$/gm, '');
 
-    expect(body, 'the sign-in sheet hides its redirect outside dev — B86').not.toContain('__DEV__');
+    expect(body, 'the redirect line is developer text — shown in dev builds only (30 November)').toContain('__DEV__');
     /* And it still says nothing when there is no server to be allow-listed by. */
     expect(body).toContain("url === ''");
   });

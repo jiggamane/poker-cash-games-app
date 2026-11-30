@@ -47,6 +47,9 @@ vi.mock('expo-linking', () => ({ createURL: (u: string) => `pokerclub://${u}`, p
 // ---------------------------------------------------------------------------
 
 const HOST = '00000000-0000-4000-8000-00000000host'.slice(0, 36);
+const OTHER = '00000000-0000-4000-8000-0000000other'.slice(0, 36);
+/** Who the mocked auth says is signed in. Read at call time, so a test can change it. */
+const signedInAs: { id: string; email: string | null } = { id: HOST, email: 'host@example.com' };
 
 interface Write {
   table: string;
@@ -212,7 +215,8 @@ vi.mock('./supabase', () => ({
   isSupabaseConfigured: true,
   supabase: {
     from: (table: string) => builder(table),
-    auth: { getSession: async () => ({ data: { session: { user: { id: HOST } } } }) },
+    /* `signedInAs` lets a test hand the phone to somebody else (queueOwner). */
+    auth: { getSession: async () => ({ data: { session: { user: { id: signedInAs.id, email: signedInAs.email } } } }) },
   },
 }));
 
@@ -280,6 +284,8 @@ async function buyIn(
 }
 
 beforeEach(() => {
+  signedInAs.id = HOST;
+  signedInAs.email = 'host@example.com';
   reset();
   vi.resetModules();
   server = new FakeServer();
@@ -697,5 +703,70 @@ describe('two drains at once', () => {
     expect(Math.max(a.remaining, b.remaining)).toBe(0);
     expect(await sync.outbox.count()).toBe(0);
     expect(server.table('ledger_entry').size).toBe(2);
+  });
+});
+
+describe('another account signing in on a phone with nights unsent', () => {
+  it('sends nothing under the second account until it says so, and loses nothing', async () => {
+    server.offline = true;
+    const { sync, core } = await relaunch();
+    await openTheNight(sync);
+    await buyIn(sync, core, uuid(10), DANA, 10_000);
+    await sync.drain(); // the host's phone tries, with no signal: the queue is the host's
+    const waiting = await sync.outbox.count();
+    expect(waiting).toBeGreaterThan(0);
+
+    // The host signs out; a friend signs in on the same phone, on good wifi.
+    server.offline = false;
+    signedInAs.id = OTHER;
+    signedInAs.email = 'friend@example.com';
+    const held = await sync.drain();
+    expect(held.pushed).toBe(0);
+    expect(server.accepted).toHaveLength(0);
+    expect(await sync.outbox.count()).toBe(waiting);
+    expect(await sync.heldFor()).toEqual({ email: 'host@example.com', waiting });
+
+    // "Keep them on this phone": the host signs back in later, and they go up.
+    signedInAs.id = HOST;
+    signedInAs.email = 'host@example.com';
+    expect(await sync.heldFor()).toBeUndefined();
+    const sent = await sync.drain();
+    expect(sent.remaining).toBe(0);
+    expect(server.table('ledger_entry').size).toBe(1);
+  });
+
+  it('sends them under the second account once it adds them', async () => {
+    server.offline = true;
+    const { sync, core } = await relaunch();
+    await openTheNight(sync);
+    await buyIn(sync, core, uuid(10), DANA, 10_000);
+    await sync.drain();
+
+    server.offline = false;
+    signedInAs.id = OTHER;
+    signedInAs.email = 'friend@example.com';
+    expect((await sync.drain()).pushed).toBe(0);
+    await sync.adoptHeldNights();
+    await sync.drain();
+    expect(await sync.outbox.count()).toBe(0);
+    expect(await sync.heldFor()).toBeUndefined();
+  });
+
+  it('never asks on a phone whose queue is empty', async () => {
+    const { sync } = await relaunch();
+    signedInAs.id = OTHER;
+    expect(await sync.heldFor()).toBeUndefined();
+  });
+});
+
+describe('the rule, on its own', () => {
+  it('holds only another account’s non-empty queue', async () => {
+    const { decideOwner } = await import('./queueOwner');
+    const a = { id: 'a', email: 'a@x.y' };
+    const b = { id: 'b', email: 'b@x.y' };
+    expect(decideOwner(null, b, 5).verdict).toBe('send');
+    expect(decideOwner(a, a, 5).verdict).toBe('send');
+    expect(decideOwner(a, b, 0).verdict).toBe('send');
+    expect(decideOwner(a, b, 5)).toEqual({ verdict: 'hold', owner: a });
   });
 });

@@ -111,5 +111,13 @@ export function nameRefusal(message: string): string {
   if (/at most 40/i.test(message)) return 'Keep it under 40 characters.';
   const taken = /already called (.+)\.$/i.exec(message);
   if (taken !== null) return `Somebody in this group is already called ${taken[1]}.`;
-  return 'There was no answer from the server. Nothing was changed.';
+  /* Refusals that are about the sign-in, not the name (30 November): they read
+     as "no answer" before, which sent a person to look for signal. */
+  if (/not signed in|belongs to an account with an email/i.test(message)) {
+    return 'You’re not signed in any more. Sign in again, then add your name.';
+  }
+  if (/network request failed|failed to fetch|fetch failed/i.test(message)) {
+    return 'There was no answer from the server. Nothing was changed.';
+  }
+  return 'Something went wrong. Nothing was changed.';
 }

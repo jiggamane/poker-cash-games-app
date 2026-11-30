@@ -37,7 +37,7 @@ describe('who is behind the phone', () => {
 
   /* The whole bug: a watch link and a claimed seat both leave one of these. */
   it('is anonymous behind a share link or a claimed seat', () => {
-    expect(whoIs(session({ is_anonymous: true }))).toEqual({ kind: 'anonymous' });
+    expect(whoIs(session({ is_anonymous: true }))).toEqual({ kind: 'anonymous', pendingEmail: null });
   });
 
   /*

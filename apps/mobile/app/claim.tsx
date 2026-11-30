@@ -238,7 +238,7 @@ function AlreadyAMember({ group }: { group: string | null }) {
 function Dead({ onType }: { onType: () => void }) {
   return (
     <Standalone title="This invite can’t be used">
-      <Body>Ask whoever invited you for a new link.</Body>
+      <Body>Ask whoever invited you for a new code.</Body>
       <Button label="Type a code instead" variant="secondary" onPress={onType} />
     </Standalone>
   );
@@ -406,7 +406,7 @@ function Typing({
       </View>
 
       <Text style={[styles.footnote, { color: t.muted }]}>
-        Letters and numbers. No I, O, 0 or 1 — they are not in the alphabet a code is drawn from.
+        Letters and numbers. There is no I, L, O, U, 0 or 1 in a code.
       </Text>
     </Standalone>
   );

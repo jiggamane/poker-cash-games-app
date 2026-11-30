@@ -129,3 +129,26 @@ describe('isThrottled', () => {
     expect(isThrottled(new Error('Invalid API key'))).toBe(false);
   });
 });
+
+describe('every sign-in failure, in the app’s words', async () => {
+  const { explainSignInError, PROMO_DOES_NOT_WORK, PROMO_ALREADY_USED, EMAIL_HAS_ACCOUNT, SOMETHING_WRONG } =
+    await import('./signInLink');
+  it('a code that opens nothing, from the check or from the race at redeem', () => {
+    expect(explainSignInError(new Error('That code does not open anything. Check it with whoever gave it to you.'))).toBe(PROMO_DOES_NOT_WORK);
+    expect(explainSignInError(new Error('That code does not open anything.'))).toBe(PROMO_DOES_NOT_WORK);
+  });
+  it('a code already spent on this account', () => {
+    expect(explainSignInError(new Error('That code has already been used on this account.'))).toBe(PROMO_ALREADY_USED);
+  });
+  it('an address that already has an account', () => {
+    expect(explainSignInError(Object.assign(new Error('x'), { code: 'email_exists' }))).toBe(EMAIL_HAS_ACCOUNT);
+    expect(explainSignInError(new Error('A user with this email address has already been registered'))).toBe(EMAIL_HAS_ACCOUNT);
+  });
+  it('no signal still says so', () => {
+    expect(explainSignInError(new Error('Network request failed'))).toMatch(/signal/);
+  });
+  it('and never Supabase’s own words or a dashboard path', () => {
+    expect(explainSignInError(new Error('Anonymous sign-ins are disabled'))).toBe(SOMETHING_WRONG);
+    expect(explainSignInError(new Error('invalid JWT: unable to parse'))).toBe(SOMETHING_WRONG);
+  });
+});

@@ -1,3 +1,4 @@
+import { adoptQueue, decideOwner, readOwner, setOwner } from './queueOwner';
 import {
   enqueueOp,
   flushOutbox,
@@ -541,6 +542,20 @@ async function run(): Promise<FlushResult> {
       : null;
   if (store === null) return { pushed: 0, remaining: await outbox.count() };
 
+  /*
+   * AND WHOSE QUEUE IT IS — `queueOwner.ts`. A different account signed in on
+   * a phone holding another account's unsent nights sends nothing until the
+   * person says which way (owner, 30 November: ask first).
+   */
+  const user = data.session?.user;
+  if (store === outbox && user !== undefined) {
+    const me = { id: user.id, email: user.email ?? null };
+    const waiting = await outbox.count();
+    const said = decideOwner(await readOwner(), me, waiting);
+    if (said.verdict === 'hold') return { pushed: 0, remaining: waiting };
+    await setOwner(said.store);
+  }
+
   books.clear(); // re-resolved per drain, in case the account changed
 
   return flushOutbox(store, async (items) => {
@@ -869,3 +884,26 @@ export interface SyncStatus {
 }
 
 export const syncStatus = (): Promise<SyncStatus> => outbox.status();
+
+/**
+ * The account whose nights are held on this phone, or undefined when nothing
+ * is held — what Settings and `/other-account` read. See `queueOwner.ts`.
+ */
+export async function heldFor(): Promise<{ email: string | null; waiting: number } | undefined> {
+  const { data } = await supabase.auth.getSession();
+  const user = data.session?.user;
+  if (!canSend(data.session) || user === undefined) return undefined;
+  const me = { id: user.id, email: user.email ?? null };
+  const waiting = await outbox.count();
+  const said = decideOwner(await readOwner(), me, waiting);
+  return said.verdict === 'hold' ? { email: said.owner.email, waiting } : undefined;
+}
+
+/** "Add them to my account", then send. */
+export async function adoptHeldNights(): Promise<void> {
+  const { data } = await supabase.auth.getSession();
+  const user = data.session?.user;
+  if (user === undefined) return;
+  await adoptQueue({ id: user.id, email: user.email ?? null });
+  void drain().catch(() => undefined);
+}
