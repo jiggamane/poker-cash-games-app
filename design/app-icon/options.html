@@ -1,0 +1,952 @@
+<title>Poker Club Icons</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@600;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: a contact sheet in three families — each option at App Store size, then at the sizes a phone draws it. */
+:root {
+  --shape: rgba(208, 74, 87, .35);
+  --bg: #F1F3F6; --card: #FFFFFF; --fg: #141A2A; --muted: #596171; --line: #E4E7EC; --pick: #141A2A;
+  --display: "Libre Franklin", "Helvetica Neue", Arial, sans-serif;
+  --text: "Inter", system-ui, -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0F131B; --card: #171C27; --fg: #ECEEF2; --muted: #9AA2B1; --line: #2C3445; --pick: #5CCB93; color-scheme: dark } }
+:root[data-theme="dark"] { --bg: #0F131B; --card: #171C27; --fg: #ECEEF2; --muted: #9AA2B1; --line: #2C3445; --pick: #5CCB93; color-scheme: dark }
+
+body { background: var(--bg); color: var(--fg); font-family: var(--text); line-height: 1.5; }
+.wrap { max-width: 1080px; margin: 0 auto; padding-block: 40px 80px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 48px; }
+h1 { font-family: var(--display); font-weight: 800; font-size: clamp(28px, 5vw, 40px); letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
+.lede { color: var(--muted); max-width: 64ch; margin: 8px 0 0; }
+.fam { display: grid; gap: 16px; }
+.famhead { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+h2 { font-family: var(--display); font-weight: 800; font-size: 24px; letter-spacing: -0.01em; margin: 0; }
+.famhead p { margin: 0; color: var(--muted); max-width: 60ch; }
+
+.icon { display: block; border-radius: 22.37%; overflow: hidden; flex: none; }
+.icon svg { display: block; width: 100%; height: 100%; }
+
+.screen { border-radius: 20px; padding: 20px 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 16px 8px; background: linear-gradient(160deg, #1d2433, #07090e); }
+.app { display: grid; justify-items: center; gap: 5px; font-size: 11px; color: #fff; }
+.app .icon { width: 60px; height: 60px; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.opt { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: grid; gap: 12px; align-content: start; cursor: pointer; text-align: left; font: inherit; color: inherit; }
+.opt:focus-visible { outline: 2px solid var(--pick); outline-offset: 2px; }
+.opt[aria-pressed="true"] { border-color: var(--pick); box-shadow: 0 0 0 2px var(--pick); }
+.opt .big { width: 100%; aspect-ratio: 1; height: auto; box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 8px 24px rgba(10,13,20,.14); }
+.sizes { display: flex; align-items: flex-end; gap: 12px; }
+.sizes .icon:nth-child(1) { width: 60px; height: 60px; }
+.sizes .icon:nth-child(2) { width: 40px; height: 40px; }
+.sizes .icon:nth-child(3) { width: 29px; height: 29px; }
+.sizes .icon:nth-child(4) { width: 16px; height: 16px; border-radius: 4px; }
+.name { display: flex; align-items: baseline; gap: 10px; }
+.letter { font-family: var(--display); font-weight: 800; font-size: 20px; font-variant-numeric: tabular-nums; }
+.title { font-family: var(--display); font-weight: 600; font-size: 16px; }
+.why { margin: 0; color: var(--muted); font-size: 14px; }
+
+.picked { position: sticky; bottom: max(12px, env(safe-area-inset-bottom, 0px)); justify-self: center; background: var(--fg); color: var(--bg); padding: 10px 18px; border-radius: 99px; font-weight: 500; font-size: 14px; text-align: center; }
+
+.check { margin-bottom: 48px; }
+.checkgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; align-items: start; }
+.checkgrid figure { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: grid; gap: 10px; }
+.ovl svg { display: block; width: 100%; height: auto; aspect-ratio: 1; }
+figcaption { font-size: 14px; color: var(--muted); } figcaption b { color: var(--fg); display: block; font-family: var(--display); font-size: 16px; }
+.measures { display: grid; gap: 14px; min-width: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--muted); }
+.legend i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+table { border-collapse: collapse; font-size: 13px; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 500; } td.bad { color: #D04A57; font-weight: 600; }
+.switch { display: inline-flex; border: 1px solid var(--line); border-radius: 99px; padding: 3px; gap: 3px; justify-self: start; }
+.switch button { font: inherit; font-size: 14px; font-weight: 500; border: 0; background: transparent; color: var(--muted); padding: 6px 14px; border-radius: 99px; cursor: pointer; }
+.switch button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.switch button:focus-visible { outline: 2px solid var(--pick); outline-offset: 2px; }
+
+.shapegrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.shape { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: grid; gap: 8px; align-content: start; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.shape:focus-visible { outline: 2px solid var(--pick); outline-offset: 2px; }
+.shape[aria-pressed="true"] { border-color: var(--pick); box-shadow: 0 0 0 2px var(--pick); }
+.shape .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.shape .pair .icon { width: 100%; height: auto; aspect-ratio: 1; }
+.shape .sizes { gap: 10px; }
+.shape .title { font-family: var(--display); font-weight: 600; font-size: 16px; }
+.shape .why { color: var(--muted); font-size: 13px; }
+
+.stemrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; width: 100%; font-size: 14px; color: var(--muted); }
+.stem-switch { flex-wrap: wrap; }
+.stem-bar { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); z-index: 20; display: flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 4px 4px 4px 14px; font-size: 13px; color: var(--muted); box-shadow: 0 6px 20px rgba(10,13,20,.18); max-width: calc(100% - 32px); }
+.stem-bar .switch { border: 0; padding: 0; }
+.stem-bar .switch button { padding: 5px 10px; font-size: 13px; }
+@media (max-width: 560px) { .stem-bar { left: max(16px, env(safe-area-inset-left, 0px)); right: auto; border-radius: 16px; flex-wrap: wrap; } .picked { bottom: 96px; } }
+
+.set { display: grid; gap: 18px; }
+.sethead h3 { font-family: var(--display); font-weight: 800; font-size: 20px; margin: 0; } .sethead p { margin: 4px 0 0; color: var(--muted); font-size: 14px; max-width: 70ch; }
+.setrow { display: grid; gap: 8px; } .setrow h4 { margin: 0; font-family: var(--display); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.cells { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+.cell { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: grid; gap: 10px; align-content: space-between; min-width: 0; max-width: 100%; }
+.cell figcaption { font-size: 12px; color: var(--muted); }
+.row-b { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.icon svg, .aicon svg, .layer svg { display: block; width: 100%; height: 100%; }
+.aicon { width: 64px; height: 64px; display: block; }
+.layer { width: 88px; height: 88px; display: block; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); }
+.phone { width: 150px; height: 300px; border-radius: 26px; background: #0A0A0B; display: grid; place-items: center; border: 5px solid #2C3445; }
+.phone-home { width: 280px; max-width: 100%; border-radius: 22px; padding: 18px 12px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 6px; }
+.phone-home .app { display: grid; justify-items: center; gap: 4px; font-size: 10px; }
+.icon.ghost { opacity: .9; }
+.tab { display: flex; align-items: center; gap: 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px 10px 0 0; padding: 8px 14px; font-size: 13px; width: 200px; max-width: 100%; }
+.settabs { margin-bottom: 4px; }
+.setlist { display: grid; gap: 48px; }
+.setlist .setpane + .setpane { border-top: 1px solid var(--line); padding-top: 32px; }
+.note { color: var(--muted); font-size: 14px; max-width: 70ch; margin: 0; }
+@media (prefers-reduced-motion: no-preference) { .opt { transition: box-shadow .15s, border-color .15s; } }
+</style>
+
+<svg id="defs" width="0" height="0" style="position:absolute" aria-hidden="true"></svg>
+
+<main class="wrap">
+  <header>
+    <h1>The Poker Club — app icon</h1>
+    <p class="lede">First the full sets for R6 and C4a. Then a check of the spade's shape against standard ones, then ten spade shapes from classic to abstract. Then the ruled spade in neon and the club, drawn in whichever shape the switch is on. Tap as many as you like to build a shortlist, then tell me the numbers. Round 2 is still in the version history.</p>
+  </header>
+
+  <section class="fam" id="fullsets" style="margin-bottom:56px"></section>
+  <section class="fam check" id="shape-check">
+    <div class="famhead"><h2>Shape check</h2><p>Our spade laid over the spade from three standard typefaces, all scaled to the same height. Every icon on this page follows the switch.</p></div>
+    <div class="checkgrid">
+      <figure><div class="ovl"><svg viewBox="8 8 84 84" role="img"><path d="M50 16 C40 31 19 41 19 58 C19 71 32 77 43 70 C44.5 69 46 67.5 47 66 L43.5 84 L56.5 84 L53 66 C54 67.5 55.5 69 57 70 C68 77 81 71 81 58 C81 41 60 31 50 16 Z" fill="var(--shape)"/><path d="M920 1492Q1014 1325 1230 1049Q1467 771 1473 714Q1512 629 1512 549V509Q1512 342 1350 246Q1297 224 1233 224Q1079 224 984 445H942V433Q942 150 1025 0H810V6Q895 157 895 442L892 445H854L807 357Q722 224 595 224Q408 224 332 433L323 506V552Q323 735 510 938Q825 1324 914 1489L917 1492Z" transform="translate(50 84) scale(0.04558 -0.04558) translate(-917.5 0)" fill="none" stroke="#2F7BD9" stroke-width="15.36"/><path d="M544 1231Q569 1135 617.0 1050.5Q665 966 816 827Q957 701 992.0 635.0Q1027 569 1029 498Q1029 402 964.0 338.0Q899 274 812 274Q655 274 556 465Q559 306 598.5 223.0Q638 140 719.5 93.0Q801 46 933 37L941 0H149L155 37Q279 37 365.0 85.5Q451 134 494.5 220.0Q538 306 538 451V465Q448 274 278 274Q189 274 124.0 338.0Q59 402 59 494Q59 583 103.5 651.0Q148 719 247 801Q386 920 452.0 1013.0Q518 1106 544 1231Z" transform="translate(50 84) scale(0.05524 -0.05524) translate(-544.0 0)" fill="none" stroke="#2E9A65" stroke-width="12.67"/><path d="M334 230Q347 178 375.0 140.0Q403 102 439.0 82.0Q475 62 500.5 53.5Q526 45 553 40V0H72V40Q256 73 291 230Q244 158 162 158Q109 158 71.5 195.0Q34 232 34 285Q34 312 46.5 345.0Q59 378 76.5 407.5Q94 437 131.0 485.0Q168 533 198.0 569.0Q228 605 284 671Q303 693 313 705Q466 530 528.5 440.0Q591 350 591 285Q591 232 553.5 195.0Q516 158 463 158Q381 158 334 230Z" transform="translate(50 84) scale(0.09645 -0.09645) translate(-312.5 0)" fill="none" stroke="#A34BC2" stroke-width="7.26"/></svg></div><figcaption><b>Original</b> 15% too wide, shoulders too full, and the lobes melt into a thick stem, so their round bottoms never show.</figcaption></figure>
+      <figure><div class="ovl"><svg viewBox="8 8 84 84" role="img"><path d="M50 16 C47 30 27 40 23 56 C21.5 64 28 70 35.5 70 C41 70 45.5 67 48 63.5 C47.6 72 45 79 40 84 L60 84 C55 79 52.4 72 52 63.5 C54.5 67 59 70 64.5 70 C72 70 78.5 64 77 56 C73 40 53 30 50 16 Z" fill="var(--shape)"/><path d="M920 1492Q1014 1325 1230 1049Q1467 771 1473 714Q1512 629 1512 549V509Q1512 342 1350 246Q1297 224 1233 224Q1079 224 984 445H942V433Q942 150 1025 0H810V6Q895 157 895 442L892 445H854L807 357Q722 224 595 224Q408 224 332 433L323 506V552Q323 735 510 938Q825 1324 914 1489L917 1492Z" transform="translate(50 84) scale(0.04558 -0.04558) translate(-917.5 0)" fill="none" stroke="#2F7BD9" stroke-width="15.36"/><path d="M544 1231Q569 1135 617.0 1050.5Q665 966 816 827Q957 701 992.0 635.0Q1027 569 1029 498Q1029 402 964.0 338.0Q899 274 812 274Q655 274 556 465Q559 306 598.5 223.0Q638 140 719.5 93.0Q801 46 933 37L941 0H149L155 37Q279 37 365.0 85.5Q451 134 494.5 220.0Q538 306 538 451V465Q448 274 278 274Q189 274 124.0 338.0Q59 402 59 494Q59 583 103.5 651.0Q148 719 247 801Q386 920 452.0 1013.0Q518 1106 544 1231Z" transform="translate(50 84) scale(0.05524 -0.05524) translate(-544.0 0)" fill="none" stroke="#2E9A65" stroke-width="12.67"/><path d="M334 230Q347 178 375.0 140.0Q403 102 439.0 82.0Q475 62 500.5 53.5Q526 45 553 40V0H72V40Q256 73 291 230Q244 158 162 158Q109 158 71.5 195.0Q34 232 34 285Q34 312 46.5 345.0Q59 378 76.5 407.5Q94 437 131.0 485.0Q168 533 198.0 569.0Q228 605 284 671Q303 693 313 705Q466 530 528.5 440.0Q591 350 591 285Q591 232 553.5 195.0Q516 158 463 158Q381 158 334 230Z" transform="translate(50 84) scale(0.09645 -0.09645) translate(-312.5 0)" fill="none" stroke="#A34BC2" stroke-width="7.26"/></svg></div><figcaption><b>Corrected</b> Inside the references' range on every measure. Lobes close into a narrow notch, and the stem flares from it.</figcaption></figure>
+      <div class="measures">
+        <div class="legend"><span><i style="background:#2F7BD9"></i>DejaVu Sans</span><span><i style="background:#2E9A65"></i>Liberation Sans</span><span><i style="background:#A34BC2"></i>FreeSans</span><span><i style="background:var(--shape)"></i>Ours</span></div>
+        <table>
+          <thead><tr><th>Measured against height</th><th>Typefaces</th><th>Original</th><th>Corrected</th></tr></thead>
+          <tbody>
+            <tr><td>Width</td><td>0.79</td><td class="bad">0.91</td><td>0.81</td></tr>
+            <tr><td>Width a quarter down</td><td>0.29–0.41</td><td class="bad">0.47</td><td>0.33</td></tr>
+            <tr><td>Bottom of the lobes</td><td>0.77–0.85</td><td>0.84</td><td>0.79</td></tr>
+            <tr><td>Neck where lobes meet the stem</td><td>0.05–0.14</td><td>0.13</td><td>0.08</td></tr>
+          </tbody>
+        </table>
+        <div class="switch" role="group" aria-label="Spade shape">
+          <button type="button" id="shape-new" aria-pressed="true">Corrected</button>
+          <button type="button" id="shape-old" aria-pressed="false">Original</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="fam" id="shapes" style="margin-bottom:48px">
+    <div class="famhead"><h2>Spade shapes</h2><p>Ten spades from classic to abstract, each shown solid and as the ruled neon spade. Tap one and every icon on the page is redrawn in it. Now showing: <b id="shape-current">Classic</b>.</p></div>
+    <div class="shapegrid" id="shapegrid"></div>
+  </section>
+  <div id="families"></div>
+  <p class="note">The glow is part of the drawing, so it is baked into the final PNG; on Android's themed (monochrome) icon the lines stay and the glow drops. Once you pick, I'll make the full set: the iOS icon, Android's layers, the splash mark and the favicon.</p>
+  <div class="picked" id="picked" hidden></div>
+  <div class="stem-bar" aria-label="Spade foot width"></div>
+</main>
+
+<script>
+// ---------- palette ----------
+const INK = '#171C27', PAPER = '#ECEEF2', WIN = '#5CCB93', WIN_DEEP = '#0B6B3C', MUTED = '#9AA2B1', CREAM = '#D9D3C4';
+const FONT = 'Libre Franklin, Helvetica Neue, Arial, sans-serif';
+const SPADE = 'M50 16 C40 31 19 41 19 58 C19 71 32 77 43 70 C44.5 69 46 67.5 47 66 L43.5 84 L56.5 84 L53 66 C54 67.5 55.5 69 57 70 C68 77 81 71 81 58 C81 41 60 31 50 16 Z';
+let uid = 0;
+
+const shared = `
+  <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#252C3B"/><stop offset="1" stop-color="#10141C"/></linearGradient>
+  <linearGradient id="topP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#D5DAE2"/></linearGradient>
+  <linearGradient id="sideP" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8E95A3"/><stop offset=".45" stop-color="#C9CED7"/><stop offset="1" stop-color="#7E8594"/></linearGradient>
+  <linearGradient id="topG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7BE3AE"/><stop offset="1" stop-color="#3FAF78"/></linearGradient>
+  <linearGradient id="sideG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0B6B3C"/><stop offset=".45" stop-color="#2E9A65"/><stop offset="1" stop-color="#095A32"/></linearGradient>
+  <radialGradient id="gloss" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#E3E7EE"/><stop offset="1" stop-color="#B9BFCA"/></radialGradient>
+  <linearGradient id="spadeTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#CDD2DB"/></linearGradient>
+  <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>
+  <path id="spade" d="${SPADE}"/>
+  <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur in="SourceGraphic" stdDeviation=".7" result="b1"/><feGaussianBlur in="SourceGraphic" stdDeviation="3" result="b2"/><feMerge><feMergeNode in="b2"/><feMergeNode in="b1"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="halo" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="12"/></filter>
+  <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EFE7D3"/><stop offset=".5" stop-color="#D9D3C4"/><stop offset="1" stop-color="#9C927C"/></linearGradient>
+  <radialGradient id="wax" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#5CCB93"/><stop offset="1" stop-color="#1E7F4E"/></radialGradient>
+  <radialGradient id="lamp" gradientUnits="userSpaceOnUse" cx="50" cy="0" r="85"><stop offset="0" stop-color="#3A4354"/><stop offset=".55" stop-color="#1E2431"/><stop offset="1" stop-color="#0B0E15" stop-opacity="0"/></radialGradient>
+  <linearGradient id="topI" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3EEE2"/><stop offset="1" stop-color="#CFC7B4"/></linearGradient>
+  <linearGradient id="sideI" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9C927C"/><stop offset=".45" stop-color="#D9D3C4"/><stop offset="1" stop-color="#8A8170"/></linearGradient>
+  <linearGradient id="brassEdge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF8E6"/><stop offset=".5" stop-color="#B3A88F"/><stop offset="1" stop-color="#6E6450"/></linearGradient>
+  <linearGradient id="fadeShield" gradientUnits="userSpaceOnUse" x1="0" y1="32" x2="0" y2="64"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#C6F3DA"/><stop offset="1" stop-color="#3FBF7F"/></linearGradient>
+  <clipPath id="spadeClip"><use href="#spade"/></clipPath>
+  <radialGradient id="deepGrad" cx=".5" cy=".45" r=".75"><stop offset="0" stop-color="#151A26"/><stop offset="1" stop-color="#05070B"/></radialGradient>
+  <linearGradient id="litSpade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".7" stop-color="#C9F5DD"/><stop offset="1" stop-color="#6FF0AE"/></linearGradient>
+  <linearGradient id="fadeLines" gradientUnits="userSpaceOnUse" x1="0" y1="16" x2="0" y2="84"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#C6F3DA"/><stop offset="1" stop-color="#3FBF7F"/></linearGradient>`;
+
+// ---------- helpers ----------
+const bg = (fill = INK) => `<rect width="100" height="100" fill="${fill}"/>`;
+const glyph = (ch, x, y, size, fill, extra = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-family="${FONT}" font-weight="800" font-size="${size}" fill="${fill}" ${extra}>${ch}</text>`;
+const spadeAt = (cx, cy, s, fill) => `<use href="#spade" fill="${fill}" transform="translate(${cx - 50 * s} ${cy - 50 * s}) scale(${s})"/>`;
+
+// Flat chip, top down. r = outer radius.
+function flatChip(cx, cy, r, { face = PAPER, ring = INK, inner = true, rot = 11 } = {}) {
+  const rr = r * 0.853, circ = 2 * Math.PI * rr, seg = circ / 8;
+  return `<g transform="translate(${cx} ${cy}) rotate(${rot})">
+    <circle r="${r}" fill="${face}"/>
+    <circle r="${rr}" fill="none" stroke="${ring}" stroke-width="${r * 0.2}" stroke-dasharray="${seg * 0.4} ${seg * 0.6}"/>
+    ${inner ? `<circle r="${r * 0.6}" fill="none" stroke="${ring}" stroke-width="${r * 0.055}"/>` : ''}</g>`;
+}
+
+// 3D chip: top face centred on (cx, cy), thickness t, seen from above at an angle.
+function chip3d(cx, cy, { green = false, rx = 32, ry = 19, t = 12, glyphSvg = '' } = {}) {
+  const id = 'c' + (uid++);
+  const side = `M${cx - rx} ${cy} V${cy + t} A${rx} ${ry} 0 0 0 ${cx + rx} ${cy + t} V${cy} A${rx} ${ry} 0 0 1 ${cx - rx} ${cy} Z`;
+  const insert = green ? PAPER : INK, ring = green ? PAPER : INK;
+  const xs = [-0.78, -0.42, 0.02, 0.46, 0.8].map(f => cx + f * rx);
+  const perim = Math.PI * (3 * (rx * .82 + ry * .82) - Math.sqrt((3 * rx * .82 + ry * .82) * (rx * .82 + 3 * ry * .82)));
+  return `<clipPath id="${id}"><path d="${side}"/></clipPath>
+    <path d="${side}" fill="url(#${green ? 'sideG' : 'sideP'})"/>
+    <g clip-path="url(#${id})" fill="${insert}" opacity="${green ? .9 : .85}">${xs.map(x => `<rect x="${x - 3}" y="${cy - ry}" width="6" height="${ry * 2 + t}"/>`).join('')}</g>
+    <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#${green ? 'topG' : 'topP'})"/>
+    <ellipse cx="${cx}" cy="${cy}" rx="${rx * .82}" ry="${ry * .82}" fill="none" stroke="${ring}" stroke-width="${ry * .26}" stroke-dasharray="${perim / 16} ${perim / 16 * 1.6}"/>
+    <ellipse cx="${cx}" cy="${cy}" rx="${rx * .56}" ry="${ry * .56}" fill="none" stroke="${ring}" stroke-width="1.2" opacity=".8"/>
+    ${glyphSvg}`;
+}
+const shadow = (cx, cy, rx, ry, o = .5) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#000" opacity="${o}" filter="url(#soft)"/>`;
+const squash = (cx, cy, inner) => `<g transform="translate(${cx} ${cy}) scale(1 .6) translate(${-cx} ${-cy})">${inner}</g>`;
+
+// ---------- the options ----------
+const DEEP = '#07090E', NEON_W = '#F4F7FC', NEON_G = '#6FF0AE';
+// Lines through the spade. colorAt(i, y) gives each line's fill; null skips it.
+function ruled({ n = 11, top = 16, step = 6.4, h = null, colorAt, glow = 'glow', clip = 'spadeClip', width = 100, opacity = () => 1, vertical = false, thick = null }) {
+  const lines = Array.from({ length: n }, (_, i) => {
+    const c = colorAt(i); if (!c) return '';
+    const hh = thick ? thick(i) : (h ?? (glow ? 3.2 : 4.2));
+    return vertical
+      ? `<rect x="${top + i * step}" y="0" width="${hh}" height="100" fill="${c}" opacity="${opacity(i)}"/>`
+      : `<rect x="0" y="${top + i * step}" width="${width}" height="${hh}" fill="${c}" opacity="${opacity(i)}"/>`;
+  }).join('');
+  return `<g ${glow ? `filter="url(#${glow})"` : ''}><g clip-path="url(#${clip})">${lines}</g></g>`;
+}
+const deepBg = `<rect width="100" height="100" fill="url(#deepGrad)"/>`;
+const halo = (fill, o = .35) => `<use href="#spade" fill="${fill}" opacity="${o}" filter="url(#halo)"/>`;
+
+const FAMILIES = [
+ { key: 'N', name: 'Ruled spade, in light', note: 'G4 taken toward neon: the ruled lines as lit tubes, light through blinds, and one tube out.', items: [
+  ['G4', 'Ruled spade', 'Round 2\'s G4, unlit, to compare against.',
+    bg() + ruled({ colorAt: i => i === 7 ? WIN : PAPER, glow: null })],
+  ['N1', 'Neon ruled', 'Each line a white tube with its glow, the one green line lit green.',
+    deepBg + halo('#8FA3C8', .22) + ruled({ colorAt: i => i === 7 ? NEON_G : NEON_W })],
+  ['N2', 'Green neon', 'Every tube green, one white. The sign over the door of the club.',
+    deepBg + halo(NEON_G, .25) + ruled({ colorAt: i => i === 7 ? NEON_W : NEON_G })],
+  ['N3', 'One tube out', 'N1 with one tube dark, the way a real sign is. The green line stays on.',
+    deepBg + halo('#8FA3C8', .2) + ruled({ colorAt: i => i === 7 ? NEON_G : NEON_W, opacity: i => i === 3 ? .12 : 1 })],
+  ['N4', 'Light through blinds', 'A lit spade seen through slats: the light is the shape, the dark lines cut it.',
+    deepBg + `<use href="#spade" fill="url(#litSpade)" filter="url(#glow)"/>` + Array.from({ length: 11 }, (_, i) => `<rect x="0" y="${20.2 + i * 6.4}" width="100" height="2.2" fill="${DEEP}"/>`).join('')],
+  ['N5', 'Fading lines', 'Bright at the top, cooling to green at the foot, like a lit sign at the end of the night.',
+    deepBg + halo(NEON_G, .18) + ruled({ colorAt: () => 'url(#fadeLines)' })],
+  ['N6', 'Tube and lines', 'The outline is one neon tube; inside, the ruled lines are faint, with the green one lit.',
+    deepBg + `<g filter="url(#glow)"><use href="#spade" fill="none" stroke="${NEON_W}" stroke-width="3" stroke-linejoin="round" transform="translate(5 5) scale(.9)"/></g>`
+    + `<g transform="translate(5 5) scale(.9)">${ruled({ colorAt: i => i === 7 ? NEON_G : NEON_W, opacity: i => i === 7 ? 1 : .18, h: 3, glow: null })}</g>`
+    + `<g transform="translate(5 5) scale(.9)">${ruled({ colorAt: i => i === 7 ? NEON_G : null, h: 3 })}</g>`],
+  ['N7', 'Lit from the lines', 'Lines run edge to edge across the icon, faint everywhere and bright inside the spade.',
+    deepBg + Array.from({ length: 13 }, (_, i) => `<rect x="0" y="${9.6 + i * 6.4}" width="100" height="4.2" fill="${NEON_W}" opacity=".07"/>`).join('')
+    + ruled({ top: 9.6, n: 13, colorAt: i => i === 8 ? NEON_G : NEON_W })],
+  ['N8', 'Vertical tubes', 'The same idea stood upright: tall tubes, the middle one green.',
+    deepBg + halo('#8FA3C8', .2) + ruled({ vertical: true, top: 17, n: 11, step: 6.4, h: 4, colorAt: i => i === 5 ? NEON_G : NEON_W })],
+  ['N9', 'Thinning lines', 'Lines that thin toward the foot and turn green, the spade dissolving into light.',
+    deepBg + halo(NEON_G, .2) + ruled({ colorAt: i => i >= 7 ? NEON_G : NEON_W, thick: i => Math.max(1.2, 5.2 - i * .38) })],
+  ['N10', 'Daylight', 'The ruled spade on white, no glow: the counterpart for anyone who keeps a light home screen.',
+    bg('#FFFFFF') + ruled({ colorAt: i => i === 7 ? WIN_DEEP : INK, glow: null })],
+ ]},
+];
+
+// ---------- the club: a private room you need to be let into ----------
+const BRASS = 'url(#brass)', DOOR = '#1E2431';
+const SHIELD = 'M24 18 H76 V46 C76 64 65 77 50 86 C35 77 24 64 24 46 Z';
+const shieldAt = (cx, cy, s, fill, extra = '') => `<path d="${SHIELD}" fill="${fill}" ${extra} transform="translate(${cx - 50 * s} ${cy - 52 * s}) scale(${s})"/>`;
+function sealPath(cx, cy, r, bumps = 9, amp = 1.1) {
+  const pts = Array.from({ length: 120 }, (_, i) => {
+    const a = i / 120 * Math.PI * 2, rr = r + amp * Math.sin(a * bumps) + 1.2 * Math.sin(a * 5 + 1);
+    return `${(cx + rr * Math.cos(a)).toFixed(2)} ${(cy + rr * Math.sin(a)).toFixed(2)}`;
+  });
+  return 'M' + pts.join(' L') + ' Z';
+}
+function laurel(cx, cy, r, side, fill) {
+  return Array.from({ length: 8 }, (_, i) => {
+    const a = (side < 0 ? 200 - i * 17 : -20 + i * 17) * Math.PI / 180;
+    const x = cx + r * Math.cos(a) * (side < 0 ? 1 : 1), y = cy - r * Math.sin(a) * -1;
+    const deg = (Math.atan2(Math.cos(a), -Math.sin(a)) * 180 / Math.PI) + (side < 0 ? -35 : 35);
+    return `<ellipse cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" rx="6.5" ry="2.6" fill="${fill}" transform="rotate(${deg.toFixed(1)} ${x.toFixed(2)} ${y.toFixed(2)})"/>`;
+  }).join('');
+}
+const doorBg = `<rect width="100" height="100" fill="${DOOR}"/>${[12, 37, 62, 87].map(x => `<rect x="${x}" y="0" width="1" height="100" fill="#000" opacity=".25"/>`).join('')}`;
+
+FAMILIES.push({ key: 'C', name: 'The club', note: 'A private room for a regular game: members\' chips with an emblem, the door, the crest, the invitation.', items: [
+  ['C1', 'Crest chip', 'A member\'s chip with the club\'s shield inlaid, a spade on the shield.',
+    bg() + flatChip(50, 50, 34) + shieldAt(50, 50, .4, INK) + spadeAt(50, 48, .2, PAPER)],
+  ['C2', 'Lettered chip', 'A house chip with the name around the rim, the way a club marks its own chips.',
+    bg() + `<circle cx="50" cy="50" r="38" fill="${PAPER}"/><circle cx="50" cy="50" r="38" fill="none" stroke="${INK}" stroke-width="3.5" stroke-dasharray="5 7.9"/>
+    <path id="rimText" d="M50 50 m-26 0 a26 26 0 1 1 52 0 a26 26 0 1 1 -52 0" fill="none"/>
+    <text font-family="${FONT}" font-weight="800" font-size="6.6" letter-spacing="1.1" fill="${INK}"><textPath href="#rimText" startOffset="0">THE POKER CLUB · MEMBERS ONLY ·</textPath></text>
+    <circle cx="50" cy="50" r="18" fill="${INK}"/>` + spadeAt(50, 50.5, .27, PAPER)],
+  ['C3', 'Ivory chip', 'An old-fashioned ivory-and-ink chip with the spade emblem in a dark centre.',
+    bg('url(#bgGrad)') + shadow(52, 55, 34, 34, .5) + flatChip(50, 50, 34, { face: CREAM, inner: false }) + `<circle cx="50" cy="50" r="19" fill="${INK}"/><circle cx="50" cy="50" r="16.5" fill="none" stroke="${CREAM}" stroke-width=".8"/>` + spadeAt(50, 50.5, .24, CREAM)],
+  ['C4', 'The crest', 'The club\'s shield on its own: spade, border, and a green band across it.',
+    bg() + `<path d="${SHIELD}" fill="${PAPER}"/><path d="${SHIELD}" fill="none" stroke="${INK}" stroke-width="1.6" transform="translate(6 5.6) scale(.88)"/>
+    <clipPath id="shieldClip"><path d="${SHIELD}"/></clipPath><rect x="0" y="60" width="100" height="6" fill="${WIN_DEEP}" clip-path="url(#shieldClip)"/>` + spadeAt(50, 42, .36, INK)],
+  ['C5', 'Laurel spade', 'A spade between two laurel branches: the club\'s badge, for the winners\' wall.',
+    bg() + laurel(50, 52, 31, -1, WIN) + laurel(50, 52, 31, 1, WIN) + spadeAt(50, 50, .5, PAPER)],
+  ['C6', 'Keyhole', 'A brass plate on the club door with a spade for a keyhole. You need to be let in.',
+    doorBg + shadow(52, 54, 33, 33, .55) + `<circle cx="50" cy="50" r="33" fill="${BRASS}"/><circle cx="50" cy="50" r="29" fill="none" stroke="#7A6E58" stroke-width="1"/>` + spadeAt(50, 50, .5, '#0A0D14')],
+  ['C7', 'Light in the keyhole', 'The same keyhole from outside at night, the room lit behind it.',
+    `<rect width="100" height="100" fill="url(#deepGrad)"/><circle cx="50" cy="50" r="33" fill="#1B2130"/><circle cx="50" cy="50" r="33" fill="none" stroke="#2C3445" stroke-width="1.2"/>`
+    + `<g filter="url(#halo)" opacity=".55">${spadeAt(50, 50, .55, NEON_G)}</g><g filter="url(#glow)">${spadeAt(50, 50, .5, 'url(#litSpade)')}</g>`],
+  ['C8', 'The door slot', 'A heavy door with the slot open and light behind it. Say the word.',
+    `<rect width="100" height="100" fill="url(#deepGrad)"/><path d="M24 92 V30 A26 26 0 0 1 76 30 V92 Z" fill="${DOOR}"/>
+    <path d="M30 92 V32 A20 20 0 0 1 70 32 V92" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="1.4"/>
+    <g filter="url(#glow)"><rect x="35" y="36" width="30" height="8" rx="2" fill="${NEON_W}"/></g>
+    <circle cx="44" cy="40" r="1.6" fill="${INK}"/><circle cx="56" cy="40" r="1.6" fill="${INK}"/>
+    <circle cx="68" cy="64" r="3" fill="${BRASS}"/>` + spadeAt(50, 70, .16, '#2C3445')],
+  ['C9', 'Door knocker', 'A brass ring hanging from a spade mount: the club door, knocked on once a week.',
+    doorBg + shadow(51, 62, 22, 22, .5) + spadeAt(50, 30, .3, BRASS) + `<circle cx="50" cy="60" r="20" fill="none" stroke="${BRASS}" stroke-width="6"/><rect x="47" y="38" width="6" height="6" rx="1.5" fill="${BRASS}"/>`],
+  ['C10', 'Wax seal', 'A green wax seal with the spade pressed into it: the invitation to tonight\'s game.',
+    bg(PAPER) + `<path d="M0 0 L50 46 L100 0" fill="none" stroke="${INK}" stroke-opacity=".15" stroke-width="1.2"/>`
+    + `<path d="${sealPath(50, 54, 27)}" fill="url(#wax)"/><circle cx="50" cy="54" r="19" fill="none" stroke="${WIN_DEEP}" stroke-width="1.6" opacity=".7"/>`
+    + spadeAt(50.8, 55, .3, '#8BE9B8') + spadeAt(50, 54, .3, WIN_DEEP)],
+  ['C11', 'Member\'s card', 'The membership card: a chip as the emblem, a name, a number.',
+    bg('url(#bgGrad)') + `<g transform="rotate(-9 50 50)">${shadow(51, 56, 34, 22, .5)}<rect x="15" y="29" width="70" height="44" rx="5" fill="${PAPER}"/>
+    <rect x="15" y="62" width="70" height="4" fill="${INK}" opacity=".12"/>${flatChip(31, 44, 9, { face: WIN, ring: PAPER, inner: false })}
+    <rect x="45" y="39" width="30" height="3.6" rx="1.8" fill="${INK}"/><rect x="45" y="46" width="20" height="3" rx="1.5" fill="${INK}" opacity=".4"/>
+    ${spadeAt(76, 55, .09, INK)}</g>`],
+  ['C12', 'Neon club sign', 'The sign over the door: a spade in a neon ring, as a members\' room would hang it.',
+    `<rect width="100" height="100" fill="url(#deepGrad)"/><g filter="url(#glow)"><circle cx="50" cy="50" r="33" fill="none" stroke="${NEON_G}" stroke-width="2.6"/>
+    <circle cx="50" cy="50" r="28" fill="none" stroke="${NEON_G}" stroke-width="1" opacity=".7"/>${spadeAt(50, 50, .46, 'none').replace('fill="none"', `fill="none" stroke="${NEON_W}" stroke-width="5" stroke-linejoin="round"`)}</g>`],
+]});
+
+// ---------- focus: sharp where you look, soft where you don't ----------
+// One ruled line, clipped to the spade, then glowed, then blurred by `blur` (0 = sharp).
+function line(i, { color, blur = 0, top = 16, step = 6.4, h = 3.2, opacity = 1, glow = true, clip = 'spadeClip' }) {
+  let g = `<g clip-path="url(#${clip})"><rect x="0" y="${top + i * step}" width="100" height="${h}" fill="${color}" opacity="${opacity}"/></g>`;
+  if (glow) g = `<g filter="url(#glow)">${g}</g>`;
+  if (blur) g = `<g filter="url(#bl${blur})">${g}</g>`;
+  return g;
+}
+const lines = (fn) => Array.from({ length: 11 }, (_, i) => line(i, fn(i))).join('');
+const N1 = i => i === 7 ? NEON_G : NEON_W;
+const neonSpade = (inner) => inner; // readability
+const blurDefs = [1, 2, 3, 4, 5, 6].map(k => `<filter id="bl${k}" x="-40%" y="-60%" width="180%" height="220%"><feGaussianBlur stdDeviation="${(k * 0.55).toFixed(2)}"/></filter>`).join('')
+  + `<filter id="blV" x="-20%" y="-40%" width="140%" height="200%"><feGaussianBlur stdDeviation="0.4 3.2"/></filter>`
+  + `<filter id="blBig" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6"/></filter>`
+  + `<linearGradient id="fadeDown" gradientUnits="userSpaceOnUse" x1="0" y1="30" x2="0" y2="72"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>`
+  + `<linearGradient id="fadeUp" gradientUnits="userSpaceOnUse" x1="0" y1="30" x2="0" y2="72"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>`
+  + `<mask id="mTop" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="url(#fadeDown)"/></mask>`
+  + `<mask id="mBottom" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="url(#fadeUp)"/></mask>`
+  + `<radialGradient id="spot" gradientUnits="userSpaceOnUse" cx="50" cy="32" r="40"><stop offset=".25" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>`
+  + `<radialGradient id="spotInv" gradientUnits="userSpaceOnUse" cx="50" cy="32" r="40"><stop offset=".25" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient>`
+  + `<mask id="mSpot" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="url(#spot)"/></mask>`
+  + `<mask id="mSpotInv" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="url(#spotInv)"/></mask>`
+  + `<linearGradient id="reflFade" gradientUnits="userSpaceOnUse" x1="0" y1="64" x2="0" y2="96"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`
+  + `<mask id="mRefl" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="url(#reflFade)"/></mask>`
+  + `<linearGradient id="fog" x1="0" y1="0" x2="0" y2="1"><stop offset=".45" stop-color="#0B0E15" stop-opacity="0"/><stop offset=".85" stop-color="#1A2230" stop-opacity=".92"/><stop offset="1" stop-color="#1A2230"/></linearGradient>`;
+const sharpAll = lines(i => ({ color: N1(i) }));
+const blurAll = `<g filter="url(#blBig)">${sharpAll}</g>`;
+
+FAMILIES.splice(1, 0, { key: 'D', name: 'Ruled spade, in focus', note: 'The N set with depth: sharp where the eye lands, soft where it doesn\'t, and contrast that falls away.', items: [
+  ['D1', 'Focus falls away', 'Each line a little softer than the one above: sharp at the tip, out of focus at the foot.',
+    deepBg + halo('#8FA3C8', .18) + lines(i => ({ color: N1(i), blur: Math.min(6, Math.max(0, i - 3)) }))],
+  ['D2', 'Tilt-shift', 'The top half pin-sharp, the bottom half melting into a soft blur, with no line between.',
+    deepBg + halo('#8FA3C8', .18) + `<g mask="url(#mTop)">${sharpAll}</g><g mask="url(#mBottom)">${blurAll}</g>`],
+  ['D3', 'Focus on the money', 'Everything soft except the green line. The eye goes where the money is.',
+    deepBg + halo('#8FA3C8', .15) + lines(i => i === 7 ? { color: NEON_G } : { color: NEON_W, blur: 4, opacity: .75 })],
+  ['D4', 'Contrast falls away', 'No blur: the lines just lose their light toward the foot, until they are barely there.',
+    deepBg + lines(i => ({ color: N1(i), opacity: i === 7 ? 1 : Math.max(.12, 1 - Math.max(0, i - 2) * .17) }))],
+  ['D5', 'Switching on', 'The top tubes lit, the bottom ones still cold glass. A sign warming up for the night.',
+    deepBg + halo('#8FA3C8', .12) + lines(i => i < 6 ? { color: NEON_W } : i === 7 ? { color: NEON_G, opacity: .9 } : { color: '#3A4354', glow: false })],
+  ['D6', 'Spotlight', 'Sharp in a pool of light at the tip, blurring and darkening to every edge.',
+    deepBg + `<g mask="url(#mSpot)">${sharpAll}</g><g mask="url(#mSpotInv)" opacity=".6">${blurAll}</g>`],
+  ['D7', 'Light running down', 'The lines bleed downward, as if the light were running off the sign.',
+    deepBg + halo('#8FA3C8', .15) + `<g mask="url(#mTop)">${sharpAll}</g><g mask="url(#mBottom)"><g filter="url(#blV)">${sharpAll}</g></g>`],
+  ['D8', 'In the fog', 'The foot of the spade sinks into a low haze, the way smoke hangs over a table late on.',
+    deepBg + halo('#8FA3C8', .15) + sharpAll + `<rect width="100" height="100" fill="url(#fog)"/>`],
+  ['D9', 'Reflected', 'The spade sharp above, its reflection soft and fading in the polished table below.',
+    deepBg + `<g transform="translate(14 4) scale(.72)">${sharpAll}</g>`
+    + `<g mask="url(#mRefl)"><g transform="translate(14 128.5) scale(.72 -.72)"><g filter="url(#bl3)">${sharpAll}</g></g></g>`
+    + `<rect x="12" y="64.6" width="76" height=".6" fill="${NEON_W}" opacity=".12"/>`],
+  ['D10', 'Bokeh', 'The spade in focus, the room behind it out of focus: soft lights of a club at night.',
+    deepBg + `<g filter="url(#blBig)" opacity=".45">${[[18, 22, 7, NEON_W], [80, 18, 5, NEON_G], [86, 70, 8, NEON_W], [14, 76, 6, NEON_G], [70, 90, 4, NEON_W], [30, 92, 5, NEON_W]].map(([x, y, r, c]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`).join('')}</g>`
+    + `<g transform="translate(9 9) scale(.82)">${sharpAll}</g>`],
+]});
+
+// ---------- the knocker: C9 with the spade itself hanging, point down ----------
+// A spade the right way up, hung from its point: point at (cx, top), stem foot at top + 68s.
+const invSpade = (cx, top, s, attrs, rot = 0) => `<g transform="rotate(${rot} ${cx} ${top}) translate(${cx} ${top}) scale(${s}) translate(-50 -16)"><use href="#spade" ${attrs}/></g>`;
+const BRASS_EDGE = '#7A6E58';
+const mount = (cx = 50, y = 10) => `<rect x="${cx - 9}" y="${y}" width="18" height="9" rx="4.5" fill="${BRASS}" stroke="${BRASS_EDGE}" stroke-width=".8"/><circle cx="${cx}" cy="${y + 12}" r="3.4" fill="none" stroke="${BRASS}" stroke-width="2"/>`;
+const stud = (cx = 50, y = 80) => `<circle cx="${cx}" cy="${y}" r="4" fill="${BRASS}" stroke="${BRASS_EDGE}" stroke-width=".8"/>`;
+const knockShadow = (top, s) => `<g opacity=".55" filter="url(#soft)">${invSpade(52.5, top + 3, s, 'fill="#000"')}</g>`;
+
+FAMILIES.splice(0, 0, { key: 'K', name: 'The knocker', note: 'C9 with the spade as the knocker itself, the right way up: hung from its point, the stem striking a stud below.', items: [
+  ['C9', 'Door knocker', 'Round 4\'s C9 as it was, to compare against.',
+    doorBg + shadow(51, 62, 22, 22, .5) + spadeAt(50, 30, .3, BRASS) + `<circle cx="50" cy="60" r="20" fill="none" stroke="${BRASS}" stroke-width="6"/><rect x="47" y="38" width="6" height="6" rx="1.5" fill="${BRASS}"/>`],
+  ['K1', 'Brass spade', 'A solid brass spade hung from its point, the stem striking a stud underneath.',
+    doorBg + knockShadow(25, .68) + mount() + invSpade(50, 25, .68, `fill="${BRASS}" stroke="${BRASS_EDGE}" stroke-width="1.2"`) + stud(50, 80)],
+  ['K2', 'Spade loop', 'The ring of C9 bent into a spade: an open loop, the door showing through.',
+    doorBg + `<g opacity=".55" filter="url(#soft)">${invSpade(52.5, 28, .64, `fill="none" stroke="#000" stroke-width="9"`)}</g>`
+    + mount() + invSpade(50, 25, .64, `fill="none" stroke="${BRASS}" stroke-width="9" stroke-linejoin="round"`) + stud(50, 80)],
+  ['K4', 'Spade in the ring', 'The ring knocker with a small spade hanging inside it.',
+    doorBg + shadow(51, 58, 24, 24, .5) + mount(50, 12) + `<circle cx="50" cy="56" r="24" fill="none" stroke="${BRASS}" stroke-width="5.5"/>` + invSpade(50, 34, .5, `fill="${BRASS}"`)],
+  ['K5', 'Mid-knock', 'K1 caught swinging, a few degrees off the vertical.',
+    doorBg + `<g opacity=".55" filter="url(#soft)">${invSpade(53, 28, .68, 'fill="#000"', -14)}</g>` + mount() + invSpade(50, 25, .68, `fill="${BRASS}" stroke="${BRASS_EDGE}" stroke-width="1.2"`, -14) + stud(50, 80)],
+  ['K6', 'Ruled brass', 'The knocker made of brass bars, the ruled spade of G4 hung on the door.',
+    doorBg + knockShadow(25, .68) + mount()
+    + `<clipPath id="invClip"><use href="#spade" transform="translate(50 25) scale(.68) translate(-50 -16)"/></clipPath><g clip-path="url(#invClip)">${Array.from({ length: 10 }, (_, i) => `<rect x="0" y="${25 + i * 4.8}" width="100" height="3.2" fill="${BRASS}"/>`).join('')}</g>` + stud(50, 80)],
+  ['K7', 'Ink and paper', 'K1 in the app\'s own two colours: a paper knocker on an ink door, no brass.',
+    bg() + `<g opacity=".6" filter="url(#soft)">${invSpade(52.5, 28, .68, 'fill="#000"')}</g>`
+    + `<rect x="41" y="10" width="18" height="9" rx="4.5" fill="${PAPER}"/><circle cx="50" cy="22" r="3.4" fill="none" stroke="${PAPER}" stroke-width="2"/>`
+    + invSpade(50, 25, .68, `fill="${PAPER}"`) + `<circle cx="50" cy="80" r="4" fill="${PAPER}"/>`],
+  ['K8', 'Lit from above', 'The brass knocker under a single lamp over the door, the rest of the door in shadow.',
+    `<rect width="100" height="100" fill="#0B0E15"/><rect width="100" height="100" fill="url(#lamp)"/>` + knockShadow(25, .68) + mount() + invSpade(50, 25, .68, `fill="${BRASS}" stroke="${BRASS_EDGE}" stroke-width="1.2"`) + stud(50, 80)],
+  ['K9', 'Green knocker', 'The spade in green, hung on the ink door. The club\'s one colour, for money.',
+    doorBg + knockShadow(25, .68) + mount() + invSpade(50, 25, .68, `fill="url(#wax)"`) + stud(50, 80)],
+]});
+
+// N2 and N5 with the spade's edge drawn as a tube all the way round, so the silhouette reads at the
+// foot too — where the lobes curve into the stem, the line ends alone don't show the edge.
+const edge = (color, w = 2.2, inset = false) => `<g filter="url(#glow)"><use href="#spade" fill="none" stroke="${color}" stroke-width="${w}" stroke-linejoin="round"/></g>`;
+const insetClip = `<clipPath id="spadeInset"><use href="#spade" transform="translate(50 52) scale(.84) translate(-50 -52)"/></clipPath>`;
+const EDGED = {
+  N2: [
+    ['N2a', 'Green neon, outlined', 'N2 with a green tube along the whole edge, so the curve into the stem shows.',
+      deepBg + halo(NEON_G, .25) + ruled({ colorAt: i => i === 7 ? NEON_W : NEON_G }) + edge(NEON_G)],
+    ['N2b', 'Green neon, framed', 'The lines pulled in from the edge, the outline its own tube with a dark gap between.',
+      deepBg + insetClip + halo(NEON_G, .22) + ruled({ colorAt: i => i === 7 ? NEON_W : NEON_G, clip: 'spadeInset' }) + edge(NEON_G, 2.4)],
+  ],
+  N5: [
+    ['N5a', 'Fading, outlined', 'N5 with an edge tube that fades with the lines, white at the tip to green at the foot.',
+      deepBg + halo(NEON_G, .18) + ruled({ colorAt: () => 'url(#fadeLines)' }) + edge('url(#fadeLines)')],
+    ['N5b', 'Fading, framed', 'The fading lines pulled in from the edge, the outline a separate tube around them.',
+      deepBg + insetClip + halo(NEON_G, .16) + ruled({ colorAt: () => 'url(#fadeLines)', clip: 'spadeInset' }) + edge('url(#fadeLines)', 2.4)],
+  ],
+};
+{ const fam = FAMILIES.find(f => f.key === 'N');
+  for (const k of ['N5', 'N2']) { const at = fam.items.findIndex(i => i[0] === k) + 1; fam.items.splice(at, 0, ...EDGED[k]); } }
+
+// N2 and N5 with no outline: the shape of the lower lobes is carried by how the light falls on the lines.
+const shadeDefs = `
+  <filter id="rimBlur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>
+  <mask id="rimMask" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#000"/>
+    <use href="#spade" fill="none" stroke="#fff" stroke-width="9" filter="url(#rimBlur)"/></mask>
+  <radialGradient id="lobeL" gradientUnits="userSpaceOnUse" cx="31" cy="55" r="17"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="lobeR" gradientUnits="userSpaceOnUse" cx="69" cy="55" r="17"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="crown" gradientUnits="userSpaceOnUse" cx="50" cy="40" r="20"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  <mask id="roundMask" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#000"/>
+    <circle cx="31" cy="55" r="17" fill="url(#lobeL)"/><circle cx="69" cy="55" r="17" fill="url(#lobeR)"/><circle cx="50" cy="40" r="20" fill="url(#crown)"/>
+    <rect x="44" y="64" width="12" height="22" fill="#fff" opacity=".7"/></mask>`;
+function shaded(key, colorAt, fineColorAt, haloC, haloO) {
+  const dim = ruled({ colorAt, opacity: () => .2 }), full = ruled({ colorAt });
+  return [
+    [key + 'r', 'Rim-lit', 'The lines brightest where they meet the edge and dim in the middle, so the edge, the round lobes included, is drawn by light.',
+      deepBg + halo(haloC, haloO) + dim + `<g mask="url(#rimMask)">${full}</g>`],
+    [key + 'f', 'Finer lines', 'Half again as many, thinner lines: the curve under each lobe is traced in more steps.',
+      deepBg + halo(haloC, haloO) + ruled({ n: 17, step: 4.2, h: 2.2, colorAt: fineColorAt })],
+    [key + 'fr', 'Finer, rim-lit', 'The finer lines, lit brightest at the edge: the clearest silhouette of the set, lobes and stem included.',
+      deepBg + halo(haloC, haloO) + ruled({ n: 17, step: 4.2, h: 2.2, colorAt: fineColorAt, opacity: () => .25 })
+      + `<g mask="url(#rimMask)">${ruled({ n: 17, step: 4.2, h: 2.2, colorAt: fineColorAt })}</g>`],
+  ];
+}
+{ const fam = FAMILIES.find(f => f.key === 'N');
+  for (let i = fam.items.length - 1; i >= 0; i--) if (/^N[25][ab]$/.test(fam.items[i][0])) fam.items.splice(i, 1);
+  const sets = {
+    N2: shaded('N2', i => i === 7 ? NEON_W : NEON_G, i => i === 11 ? NEON_W : NEON_G, NEON_G, .22),
+    N5: shaded('N5', () => 'url(#fadeLines)', () => 'url(#fadeLines)', NEON_G, .16),
+  };
+  for (const k of ['N5', 'N2']) { const at = fam.items.findIndex(i => i[0] === k) + 1; fam.items.splice(at, 0, ...sets[k]); } }
+
+// ---------- the club, round 2: more around C1 crest chip, C2 lettered chip, C3 ivory chip, C4 crest ----------
+const rimText = (id, r, text, size, fill, spacing = 1.1, offset = '0') =>
+  `<path id="${id}" d="M50 50 m-${r} 0 a${r} ${r} 0 1 1 ${2 * r} 0 a${r} ${r} 0 1 1 -${2 * r} 0" fill="none"/>`
+  + `<text font-family="${FONT}" font-weight="800" font-size="${size}" letter-spacing="${spacing}" fill="${fill}"><textPath href="#${id}" startOffset="${offset}">${text}</textPath></text>`;
+const ruledIn = (id, cx, cy, s, colorAt, n = 11) => {
+  const t = `translate(${cx - 50 * s} ${cy - 50 * s}) scale(${s})`;
+  return `<clipPath id="${id}"><use href="#spade" transform="${t}"/></clipPath><g filter="url(#glow)"><g clip-path="url(#${id})">`
+    + Array.from({ length: n }, (_, i) => `<rect x="0" y="${(cy - 50 * s) + (16 + i * 6.4) * s}" width="100" height="${3.2 * s}" fill="${colorAt(i)}"/>`).join('') + `</g></g>`;
+};
+const halves = `<clipPath id="hL"><rect width="50" height="100"/></clipPath><clipPath id="hR"><rect x="50" width="50" height="100"/></clipPath>`;
+const crest = (fill, inner) => `<path d="${SHIELD}" fill="${fill}"/>${inner || ''}`;
+
+FAMILIES.splice(0, 0, { key: 'CC', name: 'The club, round 2', note: 'More around C1–C4: the emblem chip, the lettered chip, the ivory chip and the crest. Originals first.', items: [
+  // originals, for comparison
+  ['C1', 'Crest chip', 'Round 4\'s C1.', bg() + flatChip(50, 50, 34) + shieldAt(50, 50, .4, INK) + spadeAt(50, 48, .2, PAPER)],
+  ['C2', 'Lettered chip', 'Round 4\'s C2.', bg() + `<circle cx="50" cy="50" r="38" fill="${PAPER}"/><circle cx="50" cy="50" r="38" fill="none" stroke="${INK}" stroke-width="3.5" stroke-dasharray="5 7.9"/>` + rimText('rt0', 26, 'THE POKER CLUB · MEMBERS ONLY ·', 6.6, INK) + `<circle cx="50" cy="50" r="18" fill="${INK}"/>` + spadeAt(50, 50.5, .27, PAPER)],
+  ['C3', 'Ivory chip', 'Round 4\'s C3.', bg('url(#bgGrad)') + shadow(52, 55, 34, 34, .5) + flatChip(50, 50, 34, { face: CREAM, inner: false }) + `<circle cx="50" cy="50" r="19" fill="${INK}"/><circle cx="50" cy="50" r="16.5" fill="none" stroke="${CREAM}" stroke-width=".8"/>` + spadeAt(50, 50.5, .24, CREAM)],
+  ['C4', 'The crest', 'Round 4\'s C4.', bg() + `<path d="${SHIELD}" fill="${PAPER}"/><path d="${SHIELD}" fill="none" stroke="${INK}" stroke-width="1.6" transform="translate(6 5.6) scale(.88)"/><clipPath id="sc4"><path d="${SHIELD}"/></clipPath><rect x="0" y="60" width="100" height="6" fill="${WIN_DEEP}" clip-path="url(#sc4)"/>` + spadeAt(50, 42, .36, INK)],
+
+  // C1 — the emblem chip
+  ['C1a', 'Green crest chip', 'The chip in green with paper inserts, the shield in paper, the spade in ink.',
+    bg() + flatChip(50, 50, 34, { face: WIN, ring: PAPER }) + shieldAt(50, 50, .42, PAPER) + spadeAt(50, 48, .2, INK)],
+  ['C1b', 'Bigger shield', 'The shield grown to fill the centre and given a green band, so it reads at small sizes.',
+    bg() + flatChip(50, 50, 36, { inner: false }) + `<g transform="translate(50 51) scale(.5) translate(-50 -52)"><path d="${SHIELD}" fill="${INK}"/><clipPath id="c1bc"><path d="${SHIELD}"/></clipPath><rect x="0" y="58" width="100" height="9" fill="${WIN}" clip-path="url(#c1bc)"/></g>` + spadeAt(50, 45, .19, PAPER)],
+  ['C1c', '3D crest chip', 'The emblem chip tilted toward you, the shield pressed into its face.',
+    bg('url(#bgGrad)') + shadow(50, 66, 34, 10) + chip3d(50, 44, { t: 14, glyphSvg: squash(50, 44, shieldAt(50, 44, .36, INK) + spadeAt(50, 42.5, .18, PAPER)) })],
+
+  // C2 — the lettered chip
+  ['C2a', 'Name twice', 'Shorter lettering, set larger: the name twice round the rim, readable down to 60 pt.',
+    bg() + `<circle cx="50" cy="50" r="38" fill="${PAPER}"/>` + rimText('rt1', 27, 'POKER CLUB ★ POKER CLUB ★', 8.6, INK, .6) + `<circle cx="50" cy="50" r="19" fill="${INK}"/>` + spadeAt(50, 50.5, .29, PAPER)],
+  ['C2b', 'Dark lettered chip', 'An ink chip with paper lettering and a green spade at the centre.',
+    bg('url(#bgGrad)') + `<circle cx="50" cy="50" r="38" fill="${INK}" stroke="#2C3445" stroke-width="1"/><circle cx="50" cy="50" r="37" fill="none" stroke="${PAPER}" stroke-width="2.2" stroke-dasharray="4 8.9"/>`
+    + rimText('rt2', 26, 'THE POKER CLUB · MEMBERS ONLY ·', 6.6, PAPER) + `<circle cx="50" cy="50" r="18" fill="none" stroke="${PAPER}" stroke-width=".8" opacity=".5"/>` + spadeAt(50, 50.5, .3, WIN)],
+  ['C2c', 'Lettered, neon centre', 'The lettered chip with the ruled neon spade at its centre: C2 and N2 in one.',
+    bg() + `<circle cx="50" cy="50" r="38" fill="${PAPER}"/><circle cx="50" cy="50" r="38" fill="none" stroke="${INK}" stroke-width="3.5" stroke-dasharray="5 7.9"/>` + rimText('rt3', 26, 'THE POKER CLUB · MEMBERS ONLY ·', 6.6, INK)
+    + `<circle cx="50" cy="50" r="19" fill="#07090E"/>` + ruledIn('c2cc', 50, 50.5, .3, i => i === 7 ? NEON_W : NEON_G)],
+
+  // C3 — the ivory chip
+  ['C3a', 'Ivory and green', 'The ivory chip with a green centre and an ivory spade: the money colour in the middle.',
+    bg('url(#bgGrad)') + shadow(52, 55, 34, 34, .5) + flatChip(50, 50, 34, { face: CREAM, inner: false }) + `<circle cx="50" cy="50" r="19" fill="${WIN_DEEP}"/><circle cx="50" cy="50" r="16.5" fill="none" stroke="${CREAM}" stroke-width=".8"/>` + spadeAt(50, 50.5, .24, CREAM)],
+  ['C3b', '3D ivory chip', 'The ivory chip tilted, with its dark centre and spade, like a real clay chip.',
+    bg('url(#bgGrad)') + shadow(50, 66, 34, 10) + `<g>${chip3d(50, 44, { t: 14, glyphSvg: squash(50, 44, `<circle cx="50" cy="44" r="15" fill="${INK}"/>` + spadeAt(50, 44.5, .19, CREAM)) }).replace(/url\(#topP\)/g, 'url(#topI)').replace(/url\(#sideP\)/g, 'url(#sideI)')}</g>`],
+  ['C3c', 'Ivory, neon centre', 'The ivory chip with the ruled neon spade glowing in its dark centre.',
+    bg('url(#bgGrad)') + shadow(52, 55, 34, 34, .5) + flatChip(50, 50, 34, { face: CREAM, inner: false }) + `<circle cx="50" cy="50" r="19" fill="#07090E"/>` + ruledIn('c3cc', 50, 50.5, .3, i => i === 7 ? NEON_W : NEON_G)],
+
+  // C4 — the crest
+  ['C4a', 'Counterchanged', 'A heraldic split: half ink, half paper, the spade swapping colour across the line.',
+    bg('#212836') + halves + `<path d="${SHIELD}" fill="${PAPER}" clip-path="url(#hL)"/><path d="${SHIELD}" fill="${INK}" clip-path="url(#hR)"/><path d="${SHIELD}" fill="none" stroke="${PAPER}" stroke-width="1.6"/>`
+    + `<g clip-path="url(#hL)">${spadeAt(50, 46, .4, INK)}</g><g clip-path="url(#hR)">${spadeAt(50, 46, .4, PAPER)}</g>`],
+  ['C4b', 'Crest, neon spade', 'The ink shield with a paper border, the ruled neon spade inside it.',
+    bg() + `<path d="${SHIELD}" fill="#07090E" stroke="${PAPER}" stroke-width="2.4"/>` + ruledIn('c4bc', 50, 47, .44, i => i === 7 ? NEON_W : NEON_G)],
+  ['C4c', 'Brass crest', 'The crest in brass on ink, the spade sunk into it, a green band across the base.',
+    bg() + `<path d="${SHIELD}" fill="${BRASS}"/><path d="${SHIELD}" fill="none" stroke="#7A6E58" stroke-width="1.2" transform="translate(6 5.6) scale(.88)"/><clipPath id="c4cc"><path d="${SHIELD}"/></clipPath><rect x="0" y="62" width="100" height="6" fill="${WIN_DEEP}" clip-path="url(#c4cc)"/>` + spadeAt(50, 42, .36, INK)],
+  ['C4d', 'Crest on a chip', 'The crest laid on the chip from C1, large enough to be the whole mark.',
+    bg() + flatChip(50, 50, 38, { inner: false, face: INK, ring: PAPER }) + `<circle cx="50" cy="50" r="38" fill="none" stroke="${PAPER}" stroke-width="1"/>` + shieldAt(50, 51, .52, PAPER) + spadeAt(50, 47, .24, INK)
+    + `<clipPath id="c4dc"><path d="${SHIELD}" transform="translate(24 23.96) scale(.52)"/></clipPath><rect x="0" y="58" width="100" height="5" fill="${WIN_DEEP}" clip-path="url(#c4dc)"/>`],
+]});
+
+// ---------- the crest, round 3: around C4a (counterchanged) and C4c (brass) ----------
+const inS = (k) => `translate(${50 - 50 * k} ${52 - 52 * k}) scale(${k})`;          // shield scaled about its centre
+const SP = (fill, cx = 50, cy = 46, s = .4) => spadeAt(cx, cy, s, fill);
+// Counterchange: field split by polygon A (and its complement B); the spade takes the other colour in each.
+function counter(id, polyA, polyB, a, b, { border = PAPER, spade = [50, 46, .4], shield = true } = {}) {
+  const field = shield ? `<path d="${SHIELD}"/>` : `<rect width="100" height="100"/>`;
+  const fill = (c) => field.replace('/>', ` fill="${c}"/>`);
+  return `<clipPath id="${id}A"><polygon points="${polyA}"/></clipPath><clipPath id="${id}B"><polygon points="${polyB}"/></clipPath>`
+    + `<g clip-path="url(#${id}A)">${fill(a)}${spadeAt(...spade, b)}</g><g clip-path="url(#${id}B)">${fill(b)}${spadeAt(...spade, a)}</g>`
+    + (shield && border ? `<path d="${SHIELD}" fill="none" stroke="${border}" stroke-width="1.6"/>` : '');
+}
+const PALE = ['0,0 50,0 50,100 0,100', '50,0 100,0 100,100 50,100'];
+const FESS = ['0,0 100,0 100,50 0,50', '0,50 100,50 100,100 0,100'];
+const BEND = ['0,0 100,0 0,100', '100,0 100,100 0,100'];
+const engrave = (id, cx, cy, s, color, n = 13) => {
+  const t = `translate(${cx - 50 * s} ${cy - 50 * s}) scale(${s})`;
+  return `<clipPath id="${id}"><use href="#spade" transform="${t}"/></clipPath><g clip-path="url(#${id})">`
+    + Array.from({ length: n }, (_, i) => `<rect x="0" y="${(cy - 50 * s) + (16 + i * 5.3) * s}" width="100" height="${2.6 * s}" fill="${color}"/>`).join('') + `</g>`;
+};
+const brassShield = (extra = '') => `<path d="${SHIELD}" fill="${BRASS}"/>${extra}`;
+const shieldShadow = `<path d="${SHIELD}" fill="#000" opacity=".5" filter="url(#soft)" transform="translate(1.5 3)"/>`;
+
+FAMILIES.splice(0, 0, { key: 'CR', name: 'The crest, round 3', note: 'Around C4a, the counterchanged shield, and C4c, the brass crest. Originals first.', items: [
+  ['C4a', 'Counterchanged', 'Round 2\'s C4a.', bg('#212836') + counter('o4a', ...PALE, PAPER, INK)],
+  ['C4c', 'Brass crest', 'Round 2\'s C4c.',
+    bg() + `<path d="${SHIELD}" fill="${BRASS}"/><path d="${SHIELD}" fill="none" stroke="#7A6E58" stroke-width="1.2" transform="${inS(.88)}"/><clipPath id="o4cc"><path d="${SHIELD}"/></clipPath><rect x="0" y="62" width="100" height="6" fill="${WIN_DEEP}" clip-path="url(#o4cc)"/>` + SP(INK, 50, 42, .36)],
+
+  // counterchanged
+  ['R1', 'Split across', 'Divided across the middle instead of down it: paper above, ink below.',
+    bg('#212836') + counter('r1', ...FESS, PAPER, INK)],
+  ['R2', 'Split on the diagonal', 'Divided corner to corner, the spade cut on the slant.',
+    bg('#212836') + counter('r2', ...BEND, PAPER, INK)],
+  ['R3', 'Quartered', 'Four quarters, alternating, the spade changing colour in each.',
+    bg('#212836') + `<clipPath id="r3a"><polygon points="0,0 50,0 50,50 0,50"/><polygon points="50,50 100,50 100,100 50,100"/></clipPath><clipPath id="r3b"><polygon points="50,0 100,0 100,50 50,50"/><polygon points="0,50 50,50 50,100 0,100"/></clipPath>`
+    + `<g clip-path="url(#r3a)"><path d="${SHIELD}" fill="${PAPER}"/>${SP(INK)}</g><g clip-path="url(#r3b)"><path d="${SHIELD}" fill="${INK}"/>${SP(PAPER)}</g><path d="${SHIELD}" fill="none" stroke="${PAPER}" stroke-width="1.6"/>`],
+  ['R4', 'Green and ink', 'The split in green and ink: one half of the shield is money.',
+    bg('#212836') + counter('r4', ...PALE, WIN, INK, { border: WIN })],
+  ['R5', 'Brass and ink', 'C4a in C4c\'s brass: the split crest as a metal badge.',
+    bg() + shieldShadow + counter('r5', ...PALE, BRASS, INK, { border: '#9C927C' })],
+  ['R6', 'Whole icon', 'No shield: the icon itself split in two, the spade counterchanged across it.',
+    counter('r6', ...PALE, PAPER, INK, { shield: false, spade: [50, 50, .62] })],
+  ['R7', 'Light ground', 'C4a on a paper ground with an ink border: the version for a light home screen.',
+    bg(PAPER) + counter('r7', ...PALE, PAPER, INK, { border: INK }) + `<path d="${SHIELD}" fill="none" stroke="${INK}" stroke-width="2.2"/>`],
+
+  // brass
+  ['R8', 'Engraved border', 'The brass crest with a double engraved border and no band. Quieter.',
+    bg() + shieldShadow + brassShield(`<path d="${SHIELD}" fill="none" stroke="#7A6E58" stroke-width="1.2" transform="${inS(.9)}"/><path d="${SHIELD}" fill="none" stroke="#7A6E58" stroke-width=".7" transform="${inS(.84)}"/>`) + SP(INK, 50, 46, .38)],
+  ['R9', 'Enamel badge', 'A brass rim around green enamel, the spade raised in brass. A pin for a member\'s lapel.',
+    bg() + shieldShadow + brassShield(`<path d="${SHIELD}" fill="${WIN_DEEP}" transform="${inS(.84)}"/><path d="${SHIELD}" fill="none" stroke="#073F23" stroke-width="1" transform="${inS(.84)}"/>`) + SP(BRASS, 50, 46, .36)],
+  ['R10', 'Bevelled', 'The brass catching the light: an inner face, a lit top edge, a shadow below.',
+    bg('url(#bgGrad)') + shieldShadow + `<path d="${SHIELD}" fill="url(#brassEdge)"/><path d="${SHIELD}" fill="url(#brass)" transform="${inS(.9)}"/>` + SP('#5E5544', 50.6, 46.8, .37) + SP(INK, 50, 46, .37)],
+  ['R11', 'Ink and brass', 'Turned round: an ink shield with a brass rim and a brass spade.',
+    bg('#212836') + `<path d="${SHIELD}" fill="${INK}" stroke="${BRASS}" stroke-width="3"/><path d="${SHIELD}" fill="none" stroke="#9C927C" stroke-width=".7" transform="${inS(.86)}"/>` + SP(BRASS, 50, 46, .38)],
+  ['R12', 'Engraved spade', 'The spade cut into the brass as fine ruled lines: the ledger, engraved.',
+    bg() + shieldShadow + brassShield(`<path d="${SHIELD}" fill="none" stroke="#7A6E58" stroke-width="1.2" transform="${inS(.9)}"/>`) + engrave('r12', 50, 46, .42, INK)],
+  ['R13', 'Brass, green chevron', 'A heraldic chevron in green across the brass, the spade above it.',
+    bg() + shieldShadow + brassShield(`<clipPath id="r13c"><path d="${SHIELD}"/></clipPath><path d="M10 82 L50 56 L90 82 L90 92 L50 66 L10 92 Z" fill="${WIN_DEEP}" clip-path="url(#r13c)"/>`) + SP(INK, 50, 38, .32)],
+]});
+
+// ---------- around C4b: the ruled neon spade inside the shield ----------
+const ruledSpade = (id, cx, cy, s, colorAt, { n = 11, step = 6.4, h = 3.2, glow = true } = {}) => {
+  const t = `translate(${cx - 50 * s} ${cy - 50 * s}) scale(${s})`;
+  const rows = Array.from({ length: n }, (_, i) => { const c = colorAt(i); return c ? `<rect x="0" y="${(cy - 50 * s) + (16 + i * step) * s}" width="100" height="${h * s}" fill="${c}"/>` : ''; }).join('');
+  return `<clipPath id="${id}"><use href="#spade" transform="${t}"/></clipPath>${glow ? '<g filter="url(#glow)">' : '<g>'}<g clip-path="url(#${id})">${rows}</g></g>`;
+};
+const n2 = i => i === 7 ? NEON_W : NEON_G;
+const shieldTube = (color, w = 2) => `<g filter="url(#glow)"><path d="${SHIELD}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linejoin="round"/></g>`;
+const darkShield = `<path d="${SHIELD}" fill="#07090E"/>`;
+
+{ const fam = FAMILIES.find(f => f.key === 'CR');
+  fam.note = 'Around C4a, the counterchanged shield; C4b, the neon spade in the shield; and C4c, the brass crest. Originals first.';
+  fam.items.splice(1, 0, ['C4b', 'Crest, neon spade', 'Round 2\'s C4b.', bg() + `<path d="${SHIELD}" fill="#07090E" stroke="${PAPER}" stroke-width="2.4"/>` + ruledIn('o4bc', 50, 47, .44, n2)]);
+  fam.items.push(
+    ['B1', 'Neon shield', 'The shield\'s edge lit as a white tube, the green spade inside it.',
+      `<rect width="100" height="100" fill="url(#deepGrad)"/>` + darkShield + shieldTube(NEON_W) + ruledSpade('b1', 50, 47, .44, n2)],
+    ['B2', 'All green', 'Shield and spade both in green neon, one white line. The sign over the club\'s door.',
+      `<rect width="100" height="100" fill="url(#deepGrad)"/>` + `<use href="#spade" fill="${NEON_G}" opacity=".18" filter="url(#halo)"/>` + darkShield + shieldTube(NEON_G) + ruledSpade('b2', 50, 47, .44, i => i === 7 ? NEON_W : NEON_G)],
+    ['B3', 'Finer lines', 'More, thinner lines, so the spade\'s round lobes read inside the shield.',
+      bg() + `<path d="${SHIELD}" fill="#07090E" stroke="${PAPER}" stroke-width="2.4"/>` + ruledSpade('b3', 50, 47, .44, i => i === 11 ? NEON_W : NEON_G, { n: 17, step: 4.2, h: 2.2 })],
+    ['B4', 'Brass and neon', 'A brass rim with the dark field and the neon spade inside: C4b in C4c\'s metal.',
+      bg() + shieldShadow + `<path d="${SHIELD}" fill="${BRASS}"/><path d="${SHIELD}" fill="#07090E" transform="${inS(.86)}"/>` + ruledSpade('b4', 50, 47, .38, n2)],
+    ['B5', 'Split and lit', 'C4a and C4b together: the counterchanged shield, its spade drawn in lines on both halves.',
+      bg('#212836') + halves + `<path d="${SHIELD}" fill="${PAPER}" clip-path="url(#hL)"/><path d="${SHIELD}" fill="#07090E" clip-path="url(#hR)"/><path d="${SHIELD}" fill="none" stroke="${PAPER}" stroke-width="1.6"/>`
+      + `<g clip-path="url(#hL)">${ruledSpade('b5a', 50, 47, .44, () => INK, { glow: false })}</g><g clip-path="url(#hR)">${ruledSpade('b5b', 50, 47, .44, n2)}</g>`],
+    ['B6', 'Fading lines', 'The lines cooling from white at the tip to green at the foot, as in N5.',
+      bg() + `<path d="${SHIELD}" fill="#07090E" stroke="${PAPER}" stroke-width="2.4"/>` + ruledSpade('b6', 50, 47, .44, () => 'url(#fadeShield)')],
+    ['B7', 'Bigger spade', 'The spade grown to fill the shield, the edge a thin line. The spade does the talking.',
+      bg() + `<path d="${SHIELD}" fill="#07090E" stroke="${PAPER}" stroke-width="1.4"/>` + ruledSpade('b7', 50, 49, .58, n2)],
+  ); }
+
+// ---------- the lettered chip, round 3: indie, rotated spade, text moved ----------
+// Text on an arc, centred: top arcs read clockwise over the top, bottom arcs left-to-right under the centre.
+const arcTop = (id, r, text, size, fill, ls = 1) => `<path id="${id}" d="M${50 - r} 50 A${r} ${r} 0 0 1 ${50 + r} 50" fill="none"/><text font-family="${FONT}" font-weight="800" font-size="${size}" letter-spacing="${ls}" fill="${fill}" text-anchor="middle"><textPath href="#${id}" startOffset="50%">${text}</textPath></text>`;
+const arcBot = (id, r, text, size, fill, ls = 1) => `<path id="${id}" d="M${50 - r} 50 A${r} ${r} 0 0 0 ${50 + r} 50" fill="none"/><text font-family="${FONT}" font-weight="800" font-size="${size}" letter-spacing="${ls}" fill="${fill}" text-anchor="middle" dominant-baseline="hanging"><textPath href="#${id}" startOffset="50%">${text}</textPath></text>`;
+const spadeRot = (cx, cy, s, deg, fill) => `<g transform="rotate(${deg} ${cx} ${cy})">${spadeAt(cx, cy, s, fill)}</g>`;
+const wobble = (cx, cy, r, seed = 1) => { const pts = Array.from({ length: 90 }, (_, i) => { const a = i / 90 * Math.PI * 2, rr = r + .9 * Math.sin(a * 3 + seed) + .6 * Math.sin(a * 7 + seed * 2); return `${(cx + rr * Math.cos(a)).toFixed(2)} ${(cy + rr * Math.sin(a)).toFixed(2)}`; }); return 'M' + pts.join(' L') + ' Z'; };
+const letterDefs = `
+  <filter id="distress" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -2.4 0 0 0 2.25" result="speck"/>
+    <feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="1" seed="2" result="w"/>
+    <feDisplacementMap in="SourceGraphic" in2="w" scale="1.6" xChannelSelector="R" yChannelSelector="G" result="rough"/>
+    <feComposite in="rough" in2="speck" operator="in"/></filter>`;
+// Size check: a 60 pt home-screen icon draws 100 units as 60 pt, so a font of s units is 0.6 s pt.
+const pt = s => (s * .6).toFixed(1);
+
+FAMILIES.splice(0, 0, { key: 'L', name: 'The lettered chip, round 3',
+  note: `Around C2 and C2a: indie prints and stamps, the spade turned, the words moved. On a home screen the icon is 60 pt, so a letter drawn at s units is 0.6 s pt: C2's rim is ${pt(6.6)} pt and C2a's ${pt(8.6)} pt, where iOS's smallest text is 11 pt. Rim lettering is texture there, readable only in the App Store and on Settings' large icon. The last four put one or two big words in instead, sized to be read.`, items: [
+  ['C2', 'Lettered chip', `Round 4's C2. Rim text ${pt(6.6)} pt on a home screen.`, bg() + `<circle cx="50" cy="50" r="38" fill="${PAPER}"/><circle cx="50" cy="50" r="38" fill="none" stroke="${INK}" stroke-width="3.5" stroke-dasharray="5 7.9"/>` + rimText('lt0', 26, 'THE POKER CLUB · MEMBERS ONLY ·', 6.6, INK) + `<circle cx="50" cy="50" r="18" fill="${INK}"/>` + spadeAt(50, 50.5, .27, PAPER)],
+  ['C2a', 'Name twice', `Round 2's C2a. Rim text ${pt(8.6)} pt on a home screen.`, bg() + `<circle cx="50" cy="50" r="38" fill="${PAPER}"/>` + rimText('lt1', 27, 'POKER CLUB ★ POKER CLUB ★', 8.6, INK, .6) + `<circle cx="50" cy="50" r="19" fill="${INK}"/>` + spadeAt(50, 50.5, .29, PAPER)],
+
+  // indie
+  ['L1', 'Rubber stamp', 'Inked by hand and slightly crooked: the club\'s stamp on the back of a scorecard. Worn edges, uneven ink.',
+    bg() + `<g filter="url(#distress)" transform="rotate(-11 50 50)"><circle cx="50" cy="50" r="37" fill="none" stroke="${PAPER}" stroke-width="3"/><circle cx="50" cy="50" r="31" fill="none" stroke="${PAPER}" stroke-width="1.2"/>`
+    + rimText('lt2', 24.5, 'POKER CLUB · MEMBERS ONLY · ', 7, PAPER, .9) + spadeAt(50, 50.5, .3, PAPER) + `</g>`],
+  ['L2', 'Riso print', 'Two inks printed slightly out of register, green under paper: a gig poster, not a casino.',
+    bg() + `<g transform="translate(1.8 1.4)" opacity=".95"><circle cx="50" cy="50" r="38" fill="${WIN}"/></g><circle cx="50" cy="50" r="38" fill="${PAPER}" style="mix-blend-mode:normal"/>`
+    + rimText('lt3', 27, 'POKER CLUB ★ POKER CLUB ★', 8.6, INK, .6)
+    + `<circle cx="51.8" cy="51.4" r="19" fill="${WIN}"/><circle cx="50" cy="50" r="19" fill="${INK}"/>` + spadeAt(51.6, 51.9, .29, WIN) + spadeAt(50, 50.5, .29, PAPER)],
+  ['L3', 'Hand-cut', 'A wobbly cut-paper disc, the spade knocked off true: made at the kitchen table, not the factory.',
+    bg() + `<path d="${wobble(50, 50, 38, 1)}" fill="${PAPER}"/>` + rimText('lt4', 27, 'POKER CLUB ★ POKER CLUB ★', 8.6, INK, .6) + `<path d="${wobble(50, 50, 19, 4)}" fill="${INK}"/>` + spadeRot(50, 50.5, .29, -14, PAPER)],
+  ['L4', 'Sticker', 'A die-cut sticker on a dark lid: white border, a peel at one edge, stuck on at an angle.',
+    bg('#212836') + `<g transform="rotate(9 50 50)"><circle cx="51" cy="53" r="40" fill="#000" opacity=".45" filter="url(#soft)"/><circle cx="50" cy="50" r="40" fill="#FFFFFF"/><circle cx="50" cy="50" r="35" fill="${WIN_DEEP}"/>`
+    + rimText('lt5', 24.5, 'POKER CLUB ★ POKER CLUB ★', 8, PAPER, .5) + `<circle cx="50" cy="50" r="16" fill="${PAPER}"/>` + spadeAt(50, 50.5, .25, INK)
+    + `<path d="M77 77 Q86 78 88 70 L84 74 Z" fill="#D8DCE3"/></g>`],
+
+  // the spade turned
+  ['L5', 'Spade at an angle', 'C2a with the spade turned 20°: the chip just tossed into the pot.',
+    bg() + `<circle cx="50" cy="50" r="38" fill="${PAPER}"/>` + rimText('lt6', 27, 'POKER CLUB ★ POKER CLUB ★', 8.6, INK, .6) + `<circle cx="50" cy="50" r="19" fill="${INK}"/>` + spadeRot(50, 50.5, .29, 20, PAPER)],
+  ['L6', 'Spade on its side', 'The spade laid flat, pointing along the lettering, as if the chip were rolling.',
+    bg() + `<circle cx="50" cy="50" r="38" fill="${PAPER}"/>` + rimText('lt7', 27, 'POKER CLUB ★ POKER CLUB ★', 8.6, INK, .6) + `<circle cx="50" cy="50" r="19" fill="${INK}"/>` + spadeRot(50, 50.5, .29, 90, PAPER)],
+  ['L7', 'Spade breaking out', 'A bigger spade, turned, breaking out of the centre over the lettering.',
+    bg() + `<circle cx="50" cy="50" r="38" fill="${PAPER}"/>` + rimText('lt8', 27, 'POKER CLUB ★ POKER CLUB ★', 8.6, INK, .6) + `<circle cx="50" cy="50" r="19" fill="${INK}"/>` + `<g transform="rotate(16 54 52)"><use href="#spade" fill="${PAPER}" stroke="${INK}" stroke-width="7" paint-order="stroke" stroke-linejoin="round" transform="translate(${54 - 50 * .5} ${52 - 50 * .5}) scale(.5)"/></g>`],
+
+  // text moved, sized to read
+  ['L8', 'Two words, two arcs', `"POKER" over the top, "CLUB" under the spade, each on its own arc: ${pt(12)} pt on a home screen.`,
+    bg() + `<circle cx="50" cy="50" r="38" fill="${PAPER}"/>` + arcTop('lt9', 27, 'POKER', 12, INK, 1.5) + arcBot('lt10', 27, 'CLUB', 12, INK, 1.5) + spadeAt(50, 50.5, .26, INK)],
+  ['L9', 'CLUB across', `One word across the middle of the chip, the spade above it: ${pt(16)} pt, the only text here that reads at arm's length.`,
+    bg() + flatChip(50, 50, 38, { inner: false }) + `<circle cx="50" cy="50" r="28" fill="${INK}"/>` + spadeAt(50, 39, .2, PAPER) + glyph('CLUB', 50, 65, 16, PAPER, 'letter-spacing=".5"')],
+  ['L10', 'Monogram', `"PC" in the centre of the chip, the spade small above: ${pt(22)} pt.`,
+    bg() + flatChip(50, 50, 38, { inner: false }) + `<circle cx="50" cy="50" r="27" fill="${INK}"/>` + spadeAt(50, 34.5, .14, WIN) + glyph('PC', 50, 65, 22, PAPER, 'letter-spacing="-.5"')],
+  ['L11', 'Rim and word', 'The rim lettering kept as texture, one readable word on a band across the centre.',
+    bg() + `<circle cx="50" cy="50" r="38" fill="${PAPER}"/>` + rimText('lt11', 29.5, 'THE POKER CLUB · MEMBERS ONLY · THE POKER CLUB · ', 5.2, INK, .75)
+    + `<circle cx="50" cy="50" r="25" fill="${INK}"/><rect x="14" y="56" width="72" height="15" fill="${WIN_DEEP}"/>` + spadeAt(50, 41, .22, PAPER) + glyph('CLUB', 50, 68.5, 13, PAPER, 'letter-spacing="2"')],
+]});
+
+// ---------- riso, round 2: L2 with even spacing around the rim, more inks and words ----------
+// Words are placed one per equal slice of the circle, centred in it, and the stars sit exactly between them,
+// so every gap is the same whatever the words are. Stars are drawn shapes, not a font character.
+const star = (x, y, r, rot, fill) => { const p = Array.from({ length: 10 }, (_, i) => { const a = rot + i * Math.PI / 5 - Math.PI / 2, rr = i % 2 ? r * .42 : r; return `${(x + rr * Math.cos(a)).toFixed(2)},${(y + rr * Math.sin(a)).toFixed(2)}`; }).join(' '); return `<polygon points="${p}" fill="${fill}"/>`; };
+function ringWords(id, r, words, size, fill, { ls = .6, upright = false, starFill = fill } = {}) {
+  const n = words.length, half = `A${r} ${r} 0 0 1 ${50 + r} 50 A${r} ${r} 0 0 1 ${50 - r} 50`, path = `<path id="${id}" d="M${50 - r} 50 ${half} ${half}" fill="none"/>`;
+  const band = r + size * .36;
+  const out = words.map((w, i) => {
+    const f = .25 + i / n;
+    if (upright && f > .5 && f < 1) {                       // the bottom word turned to read the right way up
+      const bid = `${id}b${i}`, rb = r + size * .72;
+      return `<path id="${bid}" d="M${50 - rb} 50 A${rb} ${rb} 0 0 0 ${50 + rb} 50" fill="none"/><text font-family="${FONT}" font-weight="800" font-size="${size}" letter-spacing="${ls}" fill="${fill}" text-anchor="middle"><textPath href="#${bid}" startOffset="50%">${w}</textPath></text>`;
+    }
+    return `<text font-family="${FONT}" font-weight="800" font-size="${size}" letter-spacing="${ls}" fill="${fill}" text-anchor="middle"><textPath href="#${id}" startOffset="${((f < .5 ? f + 1 : f) * 50).toFixed(3)}%">${w}</textPath></text>`;
+  }).join('');
+  const stars = words.map((_, i) => { const f = .25 + (i + .5) / n, a = Math.PI + 2 * Math.PI * f; return star(50 + band * Math.cos(a), 50 + band * Math.sin(a), size * .36, a + Math.PI / 2, starFill); }).join('');
+  return path + out + stars;
+}
+// (The path runs twice round so a word centred near the end never runs off it; offsets are halved to match.)
+
+const risoDefs = `
+  <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="1" seed="5" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -1.6 .9"/></filter>
+  <pattern id="dots" width="2.6" height="2.6" patternUnits="userSpaceOnUse" patternTransform="rotate(22)"><circle cx="1.3" cy="1.3" r=".85" fill="${WIN}"/></pattern>`;
+const grain = (o = .12) => `<rect width="100" height="100" filter="url(#grain)" opacity="${o}"/>`;
+
+// One riso chip: a green plate printed first, then the ink and paper plate on top, out of register by (dx, dy).
+function riso(id, { words = ['POKER CLUB', 'POKER CLUB'], size = 8.6, ground = INK, face = PAPER, type = INK, plate = WIN, dx = 1.8, dy = 1.4,
+                    rot = 0, upright = false, halftone = false, grainO = 0, centre = INK, spadeC = PAPER, spadeS = .29 } = {}) {
+  const plateFill = halftone ? 'url(#dots)' : plate;
+  return bg(ground)
+    + `<g transform="translate(${dx} ${dy})"><circle cx="50" cy="50" r="38" fill="${plateFill}"/></g>`
+    + `<circle cx="50" cy="50" r="38" fill="${face}"/>`
+    + ringWords(id, 27, words, size, type, { upright })
+    + `<circle cx="${50 + dx}" cy="${50 + dy}" r="19" fill="${plateFill}"/><circle cx="50" cy="50" r="19" fill="${centre}"/>`
+    + `<g transform="rotate(${rot} 50 50)">${spadeAt(50 + dx, 50.5 + dy, spadeS, plate)}${spadeAt(50, 50.5, spadeS, spadeC)}</g>`
+    + (grainO ? grain(grainO) : '');
+}
+
+{ const fam = FAMILIES.find(f => f.key === 'L');
+  const at = fam.items.findIndex(i => i[0] === 'L2');
+  fam.items[at] = ['L2', 'Riso print', 'Two inks printed slightly out of register, green under paper: a gig poster, not a casino. Now with even gaps.', riso('rs0')];
+  FAMILIES.splice(0, 0, { key: 'RS', name: 'Riso, round 2',
+    note: 'L2 taken further. The words now sit one to an equal slice of the rim with the stars exactly between, so every gap is the same, whatever the words. Tried with POKER CLUB, CASH GAMES and POKER CASH GAMES APP.', items: [
+    ['RS1', 'Even gaps', 'L2 as it was, with the two gaps around the rim now equal.', riso('rs1')],
+    ['RS2', 'Cash games', '"CASH GAMES" twice round the rim.', riso('rs2', { words: ['CASH GAMES', 'CASH GAMES'], size: 8.2 })],
+    ['RS3', 'Poker · cash games', '"POKER" on top, "CASH GAMES" underneath, read the right way up.', riso('rs3', { words: ['POKER', 'CASH GAMES'], upright: true, size: 8.6 })],
+    ['RS4', 'Cash games app', 'The whole name once round the rim: "POKER CASH GAMES APP" with a single star at the foot.', riso('rs4', { words: ['POKER CASH GAMES APP'], size: 7.4 })],
+    ['RS5', 'Upright both ways', '"POKER CLUB" over the top, "CASH GAMES" under it, both readable without turning the phone.', riso('rs5', { words: ['POKER CLUB', 'CASH GAMES'], upright: true, size: 8 })],
+    ['RS6', 'Wider misprint', 'The green plate slipped further, down and left: more poster, less chip.', riso('rs6', { dx: -2.6, dy: 2.4 })],
+    ['RS7', 'Halftone plate', 'The green printed as a dot screen rather than a solid, the way a riso lays a tint.', riso('rs7', { halftone: true, dx: 2.4, dy: 1.8 })],
+    ['RS8', 'Paper poster', 'Printed on paper rather than an ink ground: the chip as a gig poster, grain and all.', riso('rs8', { ground: '#F3F1EA', face: '#F3F1EA', type: INK, centre: INK, grainO: .18, dx: 2, dy: 1.6 }) + `<circle cx="50" cy="50" r="38" fill="none" stroke="${INK}" stroke-width="1.6"/>`],
+    ['RS9', 'Green chip, ink plate', 'The inks swapped: a green chip, the ink plate printed under it and showing at the edge.', riso('rs9', { face: WIN, plate: '#0A0D14', type: INK, centre: PAPER, spadeC: INK, dx: 2, dy: 1.6 })],
+    ['RS10', 'Turned spade', 'The spade, and its green shadow, turned 18° in the centre.', riso('rs10', { rot: 18 })],
+    ['RS11', 'Grain', 'L2 with paper grain over everything, the speckle a cheap print leaves.', riso('rs11', { grainO: .14 })],
+    ['RS12', 'Bigger spade', 'A smaller centre and a bigger spade breaking its edge, the words kept to the rim.', riso('rs12', { spadeS: .4 })],
+  ]}); }
+
+// Hidden at the owner's request: the knocker (K) and the focus set (D).
+for (const k of ['K', 'D']) { const i = FAMILIES.findIndex(f => f.key === k); if (i >= 0) FAMILIES.splice(i, 1); }
+
+// ---------- render ----------
+const defs = document.getElementById('defs');
+defs.innerHTML = `<defs>${shared}${typeof blurDefs === 'string' ? blurDefs : ''}${typeof shadeDefs === 'string' ? shadeDefs : ''}${typeof letterDefs === 'string' ? letterDefs : ''}${typeof risoDefs === 'string' ? risoDefs : ''}</defs>` + FAMILIES.flatMap(f => f.items).map(([id, , , body]) => `<symbol id="s-${id}" viewBox="0 0 100 100">${body}</symbol>`).join('');
+const icon = (id, cls = '') => `<span class="icon ${cls}"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#s-${id}"/></svg></span>`;
+
+document.getElementById('families').innerHTML = FAMILIES.map(f => `
+  <section class="fam" style="margin-bottom:48px">
+    <div class="famhead"><h2>${f.name}</h2><p>${f.note}</p></div>
+    <div class="screen" aria-label="${f.name} on a home screen">${f.items.map(([id]) => `<div class="app">${icon(id)}<span>${id}</span></div>`).join('')}</div>
+    <div class="grid">${f.items.map(([id, title, why]) => `
+      <button class="opt" id="opt-${id}" type="button" aria-pressed="false" data-id="${id}">
+        ${icon(id, 'big')}
+        <div class="sizes" aria-label="at 60, 40, 29 and 16 points">${icon(id)}${icon(id)}${icon(id)}${icon(id)}</div>
+        <div class="name"><span class="letter">${id}</span><span class="title">${title}</span></div>
+        <p class="why">${why}</p>
+      </button>`).join('')}</div>
+  </section>`).join('');
+
+const picked = document.getElementById('picked');
+let shortlist = [];
+try { shortlist = JSON.parse(localStorage.getItem('shortlist13') || '[]'); } catch (e) {}
+function render() {
+  document.querySelectorAll('.opt').forEach(b => b.setAttribute('aria-pressed', String(shortlist.includes(b.dataset.id))));
+  picked.hidden = !shortlist.length;
+  picked.textContent = `Shortlist: ${shortlist.join(', ')} — tell Claude these`;
+  try { localStorage.setItem('shortlist13', JSON.stringify(shortlist)); } catch (e) {}
+}
+document.getElementById('families').addEventListener('click', e => {
+  const b = e.target.closest('.opt'); if (!b) return;
+  const id = b.dataset.id;
+  shortlist = shortlist.includes(id) ? shortlist.filter(x => x !== id) : [...shortlist, id];
+  render();
+});
+render();
+
+// The spade shape switch: corrected (default) or the original, swapped in the one shared path.
+const SPADE_SHAPES = { new: 'M50 16 C47 30 27 40 23 56 C21.5 64 28 70 35.5 70 C41 70 45.5 67 48 63.5 C47.6 72 45 79 40 84 L60 84 C55 79 52.4 72 52 63.5 C54.5 67 59 70 64.5 70 C72 70 78.5 64 77 56 C73 40 53 30 50 16 Z', old: 'M50 16 C40 31 19 41 19 58 C19 71 32 77 43 70 C44.5 69 46 67.5 47 66 L43.5 84 L56.5 84 L53 66 C54 67.5 55.5 69 57 70 C68 77 81 71 81 58 C81 41 60 31 50 16 Z' };
+function setShape(k) {
+  if (!SPADE_SHAPES[k]) k = 'new';
+  window.__shape = k;
+  document.getElementById('spade').setAttribute('d', SPADE_SHAPES[k]);
+  document.querySelectorAll('.shape').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.shape === k)));
+  const cur = document.getElementById('shape-current'); if (cur) cur.textContent = (typeof SHAPES !== 'undefined' && SHAPES.find(x => x[0] === k) || [, 'Classic'])[1];
+  try { localStorage.setItem('spadeShape2', k); } catch (e) {}
+  document.getElementById('shape-new').setAttribute('aria-pressed', String(k === 'new'));
+  document.getElementById('shape-old').setAttribute('aria-pressed', String(k === 'old'));
+}
+document.getElementById('shape-new').addEventListener('click', () => setShape('new'));
+document.getElementById('shape-old').addEventListener('click', () => setShape('old'));
+
+// ---------- the spade family: classic to abstract, each a fill path in the 100-unit square ----------
+function arcSpade() {
+  // Geometric: a triangle and two circles. Tangent from the tip to each lobe circle, arc round the bottom.
+  const P = [50, 14], r = 13, cl = [36, 58];
+  const dx = cl[0] - P[0], dy = cl[1] - P[1], d = Math.hypot(dx, dy), base = Math.atan2(dy, dx), off = Math.asin(r / d);
+  const a = base + off, L = Math.sqrt(d * d - r * r);           // outer tangent on the left
+  const t = [P[0] + L * Math.cos(a), P[1] + L * Math.sin(a)];
+  const neckA = 40 * Math.PI / 180, n = [cl[0] + r * Math.cos(neckA), cl[1] + r * Math.sin(neckA)];
+  const f = v => v.toFixed(2), mx = x => f(100 - x);
+  return `M50 14 L${f(t[0])} ${f(t[1])} A${r} ${r} 0 1 0 ${f(n[0])} ${f(n[1])} L45 84 L55 84 L${mx(n[0])} ${f(n[1])} A${r} ${r} 0 1 0 ${mx(t[0])} ${f(t[1])} Z`;
+}
+function pixelSpade() {
+  const rows = ['....#....', '...###...', '..#####..', '.#######.', '#########', '#########', '#########', '.##.#.##.', '....#....', '...###...'];
+  const c = 6.8, x0 = 50 - 4.5 * c, y0 = 16;
+  return rows.flatMap((r, y) => [...r].map((ch, x) => ch === '#' ? `M${(x0 + x * c).toFixed(2)} ${(y0 + y * c).toFixed(2)} h${c + .05} v${c + .05} h${-(c + .05)} Z` : '')).join(' ');
+}
+const SHAPES = [
+  ['new', 'Classic', 'The corrected spade: drawn to match the spade in standard typefaces.', SPADE_SHAPES.new],
+  ['wide', 'Card index', 'The spade from a card\'s corner: a long flared foot, set square on the table.',
+    'M50 16 C47 30 27 40 23 56 C21.5 64 28 70 35.5 70 C41 70 45.5 67 48 63.5 C47.6 74 44 80 33 82 L33 84 L67 84 L67 82 C56 80 52.4 74 52 63.5 C54.5 67 59 70 64.5 70 C72 70 78.5 64 77 56 C73 40 53 30 50 16 Z'],
+  ['tall', 'Tall', 'Narrower, with a longer tip and a slimmer stem. More elegant, less playful.',
+    'M50 14 C48.5 30 32 42 29 56 C27.5 64 32.5 70 38.5 70 C43 70 46.3 67.5 48.2 64 C48 73 46 80 42 86 L58 86 C54 80 52 73 51.8 64 C53.7 67.5 57 70 61.5 70 C67.5 70 72.5 64 71 56 C68 42 51.5 30 50 14 Z'],
+  ['bold', 'Bold', 'Wide and heavy with a short stem. Reads from across a room, and at 16 pt.',
+    'M50 18 C44 32 17 40 17 58 C17 70 31 75 41 68.5 L39 82 L61 82 L59 68.5 C69 75 83 70 83 58 C83 40 56 32 50 18 Z'],
+  ['soft', 'Soft', 'Rounded at the tip and the foot. Friendlier, closer to an emoji than a card.',
+    'M52 18.5 Q50 14.5 48 18.5 C43 28 22 38 22 57 C22 66 29 72 37 72 C42 72 46 69 48 66 L46.2 81 Q46 84 49 84 L51 84 Q54 84 53.8 81 L52 66 C54 69 58 72 63 72 C71 72 78 66 78 57 C78 38 57 28 52 18.5 Z'],
+  ['geo', 'Geometric', 'Built from a triangle and two circles. Exact and architectural.', arcSpade()],
+  ['facet', 'Faceted', 'Straight cuts only, like a cut stone or a folded card.',
+    'M50 14 L26 44 L22 58 L28 68 L38 70 L47 64 L44 84 L56 84 L53 64 L62 70 L72 68 L78 58 L74 44 Z'],
+  ['stencil', 'Stencil', 'The stem cut loose from the leaf by a thin gap, as if sprayed through a stencil.',
+    'M50 16 C47 30 27 40 23 56 C21.5 64 28 70 35.5 70 C41 70 46 67 50 62.5 C54 67 59 70 64.5 70 C72 70 78.5 64 77 56 C73 40 53 30 50 16 Z M48.4 69 L45 84 L55 84 L51.6 69 Z'],
+  ['leaf', 'No stem', 'Only the leaf. The most abstract: a spade is still a spade without its foot.',
+    'M50 23 C47 37 27 47 23 63 C21.5 71 28 77 35.5 77 C41 77 46 74 50 69 C54 74 59 77 64.5 77 C72 77 78.5 71 77 63 C73 47 53 37 50 23 Z'],
+  ['pixel', 'Pixel', 'Drawn on a nine-square grid, like a card game on an old screen.', pixelSpade()],
+  ['old', 'Original', 'The first spade, kept to compare. Too wide, and the lobes melt into the stem.', SPADE_SHAPES.old],
+];
+SHAPES.forEach(([k, , , d]) => { SPADE_SHAPES[k] = d; });
+
+(function renderShapes() {
+  const grid = document.getElementById('shapegrid');
+  grid.innerHTML = SHAPES.map(([k, name, why, d]) => `
+    <button class="shape" type="button" data-shape="${k}" aria-pressed="false">
+      <div class="pair">
+        <span class="icon"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${INK}"/><path d="${d}" fill="${PAPER}"/></svg></span>
+        <span class="icon"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="sc-${k}"><path d="${d}"/></clipPath></defs>
+          <rect width="100" height="100" fill="url(#deepGrad)"/>
+          <g filter="url(#glow)"><g clip-path="url(#sc-${k})">${Array.from({ length: 18 }, (_, i) => `<rect x="0" y="${14 + i * 4.2}" width="100" height="2.2" fill="${(14 + i * 4.2) > 60 && (14 + i * 4.2) < 64.5 ? NEON_W : NEON_G}"/>`).join('')}</g></g></svg></span>
+      </div>
+      <div class="sizes">${[40, 29, 16].map(s => `<span class="icon" style="width:${s}px;height:${s}px"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${INK}"/><path d="${d}" fill="${PAPER}"/></svg></span>`).join('')}</div>
+      <span class="title">${name}</span><span class="why">${why}</span>
+    </button>`).join('');
+  grid.addEventListener('click', e => { const b = e.target.closest('.shape'); if (b) setShape(b.dataset.shape); });
+})();
+
+{ let k = 'old'; try { k = localStorage.getItem('spadeShape2') || 'old'; } catch (e) {} setShape(k); }
+
+// ---------- stem width: the original spade with a wider foot, for testing at icon size ----------
+// F = half-width of the foot, N = half-width of the neck where the lobes meet it. Original: 6.5 / 3.
+function originalSpade(F = 6.5, N = 3) {
+  const f = v => +v.toFixed(2), nx = 50 - N, c1 = f(43 + (nx - 43) * .37), c2 = f(43 + (nx - 43) * .75);
+  return `M50 16 C40 31 19 41 19 58 C19 71 32 77 43 70 C${c1} 69 ${c2} 67.5 ${f(nx)} 66 L${f(50 - F)} 84 L${f(50 + F)} 84 L${f(50 + N)} 66 C${f(100 - c2)} 67.5 ${f(100 - c1)} 69 57 70 C68 77 81 71 81 58 C81 41 60 31 50 16 Z`;
+}
+const STEMS = [['Original', 6.5, 3], ['Wider', 8.5, 3.6], ['Wider still', 10.5, 4.2], ['Widest', 12.5, 4.8], ['Extra wide', 15, 5.6]];
+function setStem(i) {
+  const [, F, N] = STEMS[i];
+  SPADE_SHAPES.old = originalSpade(F, N);
+  setShape(window.__shape || 'old');
+  document.querySelectorAll('.stem-switch button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.stem === i)));
+  try { localStorage.setItem('stemWidth2', String(i)); } catch (e) {}
+}
+(function addStemSwitch() {
+  const html = `<div class="switch stem-switch" role="group" aria-label="Width of the spade's foot">${STEMS.map(([n], i) => `<button type="button" data-stem="${i}" aria-pressed="false">${n}</button>`).join('')}</div>`;
+  const head = [...document.querySelectorAll('.famhead')].find(h => h.textContent.includes('The crest, round 3'));
+  if (head) head.insertAdjacentHTML('beforeend', `<div class="stemrow"><span>Foot of the spade</span>${html}</div>`);
+  document.querySelector('.stem-bar').innerHTML = `<span>Foot</span>${html}`;
+  document.querySelectorAll('.stem-switch').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setStem(+b.dataset.stem); }));
+  let i = 2; try { const v = localStorage.getItem('stemWidth2'); if (v !== null) i = +v; } catch (e) {}
+  setStem(STEMS[i] ? i : 0);
+})();
+
+// ---------- full sets: everything the app ships, for R6 and C4a ----------
+// Android adaptive icons are drawn on a 108-unit canvas: 72 is visible after the mask, 66 is the safe zone.
+(function fullSets() {
+  const half = (id) => `<clipPath id="${id}L"><rect x="-10" y="-10" width="64" height="128"/></clipPath><clipPath id="${id}R"><rect x="54" y="-10" width="64" height="128"/></clipPath>`;
+  const sp108 = (k, cy = 54) => `translate(${54 - 50 * k} ${cy - 50 * k}) scale(${k})`;
+  const sh108 = (k) => `translate(${54 - 50 * k} ${54 - 52 * k}) scale(${k})`;
+
+  // A riso chip as a full set. opts go to riso(); the ground becomes Android's background layer and the chip its foreground.
+  function chipSet(key, name, opts, ground, ring, note) {
+    const k = .8, t = `translate(${50 - 50 * k} ${50 - 50 * k}) scale(${k})`;
+    const chip = (id, o = {}) => riso(id, { ...opts, ...o }).replace(bg(o.ground ?? opts.ground ?? INK), '') + (ring ? `<circle cx="50" cy="50" r="38" fill="none" stroke="${o.type ?? INK}" stroke-width="1.6"/>` : '');
+    const t108 = `translate(${54 - 50 * k * 1.08} ${54 - 50 * k * 1.08}) scale(${k * 1.08})`;
+    // one colour: the disc, the words and the centre cut out of it, the spade solid inside the centre
+    const mono = (id) => `<g transform="${t108}"><mask id="${id}m" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><circle cx="50" cy="50" r="38" fill="#fff"/>${ringWords(id + 'w', 27, opts.words || ['POKER CLUB', 'POKER CLUB'], opts.size || 8.6, '#000', { upright: opts.upright })}<circle cx="50" cy="50" r="19" fill="#000"/></mask>
+      <circle cx="50" cy="50" r="38" fill="currentColor" mask="url(#${id}m)"/>${spadeAt(50, 50.5, .29, 'currentColor')}</g>`;
+    return {
+      name, full: 's-' + key, bgFull: ground,
+      bg: `<rect width="108" height="108" fill="${ground}"/>` + (opts.grainO ? '' : ''),
+      fg: `<g transform="${t108}">${chip(key + 'fg')}</g>`,
+      mono: mono(key + 'mo'),
+      dark: bg('#000') + chip(key + 'dk', { ground: '#000', face: opts.face === '#F3F1EA' ? '#E4E1D8' : '#C9CDD4' }),
+      splash: 'chip', splashSvg: `<g transform="${t}">${chip(key + 'sp')}</g>`,
+      note,
+    };
+  }
+  const SETS = {
+    R6: {
+      name: 'R6 · Whole icon', full: 's-R6', bgFull: INK,
+      // background layer: the split; foreground: the counterchanged spade
+      bg: `<rect width="108" height="108" fill="${PAPER}"/><rect x="54" width="54" height="108" fill="${INK}"/>`,
+      fg: `${half('fR6')}<g clip-path="url(#fR6L)"><use href="#spade" fill="${INK}" transform="${sp108(.46)}"/></g><g clip-path="url(#fR6R)"><use href="#spade" fill="${PAPER}" transform="${sp108(.46)}"/></g>`,
+      mono: `${half('mR6')}<g clip-path="url(#mR6L)"><use href="#spade" fill="currentColor" transform="${sp108(.46)}"/></g><clipPath id="mR6in"><use href="#spade" transform="${sp108(.46)}"/></clipPath><g clip-path="url(#mR6R)"><g clip-path="url(#mR6in)"><use href="#spade" fill="none" stroke="currentColor" stroke-width="7.6" transform="${sp108(.46)}"/></g></g>`,
+      dark: `<rect width="100" height="100" fill="#C9CDD4"/><rect x="50" width="50" height="100" fill="#000"/>${'<clipPath id="dR6L"><rect width="50" height="100"/></clipPath><clipPath id="dR6R"><rect x="50" width="50" height="100"/></clipPath>'}<g clip-path="url(#dR6L)">${spadeAt(50, 50, .62, '#000')}</g><g clip-path="url(#dR6R)">${spadeAt(50, 50, .62, '#C9CDD4')}</g>`,
+      splash: 'tile',
+      note: 'On Android the spade is its own layer above the split, so it drifts a hair across the line when the launcher animates it. That is the design working, not a fault.',
+    },
+    C4a: {
+      name: 'C4a · Counterchanged', full: 's-C4a', bgFull: '#212836',
+      bg: `<rect width="108" height="108" fill="#212836"/>`,
+      fg: `<g transform="${sh108(.66)}">${counter('fC4a', ...PALE, PAPER, INK)}</g>`,
+      mono: `<g transform="${sh108(.66)}"><clipPath id="mC4L"><rect width="50" height="100"/></clipPath><clipPath id="mC4R"><rect x="50" width="50" height="100"/></clipPath>
+        <g clip-path="url(#mC4L)"><mask id="mC4m" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/>${spadeAt(50, 46, .4, '#000')}</mask><path d="${SHIELD}" fill="currentColor" mask="url(#mC4m)"/></g>
+        <g clip-path="url(#mC4R)">${spadeAt(50, 46, .4, 'currentColor')}</g><path d="${SHIELD}" fill="none" stroke="currentColor" stroke-width="2.6"/></g>`,
+      dark: `<rect width="100" height="100" fill="#000"/>${counter('dC4a', ...PALE, '#C9CDD4', '#000', { border: '#C9CDD4' })}`,
+      splash: 'mark',
+      note: 'The shield sits well inside Android\'s safe zone, so no launcher mask can clip it.',
+    },
+    RS5: chipSet('RS5', 'RS5 · Upright both ways', { words: ['POKER CLUB', 'CASH GAMES'], upright: true, size: 8 }, INK, null,
+      'The chip is round, so every launcher mask leaves it whole. The rim words are texture below 60 pt and read in full only in the App Store.'),
+    RS8: chipSet('RS8', 'RS8 · Paper poster', { ground: '#F3F1EA', face: '#F3F1EA', type: INK, centre: INK, dx: 2, dy: 1.6 }, '#F3F1EA', 'outline',
+      'The only one of the four on a light ground. In iOS dark mode it is printed on black instead of paper, so it does not glare in a dark row.'),
+  };
+  const svg = (vb, body, cls = '') => `<svg viewBox="${vb}" class="${cls}" aria-hidden="true">${body}</svg>`;
+  const tile = (id, px, r = '22.37%') => `<span class="icon" style="width:${px}px;height:${px}px;border-radius:${r}">${svg('0 0 100 100', `<use href="#${id}"/>`)}</span>`;
+  const MASKS = [['Circle', '<circle cx="54" cy="54" r="36"/>'], ['Squircle', '<path d="M54 18 C84 18 90 24 90 54 C90 84 84 90 54 90 C24 90 18 84 18 54 C18 24 24 18 54 18 Z"/>'],
+    ['Rounded square', '<rect x="18" y="18" width="72" height="72" rx="13"/>'], ['Teardrop', '<path d="M54 18 H90 V54 A36 36 0 1 1 54 18 Z"/>']];
+  const adaptive = (k, set, m) => svg('18 18 72 72', `<clipPath id="am-${k}-${m}">${MASKS[m][1]}</clipPath><g clip-path="url(#am-${k}-${m})">${set.bg}${set.fg}</g>`);
+  const checker = `<pattern id="chk" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#E9ECF1"/><rect width="4" height="4" fill="#D5D9E0"/><rect x="4" y="4" width="4" height="4" fill="#D5D9E0"/></pattern>`;
+  const NEIGH = ['#3A4354', '#5C6475', '#2C3445', '#8A92A3', '#4A5263', '#6E7687', '#343C4D'];
+
+  const block = (k) => { const s = SETS[k];
+    const home = (wall, fg) => `<div class="phone-home" style="background:${wall}">${[0, 1, 2, 3, 4, 5, 6, 7].map(i => i === 5
+      ? `<div class="app" style="color:${fg}">${tile(s.full, 52)}<span>Poker Club</span></div>`
+      : `<div class="app" style="color:${fg}"><span class="icon ghost" style="width:52px;height:52px;background:${NEIGH[i % NEIGH.length]}"></span><span>App</span></div>`).join('')}</div>`;
+    return `<article class="set">
+      <header class="sethead"><h3>${s.name}</h3><p>${s.note}</p></header>
+
+      <div class="setrow"><h4>iOS</h4><div class="cells">
+        <figure class="cell"><div class="hero">${tile(s.full, 168)}</div><figcaption>App Store · 1024 px</figcaption></figure>
+        <figure class="cell"><div class="row-b">${[60, 40, 29, 20].map(p => tile(s.full, p)).join('')}</div><figcaption>Home 60 · Spotlight 40 · Settings 29 · Notification 20</figcaption></figure>
+        <figure class="cell"><div class="row-b">${`<span class="icon" style="width:76px;height:76px">${svg('0 0 100 100', s.dark)}</span>`}</div><figcaption>Dark mode</figcaption></figure>
+        <figure class="cell"><div class="row-b">${['#E8B455', '#7FB2FF'].map(t => `<span class="icon" style="width:76px;height:76px;background:#000;color:${t}">${svg('18 18 72 72', s.mono)}</span>`).join('')}</div><figcaption>Tinted, in two system tints</figcaption></figure>
+      </div></div>
+
+      <div class="setrow"><h4>Android</h4><div class="cells">
+        <figure class="cell"><div class="row-b">${MASKS.map((m, i) => `<span class="aicon">${adaptive(k, s, i)}</span>`).join('')}</div><figcaption>${MASKS.map(m => m[0]).join(' · ')} launchers</figcaption></figure>
+        <figure class="cell"><div class="row-b">
+          <span class="layer">${svg('0 0 108 108', `${checker}<rect width="108" height="108" fill="url(#chk)"/>${s.fg}<circle cx="54" cy="54" r="33" fill="none" stroke="#D04A57" stroke-width=".6" stroke-dasharray="2 2"/><rect x="18" y="18" width="72" height="72" fill="none" stroke="#2F7BD9" stroke-width=".6" stroke-dasharray="2 2"/>`)}</span>
+          <span class="layer">${svg('0 0 108 108', s.bg)}</span>
+          <span class="layer" style="color:#141A2A">${svg('0 0 108 108', `<rect width="108" height="108" fill="#F1F3F6"/>${s.mono}`)}</span></div>
+          <figcaption>Foreground (blue: visible area, red: safe zone) · Background · Monochrome</figcaption></figure>
+        <figure class="cell"><div class="row-b">${[['#DCE5F4', '#1D3A66'], ['#203A2E', '#B9E8CF']].map(([b, f]) => `<span class="aicon">${svg('18 18 72 72', `<circle cx="54" cy="54" r="36" fill="${b}"/><g style="color:${f}">${s.mono}</g>`)}</span>`).join('')}</div><figcaption>Themed icons, light and dark wallpaper</figcaption></figure>
+      </div></div>
+
+      <div class="setrow"><h4>Splash, home screen, web</h4><div class="cells">
+        <figure class="cell"><div class="phone">${s.splash === 'tile' ? tile(s.full, 72) : s.splash === 'chip' ? `<span style="width:96px;height:96px;display:block">${svg('10 10 80 80', s.splashSvg)}</span>` : `<span style="width:78px;height:78px;display:block">${svg('18 14 64 76', counter('sC4a', ...PALE, PAPER, INK))}</span>`}</div><figcaption>Splash on #0A0A0B</figcaption></figure>
+        <figure class="cell">${home('linear-gradient(160deg,#1d2433,#07090e)', '#fff')}<figcaption>Dark wallpaper</figcaption></figure>
+        <figure class="cell">${home('linear-gradient(160deg,#dfe6ee,#f7f4ef)', '#141A2A')}<figcaption>Light wallpaper</figcaption></figure>
+        <figure class="cell"><div class="tab"><span class="tabicon">${tile(s.full, 16, '3px')}</span><span>The Poker Club</span></div>
+          <div class="row-b" style="margin-top:12px">${tile(s.full, 32, '6px')}${tile(s.full, 16, '3px')}</div><figcaption>Favicon · browser tab, 32 and 16</figcaption></figure>
+      </div></div>
+    </article>`; };
+
+  const sec = document.getElementById('fullsets');
+  sec.innerHTML = `<div class="famhead"><h2>Full sets</h2><p>RS5 and RS8, one after the other, as the app would ship them, with the spade's foot at Wider still: iOS sizes, dark and tinted modes, Android's adaptive layers under every launcher mask, the themed icon, the splash and the favicon. The foot switch applies here too.</p></div>
+    <div class="setlist">${['RS5', 'RS8'].map(k => `<div class="setpane" data-pane="${k}">${block(k)}</div>`).join('')}</div>`;
+})();
+</script>

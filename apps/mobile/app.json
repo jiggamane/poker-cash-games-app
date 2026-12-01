@@ -22,7 +22,8 @@
     "android": {
       "package": "com.pokerclub.app",
       "adaptiveIcon": {
-        "backgroundColor": "#0A0A0B",
+        "//backgroundColor": "The poster paper behind the chip, the same cream as android-icon-background.png. Both come from scripts/app-icon.mjs.",
+        "backgroundColor": "#F3F1EA",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
