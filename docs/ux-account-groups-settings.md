@@ -176,8 +176,7 @@ Cold open, no groups on the phone
   a code and creating a group both select the new group.
 - **Your groups sheet:** a card per group (name, your standing, live state),
   then two actions: **New group** · **Join with a code**.
-- **Leave and delete become real, in a *Group* page reached from Settings → the
-  group header:**
+- **Leave and delete become real, at the foot of *The group* (§ 3.4):**
   - **Leave group** (member): allowed when your balance in that group is
     settled. Otherwise one line says what is outstanding. Your seat becomes a
     name again, which is the same rule as deleting an account.
@@ -188,58 +187,62 @@ Cold open, no groups on the phone
 - **Remove a player gets its confirm** (drawn on the full board as
   `member-remove`, not built).
 
-### 3.4 Settings, rebuilt
+### 3.4 Group settings live in the group; Settings is only you
 
-Two screens instead of one long one, with nothing that is not a setting:
+Owner, 1 December: *"we don't need the group settings in Settings — they belong
+inside the group."* Today they are **not** inside the group: Home's *The group*
+tile opens `/players` only, and the group's name, currency, buy-in, money-rule
+defaults and *Hand over admin* are reachable from Settings alone
+(`settings.tsx:297-331, 571`). So the change is a move, not a deletion.
 
 ```
-Settings                                     (push, from Home)
-  THE GROUP · <name>
-    Name                  Kaklebi        → edit (sheet)
-    Currency              USD            → edit (sheet)
-    Standard buy-in       $500           → edit (sheet)
-    Money rules                          → /club-rules
-    Players                              → /players     (admin only; members see it from Home)
-    Hand over · Leave · Delete group     → Group page (exits)
+The group                                    (push, from Home's "The group" tile)
+  <group name> · Hosted by <admin> · you are admin
+  WHO PLAYS
+    Players               7 · 1 invited  → /players
+    Invite a player                      → /invite
+  HOW IT PLAYS            (admin edits; members read)
+    Name                  The Thursday game
+    Currency              USD
+    Standard buy-in       $500
+    Money rules           bill · piggy bank   → /club-rules
+  Hand over admin · Delete group (admin)  |  Leave group (member)
+
+Settings                                     (push, from Home; the same in every group)
+  Signed in as andro@mail.com
   YOU
-    Account               andro@… · Regular   → Account page
-  THIS PHONE
-    Backup                               → Backup sheet (Copy / Restore)
-  ─────────
-  build fed20c1  (tap 5× for Diagnostics)
-
-Account                                      (push)
     Your name             Andro
-    Email                 andro@mail.com
     Plan                  Regular        → /plan
-    Sign out
-    Delete account        (red)
-  (signed out: one row, "Sign in to keep your nights if you change phones")
+  THIS PHONE
+    Backup                copy or restore
+  Sign out
+  Delete account          (red)
+  build fed20c1  (tap 5× for Diagnostics)
+  (signed out: one line, "Sign in" on the bar, and Backup)
 ```
 
-What leaves, and where it goes:
+What leaves Settings, and where it goes:
 
 | Row today | Goes to |
 | --- | --- |
-| Your groups | Home title switcher |
+| Group name, Currency, Standard buy-in, Money rules, Players, Invited, Hand over admin | **The group** (Home tile), where they become editable |
+| Your groups, I have an invite code | Home title → *Your groups* |
 | Rules & rulings, Poker calculator | Home → *Poker tools* (already there) |
-| You (seat name) | The player sheet, from *Players* |
-| Invited · N waiting | A count on *Players* |
-| I have an invite code | *Your groups* → Join with a code, and Welcome |
-| Where it lives, Sync now, Connection | **Diagnostics** (hidden; sync runs by itself and errors surface as a banner on Home) |
-| Fetch my nights | Runs automatically after sign-in, and on pull-to-refresh on *Your groups* |
-| Share this night, Stop sharing | Tonight's *Table admin* drawer, where the night is |
-| Tonight's book · Being recorded | Already shown on Tonight by the role line |
+| You (seat name) | Your own row on *Players* |
+| Where it lives, Sync now, Connection, Fetch my nights | Automatic; problems as a banner on Home; **Diagnostics** behind the build line |
+| Share this night, Stop sharing | Tonight's *Table admin* drawer |
+| Signed in as | The line under the title |
+| Tonight's book · Being recorded | Already on Tonight's role line |
 | Choose what happens to them | A one-time card on Home when it applies |
-| The exits note (33 words) | Deleted. Leave and delete exist instead |
+| The exits note (33 words) | Deleted. Leave and delete exist on *The group* |
 
-Result for a signed-in admin: **9 rows on Settings, 5 on Account, roughly 35
-words** where today it is 25 rows and ~140 words. Members see 7.
+Result: **Settings goes from 25 rows and ~140 words to 4 rows plus Delete
+account.** The group's page has 9 for an admin. Neither has a sentence of
+explanation.
 
-This goes further than the 26 November board in three places (Home switcher,
-Diagnostics hidden, Share moved to Tonight). The board's one-line meanings
-under each row are kept only for rows that still need one; after the cut, most
-labels explain themselves.
+Drawn on the canvas *Getting in, groups & Settings — redesign* (B7 The group,
+C1 Settings). The full board's 26 November Settings, which kept *The group* and
+*The money* in Settings, is superseded on this point if the owner agrees.
 
 ### 3.5 Copy pass (examples, all draft, flagged per `CLAUDE.md`)
 
@@ -268,8 +271,8 @@ the check that goes red.
 | Phase | What | Owns | Needs |
 | --- | --- | --- | --- |
 | **0 · Bugs, no design** | Persist the current group. Claim selects the joined group. Invite names from the group roster, not tonight. Pull groups after sign-in. Confirm on *Remove from the group*. Ask the name again if `myName()` failed. | `clubStore.ts`, `claim.tsx`, `invite.tsx`, `auth-callback.tsx`, `member.tsx` | nothing; can start now |
-| **1 · Board** | Draw Welcome, the Home switcher, the *Your groups* sheet, the Group exits page, Settings and Account as above, and the trimmed sign-in. Add them to the full board, the same way as the 26 November cut. | `design/explorations/full-board/screens/20-getting-in.mjs`, `80-settings-and-rules.mjs`, `10-home-tonight.mjs` | owner decisions D1–D4 |
-| **2a · Settings split** | Settings to Group/You/Phone; new Account page; hidden Diagnostics; edit sheets for name, currency, buy-in (stores already exist). | `settings.tsx`, new `account.tsx`, `diagnostics.tsx` | board 1 |
+| **1 · Board** | Draw Welcome, the Home switcher, the *Your groups* sheet, *The group* page, Settings as above, and the trimmed sign-in. Add them to the full board, the same way as the 26 November cut. | `design/explorations/full-board/screens/20-getting-in.mjs`, `80-settings-and-rules.mjs`, `10-home-tonight.mjs` | owner decisions D1–D3 |
+| **2a · Settings split** | Group rows move to a new *The group* page (Home tile) with edit sheets for name, currency, buy-in (stores already exist); Settings keeps you and this phone; hidden Diagnostics. | `settings.tsx`, new `group.tsx`, `diagnostics.tsx`, the tile in `index.tsx` | board 1 |
 | **2b · Switcher** | Home title switcher; `/groups` becomes a sheet; Join with a code on it. | `index.tsx`, `groups.tsx` | board 1 |
 | **3 · Front door** | Welcome; demo off on devices; sign-in sheet trimmed; name folded in; sign-out confirm. Runs alone: it touches `_layout.tsx`. | `_layout.tsx`, `sign-in.tsx`, `your-name.tsx`, new `welcome.tsx`, `nightStore.ts` seed path | 2b merged |
 | **4 · Leave and delete** | Server first: `leave_group()`, `delete_group()` RPCs reusing the rules of `0024`; then the Group exits page. | `supabase/migrations/00NN_*.sql`, new `group.tsx` | D2, `db:verify` |
@@ -291,9 +294,8 @@ Checks per phase: `npm run check` always; `check:ui` for anything in
   (recommended, matches account deletion), or delete for everyone.
 - **D3 · When sign-in is asked.** At the first moment it is needed (recommended),
   or on Welcome for everybody.
-- **D4 · How far to cut Settings.** This plan's 9 + 5 rows with Diagnostics
-  hidden (recommended), or the 26 November board as drawn (4 + 12, everything
-  visible with one-line meanings).
+- **D4 · Settings.** Decided 1 December: group settings move into the group;
+  Settings keeps you and this phone (§ 3.4).
 - **D5 · The copy.** Every string in § 3.5 is a draft.
 
-Answers to D1–D4 unblock phase 1. Phase 0 can start without any of them.
+Answers to D1–D3 unblock phase 1. Phase 0 can start without any of them.
