@@ -244,6 +244,16 @@ Drawn on the canvas *Getting in, groups & Settings — redesign* (B7 The group,
 C1 Settings). The full board's 26 November Settings, which kept *The group* and
 *The money* in Settings, is superseded on this point if the owner agrees.
 
+**Settings becomes *You*, led by the plan** (owner, 1 December: make it more
+appealing and show the upgrade options). The page carries your name as its
+title and email under it, then the plan card, which changes with the tier:
+Free shows what you have and Regular and Full as two tiles, **nothing
+pre-selected** (rule 17), the bar naming the price once one is picked; Regular
+shows the host-night state and, once it is used, Full as the ink offer with
+*Upgrade to Full* on the bar; Full is a member card with nothing to sell. Backup
+and Sign out sit under it. Drawn as C1–C3 on the canvas; every new string is
+draft.
+
 ### 3.5 Copy pass (examples, all draft, flagged per `CLAUDE.md`)
 
 | Screen | Now | Proposed |
