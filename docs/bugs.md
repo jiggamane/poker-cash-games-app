@@ -155,6 +155,11 @@ Fix         authRedirectUrl() collapses the empty host: redirectUrl.ts
 Locked by   npm run check — redirectUrl.test.ts
 ```
 
+**Confirmed on the owner's phone, 1 December.** `pokerclub:///auth-callback`
+was added to the allow-list as a stopgap and the existing TestFlight build then
+signed in from a fresh link. The list now holds both forms; the three-slash one
+can go once every tester is on a build with `collapseEmptyHost`.
+
 **The 29 November check that called this fixed tested the wrong string.** It
 sent `pokerclub://auth-callback` by hand as `redirect_to` and saw it honoured,
 which proved the list holds that entry — not that the app asks for it. The app
