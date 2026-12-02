@@ -43,40 +43,37 @@ ${CSS}
 </style>
 <div class="wrap">
 <header>
-  <div class="eye">Exploration · 2 December · nothing here is built</div>
+  <div class="eye">Exploration · 2 December · second pass · nothing here is built</div>
   <h1>Groups on Home</h1>
-  <p>Home becomes yours rather than one group’s. Sessions and My stats read across every group you play in and keep their own filter. The groups sit in the open underneath, and each one is a place you open. An admin gets one group’s games from that group’s page.</p>
+  <p>Home keeps the shapes it has: the session card, the 128 tiles, the footer. Two or three groups are added as tiles of the same shape. More than that go into a selector, and the selector is Home’s title.</p>
   <div class="sw" role="group" aria-label="Phone theme"><button id="t-light" type="button">Light phones</button><button id="t-dark" type="button">Dark phones</button></div>
 </header>
 
 <div class="rules">
-  <div><b>1 group</b><span>Home as it is today. The title is the group and “The group” stays a tile.</span></div>
-  <div><b>2–3 groups</b><span>One card per group, straight on the sheet, under one label. No container.</span></div>
-  <div><b>4 or more</b><span>One card holds them all: the two you were last in, then a row that opens the rest in place.</span></div>
+  <div><b>1 group</b><span>Home as it is today.</span></div>
+  <div><b>2–3 groups</b><span>A tile per group where “The group” tile is, and one more row. Nothing else moves.</span></div>
+  <div><b>4 or more</b><span>Today’s four tiles again. The title becomes “All groups” with a chevron, and the groups are inside it.</span></div>
 </div>
 
 <div id="phones">
-${band('How Home grows with the number of groups', 'The session card and the three places never move. Only the block under them changes, and it is the last thing on the sheet, so opening it pushes nothing else away.', ['gh-1', 'gh-2', 'gh-3', 'gh-5', 'gh-5-open'])}
-${band('A night running in one of them', 'The live card says which group it belongs to, and that group’s own card carries the same green line the Your groups screen uses today.', ['gh-3-live'])}
-${band('One group’s games, for the admin', 'Tapping a group opens it. Its Sessions row opens the Sessions screen you already have, with the dropdown already set to that group.', ['gh-group', 'gh-sessions'])}
-${band('Two alternatives', 'A fully folded row for four or more, and the groups placed above Sessions and My stats instead of below.', ['gh-5-folded', 'gh-first'])}
+${band('Two or three groups: added tiles', 'Each group gets the tile “The group” has today, with its own name on it. Sessions and My stats stay tiles and read across every group.', ['gh-1', 'gh-2', 'gh-3', 'gh-3-live'])}
+${band('Four or more: the title is the selector', 'On “All groups” Home is the overview. Pick a group and Home is exactly what it is today for that group, so an admin reaches one group’s games through the same Sessions tile.', ['gh-sel', 'gh-sel-open', 'gh-sel-one', 'gh-sessions'])}
+${band('Alternative: swipe the title', 'The same selector without a menu.', ['gh-swipe'])}
 </div>
 
 <section><h2>What I would pick</h2>
 <ul>
-  <li><b>Groups under the places, not above.</b> You asked for cross-group Sessions and My stats to be the default, so they keep the top. A list that grows belongs at the end of the sheet.</li>
-  <li><b>Gathered card showing two, over the fully folded row.</b> Your usual group stays one tap away at any count, and Home is the same height at 3 groups as at 12.</li>
-  <li><b>Three is the last loose count.</b> It is the most that fits a phone without scrolling. A fourth group turns the block into the card.</li>
+  <li><b>The menu over the swipe.</b> It shows your standing and a running night for every group at once, and it has room for New group and the invite code.</li>
+  <li><b>Switch to the selector at four.</b> Three groups fill the six-tile grid exactly. If you would rather switch at three, the selector frames are the same with three rows.</li>
 </ul></section>
 
 <section><h2>Decisions this needs from you</h2>
 <ol>
-  <li><b>Home’s title with several groups.</b> It can no longer be a group’s name. Drawn with the app’s name as a placeholder.</li>
-  <li><b>Which group “Start a session” opens.</b> Drawn as the last group you hosted, named on the card. The other option is to start only from inside a group.</li>
-  <li><b>This replaces the switcher in the 1 December plan (§ 3.3).</b> There is no current group to switch any more. Every screen below Home that reads “the current group” needs it handed over by the group you opened or the night you tapped.</li>
-  <li><b>The Sessions filter when you arrive from a group.</b> Today the filter is remembered and shared with My stats. Arriving from a group could set it for good, or for that visit only. I would make it that visit only.</li>
-  <li><b>Which two groups the gathered card shows.</b> A live night first, then the last one you played in, is my suggestion.</li>
-  <li><b>Poker tools shrinks</b> to a short wide tile to make room.</li>
+  <li><b>Does picking a group on Home narrow My stats too?</b> Sessions and My stats share one remembered filter today, and the selector is drawn as that same filter. If My stats must always open on everything, it needs its own.</li>
+  <li><b>Home’s title with two or three groups.</b> There is no selector there, so the title is a placeholder (“The Poker Club”). The other option is to use the selector from two groups up and drop the added tiles.</li>
+  <li><b>Which group “Start a session” opens on the overview.</b> Drawn as the last group you hosted, named on the card.</li>
+  <li><b>Long group names on a tile.</b> Drawn smaller than the other tile names and on two lines.</li>
+  <li><b>Where New group goes at exactly three groups</b>, when the grid is full.</li>
 </ol></section>
 
 <section><h2>Words that are not in the app yet</h2>
