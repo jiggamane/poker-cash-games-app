@@ -4,135 +4,137 @@
  * THE ASK. Sessions and My stats read across every group the reader is in, with their own filter to
  * narrow to one. So Home stops being one group's home: the groups are shown in the open where the
  * single "The group" tile is today — loose while there are few, one card that expands once there
- * are more than three — and a group is a place you open, not a mode you switch the whole app into.
- * An admin gets one group's games from that group's own page.
+ * are more than three.
+ *
+ * SECOND PASS (owner, same day): "don't need to change the shapes on the home screen, rather add
+ * elements. and come up with something more creative when there is 3+ groups (put them inside the
+ * selector)". So the card, the 128 tiles and the footer are today's, untouched. Two or three groups
+ * are ADDED tiles of the same shape. Past that the groups go into a selector that is Home's own
+ * title, and it is the same scope Sessions and My stats already share (`bookStore`): "All groups"
+ * is the overview, and picking a group gives back exactly today's Home for that group.
  *
  * Drawn with the full board's kit so it is the approved look. Every string that is not the app's
  * own is in `flags`.
  *   node ../full-board/preview.mjs ../groups-on-home/screens.mjs <out.png>     (from full-board/)
  */
-import { push, pushRaw, barMenu, label, card, row, art, tile, tileArt, ico, topDropdown } from '../full-board/kit.mjs';
+import { push, pushRaw, barMenu, card, art, tile, ico, topDropdown } from '../full-board/kit.mjs';
 
 const CSS = `<style>
-.fb .g{background:var(--card);border-radius:14px;box-shadow:var(--lift);padding:9px 14px;display:flex;align-items:center;gap:10px;min-height:34px}
-.fb .g .n{flex:1;min-width:0}
-.fb .g .n b{display:block;font:700 17px/1.15 var(--head);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fb .g .n small,.fb .gr small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;color:var(--muted);margin-top:3px}
-.fb .tag{font:700 10px/1 var(--body);letter-spacing:.09em;text-transform:uppercase;padding:4px 7px;border-radius:999px;background:var(--raised);color:var(--muted);flex:none}
-.fb .lv{display:inline-flex;align-items:center;gap:6px;color:var(--win);font-size:12px}
-.fb .lv i{width:7px;height:7px;border-radius:50%;background:var(--win)}
-.fb .gs{display:flex;flex-direction:column;gap:8px}
-.fb .gr{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
-.fb .gr:last-child{border-bottom:0}
-.fb .gr b{display:block;font:700 16px/1.15 var(--head);letter-spacing:-.01em}
-.fb .gr .n{flex:1;min-width:0}
-.fb .more{display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 0;font:600 13px/1 var(--body);color:var(--muted)}
-  .fb .tiles.s .tile{min-height:104px}
-.fb .tiles.s .tile.wide{min-height:60px}
-.fb .tile.wide{grid-column:1/-1;min-height:64px;display:flex;align-items:center}
+.fb .lv{display:inline-flex;align-items:center;gap:5px;color:var(--win)}
+.fb .lv i{width:7px;height:7px;border-radius:50%;background:var(--win);flex:none}
 .fb .cta .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#7BE3AE;margin-right:8px;vertical-align:middle}
-.fb .ttl{display:flex;align-items:center;gap:8px}
+.fb .tile.new{background:none;box-shadow:none;border:1.5px dashed var(--outline);display:grid;place-items:center;color:var(--muted);font:600 13px/1 var(--body)}
+.fb .tile.new span{display:inline-flex;align-items:center;gap:6px}
+.fb .tile.gt .tn{font-size:15.5px;line-height:1.14;letter-spacing:-.015em}.fb .tile.gt .tx{white-space:nowrap}
+/* the selector: Home's title with a chevron, and the menu it opens */
+.fb .top{z-index:3}
+.fb .sel{display:inline-flex;align-items:center;gap:8px;max-width:100%}
+.fb .sel h1{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fb .sel .chev{flex:none;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center;color:#fff}
+.fb .gmenu{position:absolute;left:18px;right:18px;top:132px;border-radius:16px;background:var(--card);color:var(--text);padding:4px 14px;box-shadow:0 0 0 1px rgba(20,26,42,.08),0 18px 40px -12px rgba(10,13,20,.55)}
+.dark .fb .gmenu{background:var(--raised)}
+.fb .mi{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.fb .mi .n{flex:1;min-width:0}
+.fb .mi b{display:block;font:700 16px/1.15 var(--head);letter-spacing:-.01em}
+.fb .mi small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.fb .mi .ck{flex:none;color:var(--text)}
+.fb .tag{font:700 10px/1 var(--body);letter-spacing:.09em;text-transform:uppercase;padding:4px 7px;border-radius:999px;background:var(--raised);color:var(--muted);flex:none}
+.dark .fb .gmenu .tag{background:rgba(255,255,255,.1)}
+.fb .mf{display:flex;gap:18px;padding:13px 0 11px;font:600 13px/1 var(--body);color:var(--text)}
+.fb .mf span{display:inline-flex;align-items:center;gap:6px}
+.fb .dim .body,.fb .dim .bar{opacity:.45}
+/* the alternative: the title as pages you swipe */
+.fb .swipe{display:flex;gap:22px;white-space:nowrap;overflow:hidden;margin-right:-18px}
+.fb .swipe h1{flex:none}.fb .swipe h1+h1{opacity:.32}
+.fb .pd{display:flex;gap:6px;margin-top:10px}.fb .pd i{height:6px;width:6px;border-radius:3px;background:rgba(255,255,255,.3)}.fb .pd i.on{width:18px;background:#fff}
 </style>`;
 
 const GROUPS = [
-  { name: 'The Thursday game', standing: 'admin', line: '6 players' },
-  { name: 'Friday deep stack', standing: 'member', line: '9 players' },
-  { name: 'Office game', standing: 'member', line: '4 players' },
-  { name: 'Vake regulars', standing: 'admin', line: '11 players' },
-  { name: 'Sunday short deck', standing: 'name only', line: '5 players' },
+  { name: 'The Thursday game', standing: 'admin', n: 6 },
+  { name: 'Friday deep stack', standing: 'member', n: 9 },
+  { name: 'Office game', standing: 'member', n: 4 },
+  { name: 'Vake regulars', standing: 'admin', n: 11 },
+  { name: 'Sunday short deck', standing: 'name only', n: 5 },
 ];
-const live = (g) => ({ ...g, live: true });
-const line = (g) => (g.live ? `<span class="lv"><i></i>a night is running</span>` : g.line);
+const RUNNING = `<span class="lv"><i></i>a night is running</span>`;
 
-/** ≤ 3 groups: each its own card straight on the sheet. No container, no header beyond the label. */
-const loose = (list) => `<div class="gs">${list.map((g) => `<div class="g"><div class="n"><b>${g.name}</b><small>${line(g)}</small></div><span class="tag">${g.standing}</span></div>`).join('')}</div>`;
-
-/** > 3 groups: ONE card. Closed it shows the two you were last in and how many more; open, all of them. */
-const gathered = (list, { open = false, shown = 2 } = {}) => {
-  const rows = (open ? list : list.slice(0, shown)).map((g) => `<div class="gr"><div class="n"><b>${g.name}</b><small>${line(g)}</small></div><span class="tag">${g.standing}</span></div>`).join('');
-  const foot = open ? `<div class="more">Show fewer${ico('chevronUp', 14)}</div>` : `<div class="more">${list.length - shown} more groups${ico('chevronDown', 14)}</div>`;
-  return `<div class="card" style="padding:2px 14px 0">${rows}${foot}</div>`;
-};
-/** The alternative: one row, nothing shown until it is opened. */
-const folded = (list, liveIn = '') => `<div class="g"><div class="n"><b>${list.length} groups</b><small>${liveIn ? `<span class="lv"><i></i>a night is running in ${liveIn}</span>` : list.slice(0, 2).map((g) => g.name).join(', ') + ` +${list.length - 2}`}</small></div>${ico('chevronDown', 16)}</div>`;
-
-const groupsLabel = (n) => label(`Your groups · ${n}`, { right: ico('plus', 16) });
 const start = (sub) => `<div class="cta"><span class="art">${art('session', 76, { onInk: true })}</span><div><div class="t">Start a session</div><div class="s">${sub}</div></div></div>`;
 const liveCard = (title, sub) => `<div class="cta"><span class="art">${art('session', 76, { onInk: true })}</span><div><div class="t"><span class="dot"></span>${title}</div><div class="s">${sub}</div></div></div>`;
-/** Sessions and My stats keep their tiles; Poker tools becomes the short wide one under them. */
-const places = (n) => `<div class="tiles s">${tile('Sessions', 'Fri 20 Nov', 'sessions')}${tile('My stats', n > 1 ? `across all ${n} groups` : 'across every group you play in', 'stats')}<div class="tile wide">${tileArt('tools', 'tools')}<div><div class="tn">Poker tools</div><div class="tx" style="max-width:none">calculator, rulings, boosters</div></div></div></div>`;
 
-const HOME_TOP = `<div class="eyebrow">Signed in as Andro</div><h1 class="home">The Poker Club</h1>`;
-const F_TITLE = 'New: Home’s title. With more than one group it cannot be a group’s name. “The Poker Club” (the app’s name) and “Signed in as Andro” are placeholders.';
-const F_PLUS = 'New: the + beside “Your groups” (New group · Join with a code). No such control exists on Home today.';
-const F_START = 'New: “Start a session” has to say which group. Drawn as the last group you hosted, named on the card; the group is then changeable on O1. Only groups you admin can be started.';
-const F_TOOLS = 'Poker tools drops from a 128 tile to a 64 wide one to make room. Its words are unchanged.';
+/** A group as a tile: the shape, the drawing and the line of today's "The group" tile, with the group's own name. */
+const groupTile = (g) => tile(g.name, g.live ? RUNNING : `${g.n} on the roster`, 'group').replace('class="tile"', 'class="tile gt"');
+const SESSIONS = tile('Sessions', 'Fri 20 Nov', 'sessions');
+const STATS = tile('My stats', 'across every group you play in', 'stats');
+const TOOLS = tile('Poker tools', 'calculator, rulings, boosters', 'tools');
+const NEW = `<div class="tile new"><span>${ico('plus', 16)}New group</span></div>`;
+const tiles = (...t) => `<div class="tiles">${t.join('')}</div>`;
+
+const chev = (open = false) => `<span class="chev">${ico(open ? 'chevronUp' : 'chevronDown', 16)}</span>`;
+const selector = (eyebrow, title, open = false) => `<div class="eyebrow">${eyebrow}</div><div class="sel"><h1 class="home">${title}</h1>${chev(open)}</div>`;
+const item = (name, sub, { on = false, tag = '' } = {}) => `<div class="mi"><div class="n"><b>${name}</b><small>${sub}</small></div>${tag ? `<span class="tag">${tag}</span>` : ''}${on ? `<span class="ck">${ico('check', 18)}</span>` : ''}</div>`;
+const menu = (on) => `<div class="gmenu">${item('All groups', '5 groups', { on: on === 'all' })}${GROUPS.map((g) => item(g.name, g.live ? RUNNING : `${g.n} players`, { tag: g.standing, on: on === g.name })).join('')}<div class="mf"><span>${ico('plus', 15)}New group</span><span>${ico('qr', 15)}I have a code</span></div></div>`;
+
+const PLAIN_TOP = `<div class="eyebrow">Your groups</div><h1 class="home">The Poker Club</h1>`;
+const F_TITLE = 'New: Home’s title with two or three groups. It cannot be one group’s name; “The Poker Club” (the app’s name) is a placeholder. “Your groups” is the app’s.';
+const F_START = 'New: on a Home that covers several groups, “Start a session” names the group it would open (the last one you hosted).';
 const F_SAMPLE = 'Every group but “The Thursday game” is a sample.';
+const F_ALL = '“All groups” is the app’s own word, from the Sessions and My stats control. “5 groups” under it is new.';
 
-const home = (body) => CSS + pushRaw({ topHtml: HOME_TOP, body, bar: barMenu() });
-
-/* A night in the Sessions list — the board's own row (70-sessions-stats-group.mjs), copied. */
 const night = ({ date, net, tone, players, time }) => `<div style="padding:9px 0"><div class="split" style="align-items:center"><span style="font-size:15.5px;font-weight:600">${date}</span><b class="num ${tone}" style="font-size:16.5px">${net}</b></div>
   <div class="muted" style="display:flex;align-items:center;gap:7px;font-size:11.5px;margin-top:4px;white-space:nowrap"><span style="display:inline-flex;align-items:center;gap:3px">${ico('people', 12)}${players} players</span><span style="display:inline-flex;align-items:center;gap:3px">${ico('clock', 12)}${time}</span></div></div>`;
 
-export const section = { title: 'Groups on Home', blurb: 'Home as the person’s home rather than one group’s: Sessions and My stats across every group, the groups themselves in the open.' };
+const allHome = (topHtml, extra = '') => CSS + pushRaw({ topHtml: topHtml + extra,
+  body: [start('The Thursday game · $500 buy-in'), tiles(tile('Your groups', '5 groups', 'group'), SESSIONS, STATS, TOOLS)], bar: barMenu() });
+
+export const section = { title: 'Groups on Home', blurb: 'Home’s shapes as they are. Two or three groups are added tiles; more than that go into a selector that is Home’s title.' };
 
 export default [
   { id: 'gh-1', route: '/', name: 'One group · as today', nav: 'root',
-    note: 'Nothing changes with one group: the title is the group, and “The group” is a tile.',
+    note: 'Nothing changes with one group.',
     html: pushRaw({ topHtml: `<div class="eyebrow">Your group</div><h1 class="home">The Thursday game</h1>`,
-      body: [start('$500 buy-in · same rules as last time'),
-        `<div class="tiles">${tile('The group', '6 on the roster', 'group')}${tile('Sessions', 'Fri 20 Nov', 'sessions')}${tile('My stats', 'across every group you play in', 'stats')}${tile('Poker tools', 'calculator, rulings, boosters', 'tools')}</div>`],
-      bar: barMenu() }) },
+      body: [start('$500 buy-in · same rules as last time'), tiles(tile('The group', '6 on the roster', 'group'), SESSIONS, STATS, TOOLS)], bar: barMenu() }) },
 
-  { id: 'gh-2', route: '/', name: 'Two groups · in the open', nav: 'root',
-    note: 'Each group is its own card on the sheet, under one label. Tapping one opens that group; it does not switch the app.',
-    flags: [F_TITLE, F_PLUS, F_START, F_TOOLS, F_SAMPLE],
-    html: home([start('The Thursday game · $500 buy-in'), places(2), groupsLabel(2), loose(GROUPS.slice(0, 2))]) },
+  { id: 'gh-2', route: '/', name: 'Two groups · two tiles', nav: 'root',
+    note: 'The one “The group” tile becomes a tile per group, same shape and drawing, the group’s name on it. A third row is added; nothing else moves. The sixth cell is the way to a new group.',
+    flags: [F_TITLE, F_START, F_SAMPLE, 'New: the dashed “New group” cell. The words are the app’s; a tile for it is not.', 'A group’s name is set at 15.5 on its tile and takes two lines; today’s tile names are 19 on one line (B114). Names longer than two lines need a rule.'],
+    html: CSS + pushRaw({ topHtml: PLAIN_TOP, body: [start('The Thursday game · $500 buy-in'), tiles(groupTile(GROUPS[0]), groupTile(GROUPS[1]), SESSIONS, STATS, TOOLS, NEW)], bar: barMenu() }) },
 
-  { id: 'gh-3', route: '/', name: 'Three groups · in the open', nav: 'root',
-    note: 'Three still fit without a scroll. This is the most Home holds loose.',
-    flags: [F_TITLE, F_PLUS, F_START, F_TOOLS, F_SAMPLE],
-    html: home([start('The Thursday game · $500 buy-in'), places(3), groupsLabel(3), loose(GROUPS.slice(0, 3))]) },
+  { id: 'gh-3', route: '/', name: 'Three groups · three tiles', nav: 'root',
+    note: 'Six tiles fill the grid exactly and still fit the phone. This is the most Home shows in the open.',
+    flags: [F_TITLE, F_START, F_SAMPLE, 'With six tiles there is no cell left for “New group”; it would live on the footer’s invite or on You.'],
+    html: CSS + pushRaw({ topHtml: PLAIN_TOP, body: [start('The Thursday game · $500 buy-in'), tiles(...GROUPS.slice(0, 3).map(groupTile), SESSIONS, STATS, TOOLS)], bar: barMenu() }) },
 
-  { id: 'gh-3-live', route: '/', name: 'Three groups · a night running in one', nav: 'root',
-    note: 'The live card names the group it is in, and that group’s card says so too. No “Start a session” while a night runs, as today.',
-    flags: [F_TITLE, F_PLUS, F_TOOLS, F_SAMPLE, 'New: the group’s name on the live card’s second line. Today the card names the table only.'],
-    html: home([liveCard('Tonight', 'Friday deep stack · you’re in for $500'), places(3), groupsLabel(3), loose([GROUPS[0], live(GROUPS[1]), GROUPS[2]])]) },
+  { id: 'gh-3-live', route: '/', name: 'Three groups · a night running', nav: 'root',
+    note: 'The live card names its group, and that group’s tile says so in the words Your groups already uses.',
+    flags: [F_TITLE, F_SAMPLE, 'New: the group’s name on the live card’s second line.'],
+    html: CSS + pushRaw({ topHtml: PLAIN_TOP, body: [liveCard('Tonight', 'Friday deep stack · you’re in for $500'), tiles(groupTile(GROUPS[0]), groupTile({ ...GROUPS[1], live: true }), groupTile(GROUPS[2]), SESSIONS, STATS, TOOLS)], bar: barMenu() }) },
 
-  { id: 'gh-5', route: '/', name: 'Five groups · gathered, closed', nav: 'root',
-    note: 'Past three, the groups become ONE card: the two you were last in, then a row that opens the rest. Home is the same height as with three.',
-    flags: [F_TITLE, F_PLUS, F_START, F_TOOLS, F_SAMPLE, 'New: “3 more groups”. Which two show first (last played, or a live one) is a rule to decide.'],
-    html: home([start('The Thursday game · $500 buy-in'), places(5), groupsLabel(5), gathered(GROUPS)]) },
+  { id: 'gh-sel', route: '/', name: 'Four or more · the title is the selector', nav: 'root',
+    note: 'Home is today’s four tiles again, at any number of groups. The title says what you are looking at: on “All groups”, Sessions and My stats cover everything and the first tile opens the list.',
+    flags: [F_ALL, F_START, F_SAMPLE, 'New: the first tile reads “Your groups · 5 groups” while the selector is on “All groups”.', 'The eyebrow “Signed in as Andro” is a placeholder.'],
+    html: allHome(selector('Signed in as Andro', 'All groups')) },
 
-  { id: 'gh-5-open', route: '/', name: 'Five groups · gathered, open', nav: 'root', allowOverflow: true,
-    note: 'Opened in place. The sheet scrolls; the title and the footer stay put, which is how Home already behaves with several live cards.',
-    flags: [F_TITLE, F_PLUS, F_START, F_TOOLS, F_SAMPLE, 'New: “Show fewer”.'],
-    html: home([start('The Thursday game · $500 buy-in'), places(5), groupsLabel(5), gathered(GROUPS, { open: true })]) },
+  { id: 'gh-sel-open', route: '/', name: 'The selector, open', nav: 'root', allowOverflow: true,
+    note: 'Every group with your standing in it and whether a night is running, “All groups” first, and the two ways to get another at the foot. Tap outside to close, as the Sessions control does.',
+    flags: [F_ALL, F_SAMPLE, '“New group” and “I have a code” are the app’s; having them in this menu is new.'],
+    html: (CSS + pushRaw({ topHtml: selector('Signed in as Andro', 'All groups', true) + menu('all'),
+      body: [start('The Thursday game · $500 buy-in'), tiles(tile('Your groups', '5 groups', 'group'), SESSIONS, STATS, TOOLS)], bar: barMenu() })).replace('class="scr"', 'class="scr dim"') },
 
-  { id: 'gh-5-folded', route: '/', name: 'Five groups · alternative: one row', nav: 'root',
-    note: 'The stricter reading of “grouped”: one row, nothing named until it is opened. Shortest Home, and one tap further from every group.',
-    flags: [F_TITLE, F_PLUS, F_START, F_TOOLS, F_SAMPLE, 'New: “5 groups”, and the names line under it.'],
-    html: home([start('The Thursday game · $500 buy-in'), places(5), groupsLabel(5), folded(GROUPS)]) },
+  { id: 'gh-sel-one', route: '/', name: 'A group picked', nav: 'root',
+    note: 'Exactly today’s Home for that group, with the chevron added. Sessions now opens on this group’s games, which is the admin’s way to one group’s nights; My stats follows the same scope.',
+    flags: [F_SAMPLE, 'New: My stats’ line when one group is picked (“in this group”).', 'Open: the selector is the filter Sessions and My stats already share. Picking a group here would narrow both until you go back to “All groups”. If My stats must always open on everything, it has to stop sharing that filter.'],
+    html: CSS + pushRaw({ topHtml: selector('Your group', 'The Thursday game'),
+      body: [start('$500 buy-in · same rules as last time'), tiles(tile('The group', '6 on the roster', 'group'), tile('Sessions', 'Fri 20 Nov', 'sessions'), tile('My stats', 'in this group', 'stats'), TOOLS)], bar: barMenu() }) },
 
-  { id: 'gh-first', route: '/', name: 'Alternative order · groups first', nav: 'root',
-    note: 'The groups where “The group” tile is today, above Sessions and My stats. Reads group-first; opening a long list pushes the two cross-group places off the screen.',
-    flags: [F_TITLE, F_PLUS, F_START, F_TOOLS, F_SAMPLE],
-    html: home([start('The Thursday game · $500 buy-in'), groupsLabel(3), loose(GROUPS.slice(0, 3)), places(3)]) },
+  { id: 'gh-swipe', route: '/', name: 'Alternative · swipe the title', nav: 'root',
+    note: 'No menu: the title is a row of pages, “All groups” first, and you flick sideways through your groups. Fast between two or three, slow to reach the ninth, and nowhere to put New group.',
+    flags: [F_ALL, F_START, F_SAMPLE, 'The page marks are the walkthrough’s.'],
+    html: CSS + pushRaw({ topHtml: `<div class="eyebrow">Signed in as Andro</div><div class="swipe"><h1 class="home">All groups</h1><h1 class="home">The Thursday game</h1></div><div class="pd"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>`,
+      body: [start('The Thursday game · $500 buy-in'), tiles(tile('Your groups', '5 groups', 'group'), SESSIONS, STATS, TOOLS)], bar: barMenu() }) },
 
-  { id: 'gh-group', route: '/group', name: 'A group, opened', nav: 'push',
-    note: 'Where an admin pulls up only this group’s games: a Sessions row that opens Sessions already narrowed to it. The rest is the 1 December plan’s group page (§ 3.4).',
-    flags: ['New route. “14 nights”, “Hosted by you” and the row values are drafts; the page itself is § 3.4 of docs/ux-account-groups-settings.md, not built.'],
-    html: push({ title: 'The Thursday game', sub: 'Hosted by you',
-      body: [
-        label('Who plays'), card([row({ name: 'Players', value: '6 · 1 invited' }), row({ name: 'Invite a player' })]),
-        label('What was played'), card([row({ name: 'Sessions', value: '14 nights' })]),
-        label('How it plays'), card([row({ name: 'Name', value: 'The Thursday game' }), row({ name: 'Currency', value: 'USD' }), row({ name: 'Standard buy-in', value: '$500' }), row({ name: 'Money rules', value: 'bill · piggy bank' })]),
-      ] }) },
-
-  { id: 'gh-sessions', route: '/games', name: 'Sessions · narrowed from the group', nav: 'push',
-    note: 'The same Sessions screen and the same dropdown as today, arriving set to the group. Back out to “All groups” from the control. Opened from Home’s tile it starts on “All groups”.',
-    flags: ['The nights are samples. Open: does arriving from a group change the remembered filter (it is shared with My stats today), or apply to this visit only?'],
+  { id: 'gh-sessions', route: '/games', name: 'Sessions, from a picked group', nav: 'push',
+    note: 'The screen and the control that exist today, opening on the group Home is on. From “All groups” it opens on “All groups”.',
+    flags: ['The nights are samples.'],
     html: push({ title: 'Sessions', subRight: topDropdown('The Thursday game'),
       body: [card([
         night({ date: 'Fri 20 Nov', net: '+$526', tone: 'win', players: 6, time: '3h 16m' }),
