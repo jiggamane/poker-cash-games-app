@@ -138,33 +138,46 @@ your balance is settled and **Delete** only by the admin (bill-splitting apps),
 iOS Settings' account-first ordering, and sign-in by email link with
 **auto-continue** when the link is opened (no manual return).
 
-### 3.2 The front door (first run and sign in)
+### 3.2 Getting in: Home first, who you are at its foot
 
-```
-Cold open, no groups on the phone
-└─ Welcome (one screen, no paragraph)
-     [ Start a group ]                   → New group (name + currency) → Home
-     [ I have an invite code ]           → Claim
-     quiet: Sign in                      → Sign in sheet → groups pulled → Home or Your groups
-     quiet: See an example night         → the demo, marked as an example
-```
+Owner, 2 December: *no choice on the first screen.* So there is no Welcome.
 
-- **The demo stops being automatic on a device** (it stays on the web build,
-  where every check depends on it). `docs/first-run.md` already recommends this;
-  this plan adopts its recommendation C/B.
-- **Signing in is offered at the moment it matters,** not before: when a host
-  first invites someone, shares a night, or creates a second group. The sheet
-  says why in ≤ 8 words.
-- **Sign-in sheet: one field, one button, one line.** The account is created on
-  the same path (no *Create an account* state unless a promo code is entered).
-  The promo code moves behind a quiet *Have a code?* link.
-- **After the link: pull the groups automatically**, then land on the last group
-  used, or on *Your groups* if there are several. *Fetch my nights* stops being
-  something a user has to know about.
-- **Your name is asked inside the same flow,** as the last step of sign-in. It is
-  not a separate sheet whose close signs you out, so that foot line goes.
-- **Sign out confirms in one line** ("Sign out of this phone? Your nights stay
-  here.") and then shows the signed-out Settings.
+- **First open is Home** (the fresh H1 state: *Start the first session*, the
+  `waiting` tiles), with a quiet *Got an invite code?* under the tiles. The demo
+  stops being automatic on a device (`docs/first-run.md` C).
+- **The foot of Home says who you are**, in the place of today's Settings pill,
+  in one of three states:
+  - **Sign in**, when nobody is on this phone. It opens the sign-in sheet: one
+    field, one button, one line. The same link signs in or creates the account;
+    a promo code sits behind *Have a promo code?*. The sheet moves on by itself
+    when the link is opened, and *Your name* is its last step.
+  - **Your initial**, once signed in. It opens *You* (§ 3.4).
+  - **Your initial with an amber dot**, for an invited player whose seat is
+    claimed but who has no email (below).
+- **Sign-in is also offered where it is needed**: inviting someone, a second
+  phone. Never as a wall.
+- **After the link: pull the groups automatically.** *Fetch my nights* stops
+  being something a user has to know about.
+- **Sign out confirms in one line** and the foot goes back to *Sign in*.
+
+**The invited player — name known, no email.** Opening an invite already signs
+the phone in anonymously (`claim.tsx` → `signInAnonymously`): that is a real
+account on the server with no email, so the player is fully in.
+
+1. *Claim your place* shows the name the host typed, large, with *Change* beside
+   it. One tap and they are in. No email, no form.
+2. Home shows their initial with an amber dot. Everything works; the dot means
+   only *this lives on this phone alone*.
+3. Tapping it opens *You*, led by one card — *Keep your place on any phone* —
+   with one email field. Sending it attaches the email to the **same** account
+   (`plan.ts` `openAccount` → `updateUser({email})`, already built), so nothing
+   moves and no second account is made. When the link is opened the dot goes;
+   the name step is skipped.
+4. *Change name* renames their seat in that group; the host's name stays one tap
+   away (*Use Petr again*, the counterpart of the admin's *Use X again*).
+5. Beyond the dot, one nudge: after their first settled night. Never a wall.
+
+Drawn on the canvas, sections 1 and 2.
 
 ### 3.3 Groups as a place
 
