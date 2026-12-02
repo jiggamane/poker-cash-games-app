@@ -145,8 +145,9 @@ Owner, 2 December: *no choice on the first screen.* So there is no Welcome.
 - **First open is Home** (the fresh H1 state: *Start the first session*, the
   `waiting` tiles), with a quiet *Got an invite code?* under the tiles. The demo
   stops being automatic on a device (`docs/first-run.md` C).
-- **The foot of Home says who you are**, in the place of today's Settings pill,
-  in one of three states:
+- **The footer keeps Settings and the invite, as today** (owner, 2 December).
+  The theme button moves into Settings › Appearance to make room, and the
+  footer's right end says who you are, in one of three states:
   - **Sign in**, when nobody is on this phone. It opens the sign-in sheet: one
     field, one button, one line. The same link signs in or creates the account;
     a promo code sits behind *Have a promo code?*. The sheet moves on by itself
@@ -266,6 +267,12 @@ shows the host-night state and, once it is used, Full as the ink offer with
 *Upgrade to Full* on the bar; Full is a member card with nothing to sell. Backup
 and Sign out sit under it. Drawn as C1–C3 on the canvas; every new string is
 draft.
+
+**Settings and You split by subject** (owner, 2 December: Settings stays in
+the footer). *Settings* is the app and this phone, the same signed in or out:
+Appearance (Light / Dark / Like the phone, replacing the footer's theme
+button), Copy a backup, Restore from a backup, Privacy, Support, the build.
+*You*, from the initial, is the person: plan, name, Sign out, Delete account.
 
 ### 3.5 Copy pass (examples, all draft, flagged per `CLAUDE.md`)
 
