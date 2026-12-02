@@ -145,11 +145,14 @@ Owner, 2 December: *no choice on the first screen.* So there is no Welcome.
 - **First open is Home** (the fresh H1 state: *Start the first session*, the
   `waiting` tiles), with a quiet *Got an invite code?* under the tiles. The demo
   stops being automatic on a device (`docs/first-run.md` C).
-- **The footer keeps Settings and the invite, as today** (owner, 2 December).
-  The theme button moves into Settings › Appearance to make room, and the
-  footer's right end says who you are, in one of three states:
-  - **Sign in**, when nobody is on this phone. It opens the sign-in sheet: one
-    field, one button, one line. The same link signs in or creates the account;
+- **There is no Settings screen** (owner, 2 December). Group settings live in
+  the group; everything else is about you or this phone. So the footer's first
+  control — where the Settings pill is today — is *you*, in one of three
+  states, next to the invite. The theme button moves into You › This phone:
+  - **Sign in**, when nobody is on this phone. It opens *You* in its signed-out
+    state: the email field and *Email me a link* at the top, This phone below
+    (so backup and appearance are reachable without an account). The sign-in
+    sheet stays for prompts in context, such as inviting. The same link signs in or creates the account;
     a promo code sits behind *Have a promo code?*. The sheet moves on by itself
     when the link is opened, and *Your name* is its last step.
   - **Your initial**, once signed in. It opens *You* (§ 3.4).
@@ -268,11 +271,10 @@ shows the host-night state and, once it is used, Full as the ink offer with
 and Sign out sit under it. Drawn as C1–C3 on the canvas; every new string is
 draft.
 
-**Settings and You split by subject** (owner, 2 December: Settings stays in
-the footer). *Settings* is the app and this phone, the same signed in or out:
-Appearance (Light / Dark / Like the phone, replacing the footer's theme
-button), Copy a backup, Restore from a backup, Privacy, Support, the build.
-*You*, from the initial, is the person: plan, name, Sign out, Delete account.
+**No Settings: You holds the person and the phone** (owner, 2 December). *You*
+is plan, name, then This phone (Light / Dark / Like the phone, Copy a backup,
+Restore from a backup), About, and Sign out with Delete account at the foot.
+Group settings are on *The group*. Nothing is left for a Settings screen.
 
 ### 3.5 Copy pass (examples, all draft, flagged per `CLAUDE.md`)
 
