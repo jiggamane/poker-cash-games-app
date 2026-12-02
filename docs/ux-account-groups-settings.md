@@ -196,7 +196,7 @@ Drawn on the canvas, sections 1 and 2.
   - **Delete group** (admin): a confirm with the group name typed or held. The
     rule follows `delete_my_account()`: deleted if nobody else ever had a seat,
     otherwise closed and kept read-only for the others.
-  - After either, you land on the next group, or on Welcome if none is left.
+  - After either, you land on the next group, or on a fresh Home if none is left.
 - **Remove a player gets its confirm** (drawn on the full board as
   `member-remove`, not built).
 
@@ -294,10 +294,10 @@ the check that goes red.
 | Phase | What | Owns | Needs |
 | --- | --- | --- | --- |
 | **0 · Bugs, no design** | Persist the current group. Claim selects the joined group. Invite names from the group roster, not tonight. Pull groups after sign-in. Confirm on *Remove from the group*. Ask the name again if `myName()` failed. | `clubStore.ts`, `claim.tsx`, `invite.tsx`, `auth-callback.tsx`, `member.tsx` | nothing; can start now |
-| **1 · Board** | Draw Welcome, the Home switcher, the *Your groups* sheet, *The group* page, Settings as above, and the trimmed sign-in. Add them to the full board, the same way as the 26 November cut. | `design/explorations/full-board/screens/20-getting-in.mjs`, `80-settings-and-rules.mjs`, `10-home-tonight.mjs` | owner decisions D1–D3 |
+| **1 · Board** | Draw Home's foot (Sign in, initial, initial with a dot), the invited claim, the Home switcher, the *Your groups* sheet, *The group* page, Settings as above, and the trimmed sign-in. Add them to the full board, the same way as the 26 November cut. | `design/explorations/full-board/screens/20-getting-in.mjs`, `80-settings-and-rules.mjs`, `10-home-tonight.mjs` | owner decisions D1–D2 |
 | **2a · Settings split** | Group rows move to a new *The group* page (Home tile) with edit sheets for name, currency, buy-in (stores already exist); Settings keeps you and this phone; hidden Diagnostics. | `settings.tsx`, new `group.tsx`, `diagnostics.tsx`, the tile in `index.tsx` | board 1 |
 | **2b · Switcher** | Home title switcher; `/groups` becomes a sheet; Join with a code on it. | `index.tsx`, `groups.tsx` | board 1 |
-| **3 · Front door** | Welcome; demo off on devices; sign-in sheet trimmed; name folded in; sign-out confirm. Runs alone: it touches `_layout.tsx`. | `_layout.tsx`, `sign-in.tsx`, `your-name.tsx`, new `welcome.tsx`, `nightStore.ts` seed path | 2b merged |
+| **3 · Front door** | Fresh Home as the first screen; demo off on devices; the foot of Home (Sign in → initial → dot); sign-in sheet trimmed; name folded in; claim keeps the host's name, editable; email added to the anonymous account; sign-out confirm. Runs alone: it touches `_layout.tsx`. | `_layout.tsx`, `sign-in.tsx`, `your-name.tsx`, `nightStore.ts` seed path | 2b merged |
 | **4 · Leave and delete** | Server first: `leave_group()`, `delete_group()` RPCs reusing the rules of `0024`; then the Group exits page. | `supabase/migrations/00NN_*.sql`, new `group.tsx` | D2, `db:verify` |
 | **5 · Vocabulary sweep** | club/book/table to *group* on screen; two *Money rules* split; *house rules* reference removed. App-wide, so **runs alone**. | many | after 2–4 |
 
@@ -310,15 +310,15 @@ Checks per phase: `npm run check` always; `check:ui` for anything in
 ## Part 5 · Decisions for the owner
 
 - **D1 · The demo on a phone.** Off by default with *See an example night* on
-  Welcome (recommended), or kept, or deleted entirely.
+  Home (recommended), or kept, or deleted entirely.
 - **D2 · Leaving with money outstanding.** Blocked until settled (recommended,
   and what bill-splitting apps do), or allowed with the balance staying on the
   night. And deleting a group others played in: **close and keep read-only**
   (recommended, matches account deletion), or delete for everyone.
-- **D3 · When sign-in is asked.** At the first moment it is needed (recommended),
-  or on Welcome for everybody.
+- **D3 · When sign-in is asked.** Decided 2 December: never on first open; a
+  *Sign in* link at the foot of Home, which becomes the user's initial (§ 3.2).
 - **D4 · Settings.** Decided 1 December: group settings move into the group;
   Settings keeps you and this phone (§ 3.4).
 - **D5 · The copy.** Every string in § 3.5 is a draft.
 
-Answers to D1–D3 unblock phase 1. Phase 0 can start without any of them.
+Answers to D1–D2 unblock phase 1. Phase 0 can start without any of them.
