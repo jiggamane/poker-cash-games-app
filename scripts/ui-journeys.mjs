@@ -47,6 +47,9 @@ const require_ = createRequire(import.meta.url);
 const { chromium } = require_('playwright');
 import { launchOptions } from './chromium.mjs';
 
+/* Mirrors `apps/mobile/src/lib/hidden.ts`. See the leg that reads it. */
+const PAYMENTS_HIDDEN = true;
+
 const BASE = process.env.UI_CHECK_BASE ?? 'http://127.0.0.1:4321';
 /*
  * THE NARROWEST PHONE IN THE MATRIX, not the reference one.
@@ -1687,6 +1690,20 @@ async function playANight(name, rebuys) {
    * than loosened: every assertion below still asserts the same behaviour, on
    * the words the new board actually draws.
    */
+  /*
+   * ⚠ PAYMENTS TRACKING IS HIDDEN — owner, 4 December; `PAYMENTS_HIDDEN` in
+   * `apps/mobile/src/lib/hidden.ts`, and the same name here. While it is true
+   * this leg asserts the door is shut, which is the check that goes red if the
+   * bar comes back by accident. Set both to false together and the whole leg
+   * below runs again exactly as it did.
+   */
+  if (PAYMENTS_HIDDEN) {
+    await holds(
+      'payments tracking is hidden: no way to it from the settled night',
+      (await page.getByText('Who pays whom', { exact: true }).count()) === 0,
+      '`Who pays whom` is on the settled night while PAYMENTS_HIDDEN is true',
+    );
+  } else {
   await tap('Who pays whom');
   await stop('who pays whom');
 
@@ -1810,6 +1827,7 @@ async function playANight(name, rebuys) {
 
   await tap('Nudge the table');
   await stop('nudge the table');
+  }
 
   /*
    * AND THEN THE HISTORY SCREENS, which is where the night ends up living.

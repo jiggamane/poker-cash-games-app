@@ -27,6 +27,7 @@ import { nightSpan } from '../src/lib/elapsed';
 import { endedRowLabel, endedRowValue } from '../src/lib/endTime';
 import { setSessionView, useSessionView } from '../src/lib/sessionViewStore';
 import { settlementOf, standingsOf, useNight } from '../src/lib/nightStore';
+import { PAYMENTS_HIDDEN } from '../src/lib/hidden';
 
 /**
  * THE PAST SESSION — `design/handoff-session-views/`, frames `10a`–`10d`, cut
@@ -190,11 +191,18 @@ export default function NightResults() {
        * being read, not a step). The full board makes it the action — "Who pays
        * whom" is the settled night's bar (`settled`, `settled-grouped`, flagged
        * and approved; the bar's type was reviewed on this very screen).
+       *
+       * ⚠ NO BAR ON FINAL WHILE `PAYMENTS_HIDDEN` (owner, 4 December): payments
+       * tracking is out of the app for now and this was its only door. The
+       * record is then a screen with nothing to lead to, which is what `10a`
+       * drew it as in the first place.
        */
       bar={
         onTable
           ? [{ label: 'See the final result', onPress: () => setSessionView('finalDetailed') }]
-          : [{ label: 'Who pays whom', onPress: () => router.push('/payments') }]
+          : PAYMENTS_HIDDEN
+            ? undefined
+            : [{ label: 'Who pays whom', onPress: () => router.push('/payments') }]
       }
     >
       <View style={styles.column}>
