@@ -284,7 +284,41 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
       <li><b>Sign-in pulls everything.</b> After any sign-in the groups arrive on their own and Home shows them. "Fetch my nights" stops existing.</li>
     </ol>
   </div>
-  <div class="picks" data-dec="door,demo"></div>
+  <div class="picks" data-dec="door"></div>
+
+  <h3 id="blank">3.2a Someone arrives with nothing: asking what they are here for</h3>
+  <p>From your note on the front door: you support the routing by link and code and the sign-in at the foot, and you would still like to ask a person who arrives blank what they are up to, with two options and the plans. That reopens the 2 December line "no choice on the first screen", so the question is how to ask without building a gate.</p>
+  <figure class="strip" id="wfBlank"></figure>
+  <div class="tw"><table>
+    <tr><th>Option</th><th>What the blank arrival sees</th><th class="c">Asks the question</th><th class="c">Nothing to dismiss first</th><th class="c">Plans seen before they matter</th><th>Verdict</th></tr>
+    <tr><td><b>A0 · No ask</b></td><td>Fresh Home: Start, and two quiet lines under it.</td><td class="c g g0">○</td><td class="c g g2">●</td><td class="c g g0">○</td><td>What the page recommended before your note. Treats joining as an afterthought.</td></tr>
+    <tr class="pick"><td><b>A1 · The two options are fresh Home</b></td><td>Home, with two cards where the Start card will later live: run a game, join a game. Plans one line below. The rest of Home under them, as explained placeholders.</td><td class="c g g2">●</td><td class="c g g2">●</td><td class="c g g1">◐</td><td><span class="tag pk">recommended</span> A question that is also the screen. Nothing is skipped, nothing is in the way, and once the phone holds a group the two cards are replaced by the real ones.</td></tr>
+    <tr><td><b>A2 · A first screen, then Home</b></td><td>A screen of its own with the two options and the three plans. Home comes after the pick.</td><td class="c g g2">●</td><td class="c g g0">○</td><td class="c g g2">●</td><td>Clearest ask. It is also a wall, it shows prices before the product, and a person who wants to look around has no third answer.</td></tr>
+    <tr><td><b>A3 · Ask at the first tap</b></td><td>Fresh Home with placeholders only. Tapping anything opens a sheet with the two options.</td><td class="c g g1">◐</td><td class="c g g2">●</td><td class="c g g0">○</td><td>Hides the question behind a guess about where to tap.</td></tr>
+  </table></div>
+  <p>Where the plans go under A1: a single line, "Running games takes a plan · see plans", under the first card. The full plan list opens from it, and again inside the run-a-game path at the moment it applies. Joining never shows a price, because it has none.</p>
+  <div class="picks" data-dec="blank"></div>
+
+  <h3 id="demo">3.2b Showing what the app does, without invented scores</h3>
+  <p>From your note on the demo: it matters that someone who downloads the app learns what it can do, and you would rather not do it with demo results. Instead, self-explanatory placeholders on each screen, holding no actual scores, and that could be the whole approach, in place of a slide-through.</p>
+  <figure class="strip" id="wfDemo"></figure>
+  <div class="tw"><table>
+    <tr><th>Approach</th><th>What it is</th><th class="c">Teaches before any commitment</th><th class="c">No invented money in a real book</th><th class="c">Works for a joining player too</th><th class="c">Stays true as the app changes</th><th>Verdict</th></tr>
+    <tr><td><b>X1 · A seeded demo group</b><br><span class="note">today</span></td><td>A finished-looking group and night, with names and figures.</td><td class="c g g2">●</td><td class="c g g0">○</td><td class="c g g1">◐</td><td class="c g g2">●</td><td>Rich, and mistaken for the person's own. It also has to be explained, exited and kept out of their stats.</td></tr>
+    <tr><td><b>X2 · Slides before Home</b></td><td>Four pages to swipe through.</td><td class="c g g1">◐</td><td class="c g g2">●</td><td class="c g g2">●</td><td class="c g g0">○</td><td>Skipped by most people, read once by the rest, and out of date after the next redesign.</td></tr>
+    <tr class="pick"><td><b>X3 · Explained placeholders</b></td><td>Each empty screen draws its own shape in outline, with a line saying what will be there. No names, no figures.</td><td class="c g g2">●</td><td class="c g g2">●</td><td class="c g g2">●</td><td class="c g g2">●</td><td><span class="tag pk">recommended</span> These are the empty states every screen needs anyway. Home already has the start of it in its "waiting" tiles.</td></tr>
+    <tr><td><b>X4 · X3, plus one example night to open</b></td><td>The placeholders, and a clearly labelled sample night behind one tap, never in the person's book.</td><td class="c g g2">●</td><td class="c g g1">◐</td><td class="c g g2">●</td><td class="c g g1">◐</td><td>Worth it only if placeholders turn out not to show the end of a night well enough. A second thing to maintain.</td></tr>
+    <tr><td><b>X5 · Coaching during the first real game</b></td><td>Hints on Tonight as the first night is recorded.</td><td class="c g g0">○</td><td class="c g g2">●</td><td class="c g g1">◐</td><td class="c g g1">◐</td><td>Helps a host who has already committed. Shows nothing to someone deciding whether to.</td></tr>
+  </table></div>
+  <div class="fact"><b>What a placeholder has to do, to count as the demo</b>
+    <ul>
+      <li><b>Show the shape, name the content, promise nothing.</b> Outlined rows where players will be, a line such as "Each player's buy-ins and cash-outs appear here". Wherever a figure would go, a dash.</li>
+      <li><b>One per screen that a new person can reach:</b> Home, a group, Sessions, My stats, and one still frame of Tonight and of a settled night reachable from Home, since nobody can open those two without a game.</li>
+      <li><b>Disappear a piece at a time.</b> The first real player replaces the outlined rows; the first settled night replaces the Sessions outline. There is no demo mode to leave.</li>
+      <li><b>The seeded night stays for the checks.</b> The web build and <code>check:ui</code> keep the canonical night, so every screen can still be held against its board. Only phones stop receiving it.</li>
+    </ul>
+  </div>
+  <div class="picks" data-dec="demo"></div>
 
   <h3>3.3 The identity ladder: when each rung is asked for</h3>
   <p>The rule is that a rung is requested by the action that needs it, in the sheet for that action, and by nothing else. A person can stay on any rung for ever.</p>
@@ -323,6 +357,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
     <tr><td><b>Sign in with Apple / Google</b></td><td class="c g g2">●</td><td>No</td><td>A native build, store review, and Apple sign-in becomes mandatory once any other social sign-in is offered</td><td>Add at store launch as a second button. Not before.</td></tr>
     <tr><td><b>Password</b></td><td class="c g g2">●</td><td>No</td><td>A reset flow, which is an email flow anyway</td><td>No. More screens for a worse result.</td></tr>
   </table></div>
+  <p><b>From your note: Apple and Google on top of the code, for quick sign-ups.</b> Agreed as the target, with three things attached. Both need a native build; neither works in Expo Go, so they arrive with the store version. Apple requires its own sign-in wherever Google's is offered. And an Apple account can hide the person's real address behind a relay, so the same human signing in once by email and once with Apple becomes two accounts unless the app says "you already have an account with this device" and offers to join them. The code stays underneath as the way that always works.</p>
   <p>Whatever the method, sign-in and sign-up stay one field and one button. "No account for this address yet" is not a state the person needs to see; the name step that follows is how a new account differs.</p>
   <div class="picks" data-dec="signin"></div>
 
@@ -334,7 +369,17 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
     <tr><td><b>QR at the table</b></td><td>Hold up the phone</td><td class="c">as the link it encodes</td><td class="c g g2">● the phone camera opens it</td><td>Comes free once links are https. The app does not need its own scanner. With outside watching gone, this is how someone at the table gets in.</td></tr>
     <tr><td><b>Ask to join, from the group's closed page</b></td><td>One tap to approve</td><td class="c">admin matches the name</td><td class="c">n/a</td><td>Optional. With no outside watching, the QR at the table does this job.</td></tr>
   </table></div>
-  <div class="picks" data-dec="links,invite,outsider"></div>
+  <h3 id="one-link">3.6a One link for everything</h3>
+  <p>From your note: the group link is the way in for a first game, a seat with history needs an individual link, and is there something more universal. There is: make them the same link.</p>
+  <div class="tw"><table>
+    <tr><th>The person opens</th><th>They see</th><th>What happens</th></tr>
+    <tr><td><b>The group's link or QR</b>, and picks a name nobody has played under</td><td>"You're Dana"</td><td>In at once.</td></tr>
+    <tr><td><b>The group's link or QR</b>, and picks a name with nights behind it</td><td>"Waiting for Marek"</td><td>The admin gets one tap: "Petr is claiming his seat". At the table that takes a second; it is what stops a stranger with the link from taking Petr's history.</td></tr>
+    <tr><td><b>The group's link with a seat already on it</b></td><td>"You're Petr"</td><td>In at once. This is today's individual invite, kept as the pre-approved form of the same link, for sending to one person who is not in the room.</td></tr>
+    <tr><td><b>The group's link</b>, and their name is not listed</td><td>A field for their name</td><td>Per your choice: in at once as a new player, or waiting for the admin.</td></tr>
+  </table></div>
+  <p>So the admin has one thing to share, and the individual link is a variation the app produces when the admin taps a particular player. One format, one landing page, one QR on the group page. The ten-character code survives as what the landing page shows for pasting after an install.</p>
+  <div class="picks" data-dec="links,invite,newname,outsider"></div>
 </section>
 
 <section id="groups">
@@ -359,6 +404,10 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
     </ol>
   </div>
   <p>What this departs from: the second pass of the exploration, on the title selector past three, and the plan's § 3.3 title switcher. It needs no stored "current group", which also retires the bug where the selection is lost on restart. The filter that Sessions and My stats share stays a filter on those two screens and stops pretending to be a place.</p>
+  <h3 id="start-ui">Where Start goes when you run two groups, drawn</h3>
+  <p>From your note: not sure yet, and you want to see it. Andro runs Thursday game and Office game. With one group none of this appears: the card names the group and opens the table.</p>
+  <figure class="strip" id="wfStart"></figure>
+  <p class="note">The first two frames are one option: Home stays a single tap, and the group is changed on the table screen only when the default is wrong. The third asks every time. The fourth takes Start off Home, so a one-group host goes Home, group, Start.</p>
   <div class="picks" data-dec="groups,past3,start"></div>
 </section>
 
@@ -609,6 +658,24 @@ document.getElementById('wfGroups').innerHTML=[
  {cap:'G5 · Tab bar',note:'A permanent tab for something most people have one of.',tt:'Home',items:[{c:'live',b:'Friday at Lena\'s',s:'live'},{c:'cta',b:'Start a session'},{tiles:TOOLS}],tabs:['Home','Groups','You']}
 ].map(fig).join('');
 
+document.getElementById('wfBlank').innerHTML=[
+ {cap:'A0 · No ask',note:'Start, and two quiet lines.',tt:'Home',items:[{c:'cta',b:'Start the first session'},{ln:'Got an invite code?'},{ln:'Already play here? Sign in'},{tiles:[{b:'Sessions',s:'waiting'},{b:'My stats',s:'waiting'}]}],foot:['Sign in','Invite']},
+ {cap:'A1 · The two options are fresh Home',note:'Recommended. The question is the screen; the rest of Home is under it.',tt:'Home',items:[{c:'cta',b:'Run a game',s:'Start a group and record tonight'},{ln:'Running games takes a plan · see plans'},{c:'new',b:'Join a game',s:'I have a link or a code'},{tiles:[{c:'gate',b:'Sessions',s:'your nights appear here'},{c:'gate',b:'My stats',s:'after your first game'}]},{b:'Poker tools'}],foot:['Sign in','Invite']},
+ {cap:'A2 · A first screen',note:'Options and prices before anything else.',tt:'What brings you here?',items:[{b:'Run a game'},{b:'Join a game'},{c:'gate',b:'Free · $0',s:'watch and play'},{c:'gate',b:'Regular · $2.49',s:'host once a month'},{c:'gate',b:'Full · $9.99',s:'host any night'}],foot:[]},
+ {cap:'A3 · Ask at the first tap',note:'The same two options, in a sheet, after a guess.',tt:'Home',items:[{tiles:[{c:'gate',b:'Sessions'},{c:'gate',b:'My stats'}]},{c:'new',b:'Run a game'},{c:'new',b:'Join a game'},{ln:'Not now'}],foot:['Sign in']}
+].map(fig).join('');
+document.getElementById('wfDemo').innerHTML=[
+ {cap:'X1 · Seeded demo',note:'Today. Reads as yours.',eye:'Your group',tt:'The Thursday game',items:[{c:'live',b:'7 at the table',s:'$5,000 in play'},{b:'Karel',s:'+$1,620'},{b:'Zuzka',s:'−$480'}],foot:['Settings']},
+ {cap:'X3 · Home, explained',note:'Recommended. Shapes and words, no figures.',tt:'Home',items:[{c:'cta',b:'Run a game'},{c:'new',b:'Join a game'},{c:'gate',b:'Your groups',s:'each game you play in gets a tile here'},{c:'gate',b:'Sessions',s:'every night, with who won what'},{c:'gate',b:'My stats',s:'your results across all games'}],foot:['Sign in']},
+ {cap:'X3 · Tonight, as a still frame',note:'Opened from Home: "what a night looks like".',eye:'Example layout',tt:'Tonight',items:[{c:'gate',b:'Players at the table',s:'buy-ins and cash-outs, per person'},{c:'gate',b:'— — —',s:'a row per player'},{c:'gate',b:'— — —'},{c:'gate',b:'In play',s:'the money on the table, counted for you'},{ln:'Run a game to fill this in'}],foot:['‹ Back']},
+ {cap:'X3 · Sessions, empty',note:'The same idea on a screen a member reaches.',tt:'Sessions',items:[{c:'gate',b:'— — —',s:'date · players · your result'},{c:'gate',b:'— — —'},{c:'gate',b:'— — —'},{ln:'Nights appear here once a game is closed'}],foot:['‹ Back']}
+].map(fig).join('');
+document.getElementById('wfStart').innerHTML=[
+ {cap:'1 · Home: one card, the group named',note:'Defaults to the group you last hosted.',tt:'Home',items:[{c:'cta',b:'Start a session',s:'Thursday game'},{tiles:[{b:'Thursday game',chip:'you run it'},{b:'Office game',chip:'you run it'}]},{tiles:TOOLS}],foot:['A','Invite']},
+ {cap:'1 · then the table screen',note:'The group is the first value on the game line.',eye:'New session',tt:'Who\'s playing?',items:[{c:'new',b:'Thursday game · $500 · USD',s:'Change'},{b:'Karel',s:'$500'},{b:'Zuzka',s:'$500'},{tiles:[{b:'+ Ivo'},{b:'+ Petr'}]},{c:'cta',b:'Open the table'}],foot:['✕']},
+ {cap:'2 · A sheet asks first',note:'One more tap, every time.',tt:'Start a session',items:[{b:'Which game?'},{c:'live',b:'Thursday game',s:'last hosted 28 Nov'},{b:'Office game',s:'last hosted 12 Nov'},{c:'cta',b:'Continue'}],foot:['✕']},
+ {cap:'3 · Start lives in each group',note:'No Start on Home.',eye:'You run it',tt:'Thursday game',items:[{c:'cta',b:'Start a session'},{b:'Games',s:'14'},{b:'Players',s:'9'},{b:'Money rules'}],foot:['‹ Back']}
+].map(fig).join('');
 document.getElementById('wfRights').innerHTML=[
  {cap:'M2 · Three roles',note:'One pick per person. Seeing and hosting travel together.',eye:'The group · players',tt:'Lena',items:[{b:'Role'},{c:'gate',b:'Member'},{c:'live',b:'Host',s:'opens games · sees everything'},{c:'gate',b:'Admin',s:'hand the group over'}],foot:['‹ Back']},
  {cap:'M3 · The group page',note:'Recommended. Two switches, each with its exceptions.',eye:'You run it',tt:'Thursday game',items:[{b:'Players',s:'9'},{b:'MEMBERS CAN'},{c:'live',b:'See games they didn\'t play · On',s:'everyone'},{c:'gate',b:'Host games · Off',s:'except Lena, Ivo'},{b:'Money rules'},{ln:'Archive group'}],foot:['‹ Back']},
@@ -680,10 +747,16 @@ const D=[
  ['E2','E2 · Three doors','Host, player or watching.','First open asks whether you host, play or watch.',['A chooser screen with three branches'],'Owner, 2 December: no choice on the first screen.'],
  ['E3','E3 · Home first','Identity at the foot, as the 2 December plan has it.','A new phone opens on a fresh Home. Who you are is the control at its foot.',['Fresh Home state','Foot control: Sign in, then your initial, then initial with a dot']],
  ['E4','E4 · Home first + the link carries you','E3, plus a sign-in line on an empty phone and groups pulled after sign-in.','A new phone opens on a fresh Home. Anyone arriving by a link lands in their seat instead. An empty phone also offers “Already play here? Sign in”, and signing in pulls every group.',['Fresh Home state','Foot control: Sign in, then your initial, then initial with a dot','Sign-in line on fresh Home','Pull groups after every sign-in; remove “Fetch my nights”']]]},
-{k:'demo',g:'Getting in',q:'What happens to the demo night on a phone?',rec:'example',o:[
- ['example','Off, with “See an example night”','Opt-in from fresh Home.','The demo no longer seeds itself; it is one tap away as an example night.',['Stop seeding on devices; keep it for web and check:ui','An example-night entry on fresh Home']],
- ['keep','Keep it automatic','As today.','Every phone starts with the demo group.'],
- ['gone','Remove it from phones','No example at all.','Phones have no demo and no example night.',['Stop seeding on devices; keep it for web and check:ui']]]},
+{k:'blank',g:'Getting in',q:'A person arrives with no link and no account. Are they asked what they are here for?',rec:'A1',o:[
+ ['A0','A0 · No ask','Start, and two quiet lines.','A blank arrival sees a fresh Home with Start and two quiet lines for joining and signing in.'],
+ ['A1','A1 · The two options are fresh Home','Run a game · Join a game, with a line to the plans.','A blank arrival sees Home with two cards, run a game and join a game, and one line leading to the plans. The cards give way to the real ones once the phone holds a group.',['Two-card fresh Home','A “see plans” line and the plan list reachable signed-out'],'Owner, 2 December: no choice on the first screen. Reopened by the owner’s note of 4 December.'],
+ ['A2','A2 · A first screen, then Home','Two options and the three plans.','A blank arrival first sees a screen with two options and the three plans; Home follows the pick.',['A first-run screen before Home','The plan list reachable signed-out'],'Owner, 2 December: no choice on the first screen. Reopened by the owner’s note of 4 December.'],
+ ['A3','A3 · Ask at the first tap','A sheet with the two options.','A blank arrival sees an explained Home; the first tap opens a sheet asking whether they run a game or join one.',['A two-option sheet']]]},
+{k:'demo',g:'Getting in',q:'How does a new phone show what the app does?',rec:'ghost',o:[
+ ['ghost','X3 · Explained placeholders','Shapes and words on every empty screen. No figures.','A new phone shows what the app does through explained placeholders on each empty screen, with no names or figures. Phones no longer receive a demo group.',['Stop seeding on devices; keep it for web and check:ui','Explained empty states: Home, a group, Sessions, My stats','Two still frames from Home: Tonight and a settled night']],
+ ['ghostplus','X4 · Placeholders, plus one example night to open','Labelled as a sample; never in your book.','A new phone shows explained placeholders, and one clearly labelled example night can be opened from Home.',['Stop seeding on devices; keep it for web and check:ui','Explained empty states: Home, a group, Sessions, My stats','An example-night entry on fresh Home']],
+ ['keep','X1 · Keep the seeded demo group','As today.','Every phone starts with the demo group.'],
+ ['slides','X2 · Slides before Home','','A new phone opens on a short slide-through before Home.',['A slide walkthrough','Stop seeding on devices; keep it for web and check:ui']]]},
 {k:'nudge',g:'Getting in',q:'When is an invited player asked for an email?',rec:'dot',o:[
  ['dot','Never required: a dot and one nudge','After the first settled night.','An invited player is in with one tap and no email. A dot on their initial and one nudge after their first settled night offer to keep the seat on any phone.',['Attach email to the anonymous account from You','The one-time nudge']],
  ['claim','Required when claiming','No anonymous members.','Claiming a seat requires an email first.',['Email step inside the claim sheet'],'docs/player-identity.md recommends anonymous at activation.'],
@@ -694,18 +767,22 @@ const D=[
  ['P3','P3 · The first game is free','One host night with a new email account.','A new host’s first game is free: one host night comes with a new email account. The gate first appears on the second game.',['Server: grant one host_night at account creation','Gate 13 copy for someone who has already run a game','A store, by the second game'],'Bends “Free can never run a game” to “never a second game”.'],
  ['P4','P4 · Free on this phone, pay to share','Local recording with no account.','Anyone records on their own phone for free; a plan unlocks sync and invites.',['Local-only nights that never reach the server','A paywall on sharing instead of on Start'],'Reverses “Free can never run a game”.'],
  ['P5','P5 · Promo codes only','Today. A closed test.','Only people holding a promo code can host.']]},
-{k:'signin',g:'Getting in',q:'How does a person prove an email is theirs?',rec:'code',o:[
+{k:'signin',g:'Getting in',q:'How does a person prove an email is theirs?',rec:'codeplus',o:[
  ['link','Email link only','Today.','Sign-in is a link in an email.'],
- ['code','Six-digit code, link kept as a shortcut','Apple sign-in added at store launch.','Sign-in is a six-digit code typed into the app, with the link in the same mail as a shortcut. Sign in with Apple joins at store launch.',['Custom SMTP attached and the mail template applied','Code entry step in the sign-in sheet']],
- ['social','Apple and Google first, email second','Needs a native build.','Sign-in leads with Apple and Google; email is the fallback.',['A native build (not Expo Go)','Apple and Google auth providers','Custom SMTP for the fallback']],
+ ['code','Six-digit code, link kept as a shortcut','No Apple or Google.','Sign-in is a six-digit code typed into the app, with the link in the same mail as a shortcut.',['Custom SMTP attached and the mail template applied','Code entry step in the sign-in sheet']],
+ ['codeplus','Apple and Google on top, the code underneath','Quick sign-up in the store build; the code always works.','Sign-in offers Apple and Google for a one-tap start, with a six-digit email code underneath that always works.',['Custom SMTP attached and the mail template applied','Code entry step in the sign-in sheet','A native build (not Expo Go)','Apple and Google auth providers','Joining two accounts that turn out to be one person']],
  ['password','Email and password','','Sign-in is an email and a password.',['Password, reset and change flows']]]},
 {k:'links',g:'Getting in',q:'What kind of link is an invite?',rec:'https',o:[
  ['https','An https link with a landing page','Opens the app, or shows the store button and the code.','Invite links are ordinary web links. Without the app they show the store button and the code to paste after installing.',['A hosted landing page','Universal / app links in the app config','“Got an invite code?” reads the clipboard']],
  ['scheme','Keep pokerclub://','Works only where the app is installed.','Invite links open only on a phone that already has the app.']]},
-{k:'invite',g:'Getting in',q:'How does an admin bring people in?',rec:'both',o:[
+{k:'invite',g:'Getting in',q:'How does an admin bring people in?',rec:'one',o:[
  ['seat','One code per seat only','Today.','The admin sends each player their own code.'],
- ['both','Per-seat codes plus one group link','Arrivals pick their name; seats with history wait for the admin.','The admin can post one link to the whole group. Each arrival picks their name from the unclaimed ones; a seat that carries history waits for the admin’s yes. Per-seat codes remain.',['Server: a group-wide invite token','Arrival screen: pick your name','Admin approval for seats with history']],
- ['open','Group link, no approval','Fastest; anyone with the link can take any unclaimed seat.','One group link; whoever opens it takes any unclaimed name at once.',['Server: a group-wide invite token','Arrival screen: pick your name']]]},
+ ['one','One link for everything','The group’s link; a seat with history waits for the admin, or travels pre-approved.','The admin shares one link or QR for the group. A new name is in at once; a name with nights behind it waits for the admin’s tap. Tapping a player produces the same link with that seat already approved, for sending to one person.',['Server: a group-wide invite token, with an optional seat on it','Arrival screen: pick your name','Admin approval for seats with history','One QR on the group page']],
+ ['open','One group link, no approval ever','Anyone with the link can take any unclaimed seat, history included.','One group link; whoever opens it takes any unclaimed name at once.',['Server: a group-wide invite token','Arrival screen: pick your name']]]},
+{k:'newname',g:'Getting in',q:'Someone opens the group link and their name is not on the list. What then?',rec:'wait',o:[
+ ['in','They type it and are in','Fastest. Anyone with the link can add themselves.','A person whose name is not listed types it and joins at once.',['Server: player insert from the group link']],
+ ['wait','They type it and wait for the admin','One tap from the admin.','A person whose name is not listed types it and waits for the admin’s tap.',['Server: join requests','A request card for the admin']],
+ ['no','They cannot: the admin adds names first','','Only names the admin has added can be claimed.']]},
 {k:'outsider',g:'Getting in',q:'Someone opens a link to a game they are not in. What do they get?',rec:'closed',o:[
  ['closed','A closed page with the invite line','No money, no names.','An outsider who opens a link to a game sees that it belongs to its group and nothing else, with “Got an invite code?” under it.',['Retire share links: server (0005 share_token, share_grant) and “Share this night”','A closed page for outsiders']],
  ['request','A closed page with “Ask to join”','The admin approves and matches the name.','An outsider sees a closed page and can ask to join; the admin approves and matches them to a name.',['Retire share links: server (0005 share_token, share_grant) and “Share this night”','A closed page for outsiders','Server: join requests','A request card for the admin']],
@@ -823,7 +900,12 @@ function checks(){
   if(c.door==='E1'&&c.nudge&&c.nudge!=='claim')w.push('An account wall already takes an email from everyone, so the choice about when to ask an invited player has no effect.');
   if(c.door==='E0'&&c.demo&&c.demo!=='keep')w.push('Demo first and a demo that is off cannot both hold.');
   if(c.paywall==='P1'||c.paywall==='P2')w.push('Until a store ships, this model has no way for a new host to start except a promo code.');
-  if(c.paywall==='P2'&&c.demo==='gone')w.push('P2 relies on the example night, and the demo choice removes it.');
+  if(c.paywall==='P2'&&c.demo&&c.demo!=='ghostplus')w.push('P2 relies on an example night to show the product before the gate, and the demo choice has none.');
+  if(c.blank==='A2'&&(c.paywall==='P3'))w.push('A first screen that shows prices sits oddly before a first game that is free.');
+  if(c.blank&&c.blank!=='A0'&&c.door==='E1')w.push('An account wall leaves no room for a two-option Home: the email comes first.');
+  if(c.demo==='slides'&&c.blank==='A2')w.push('Slides and then a chooser are two screens between the download and the app.');
+  if(c.signin==='codeplus'&&c.nudge==='claim')w.push('If claiming needs an email, Apple’s hidden relay address will be what some players give, and the admin will not recognise it.');
+  if(c.newname==='in'&&c.outsider==='closed')w.push('A link that lets anyone add their own name makes every holder of the link a member, which is close to the outside watching that was ruled out.');
   if(c.paywall==='P3'&&c.nudge==='never'&&false)w.push('');
   if(c.groups==='G1'&&c.past3)w.push('With a title switcher there are no group tiles on Home, so the four-or-more question does not apply.');
   if(c.groups==='G3'&&c.past3==='selector')w.push('G3 with a title selector past three is G2. Pick one: either Home has no current group at any count, or it gains one at four.');
@@ -835,6 +917,7 @@ function checks(){
   if(c.planvis==='rows'&&c.roles==='R4')w.push('R4 keeps the plan off other people’s rows; showing tiers on the player list contradicts it.');
   if(c.history==='drop'&&(c.paywall==='P1'||c.paywall==='P2'))w.push('If history is free and the first game is not, Regular’s only reason to exist is one host night a month.');
 
+  if(c.newname==='wait'&&c.invite==='open')w.push('Seats with history can be taken with no approval, while a brand-new name has to wait. The stricter rule is on the lower risk.');
   if(c.outsider==='request'&&c.invite==='open')w.push('With a group link that needs no approval, “Ask to join” has nothing to add: anyone with the link is already in.');
   if(c.paywall==='P3')w.push('The first free game gives a group to someone who has not paid. For “the admin holds at least Regular” to hold on day one, the free night has to count as a plan until it is spent.');
   if(c.graceCan==='all')w.push('If the admin keeps hosting through the period, a month paid and a month lapsed is half price for ever. It needs a limit, such as one period a year.');

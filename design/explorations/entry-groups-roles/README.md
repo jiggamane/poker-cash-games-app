@@ -59,3 +59,11 @@ model in § 11.
 **Decided on the page, owner, 4 December:** going dark stops new games and
 nothing else; members keep seeing the scores regardless of plans. That question
 leaves the list (twenty-seven remain).
+
+**The owner's notes on five choices, applied 4 December:** asking a blank
+arrival what they are here for (§ 3.2a, reopening "no choice on the first
+screen"); showing the app through explained placeholders with no invented
+scores, in place of the demo group or slides (§ 3.2b); one link for every
+invite, with a seat that has history waiting for the admin or travelling
+pre-approved (§ 3.6a); Apple and Google on top of the email code; and where
+Start goes with two groups, drawn. Twenty-nine questions.
