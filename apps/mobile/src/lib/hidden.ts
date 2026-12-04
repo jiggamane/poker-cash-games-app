@@ -12,9 +12,12 @@
  * `transfer_payment` rows, their sync and `paymentProgress` are untouched, so
  * turning it back on is this one line.
  *
- * WHAT IT DOES NOT HIDE: the transfer list on `/settle-up`. That screen is
- * where a night is closed, and the list is the settlement itself, not the
- * tracking of it. Whether it goes too is the owner's to say.
+ * THE TRANSFER LIST ON `/settle-up` TOO — owner, the same evening: "hide the
+ * transfer list on settle up too." That screen is still where a night is
+ * closed, so it stays; what leaves it is the count of transfers, the list, and
+ * the payment counts on its rounding sheet. The bar that leads to it from
+ * Deductions reads `Settle up` instead of `See who pays whom`. The engine still
+ * computes the transfers and the close still freezes them on the server.
  *
  * `scripts/ui-journeys.mjs` carries the same name and goes red if the bar
  * comes back while this is true.

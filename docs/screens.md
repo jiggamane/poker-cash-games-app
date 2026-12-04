@@ -674,9 +674,19 @@ and unreachable: their one door was the `Who pays whom` bar on `/settled`, and
 `PAYMENTS_HIDDEN` in `apps/mobile/src/lib/hidden.ts` removes it, so Final has no
 bar. `ui-journeys.mjs` carries the same constant and asserts the door is shut
 (it skips the mark-paid and nudge leg while it is). `ui-audit.mjs` still opens
-both routes by URL, deliberately — hidden is not deleted. **Not hidden, and the
-owner's to say:** the transfer list on `/settle-up`, which is where a night is
-closed. `ui-shots.mjs` (not in the gate) still taps the bar and will stop there.
+both routes by URL, deliberately — hidden is not deleted. `ui-shots.mjs` (not in the gate) still taps the bar and will stop there.
+
+**And the transfer list on `/settle-up`, the same evening** (owner: *"hide the
+transfer list on settle up too"*). The screen stays, because it is where a night
+is closed: rounding row, the night's nets, *Change a rule and look again*, *Close
+the session*. Gone while the constant is true: the sentence counting the
+transfers (its second half, *The piggy bank is set aside for the group.*, stays
+when there is one), the list, *Nothing to move*, and the payment counts on the
+rounding sheet (it opens as E2's). ⚠ **One string to sign off:** the bar on
+`/deductions` read *See who pays whom* and now reads **Settle up** — the next
+screen's own title and Home's pill for the same step, reused rather than
+invented, but nobody chose it for this bar. `ui-journeys.mjs` asserts the list
+and the count are absent.
 
 **`/settled`, `/payments`, `/rounding` and `/count-up` — 6 September, the
 game-end cut** (`design/handoff-game-end/`). It supersedes the 5 September `R1`

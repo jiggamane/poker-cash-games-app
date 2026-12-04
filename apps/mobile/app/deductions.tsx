@@ -39,6 +39,7 @@ import {
   useNight,
 } from '../src/lib/nightStore';
 import { useIsAdmin } from '../src/lib/whoIsReading';
+import { PAYMENTS_HIDDEN } from '../src/lib/hidden';
 
 /**
  * Deductions — E3, step 2 of 3, and E3b when the bill is not in yet.
@@ -248,7 +249,19 @@ export default function Deductions() {
        * way forward lives; the board flagged exactly this and was approved as
        * drawn (24 November).
        */
-      bar={[{ label: 'See who pays whom', onPress: () => router.push('/settle-up') }]}
+      /*
+       * ⚠ `Settle up` WHILE `PAYMENTS_HIDDEN` (owner, 4 December): the next
+       * screen no longer shows who pays whom, so the bar cannot promise it. The
+       * words are that screen's own title, and Home's pill for the same step —
+       * not a new string, but not a signed-off label for this bar either.
+       * Flagged in `docs/screens.md`.
+       */
+      bar={[
+        {
+          label: PAYMENTS_HIDDEN ? 'Settle up' : 'See who pays whom',
+          onPress: () => router.push('/settle-up'),
+        },
+      ]}
     >
       <View style={styles.body}>
       {/*

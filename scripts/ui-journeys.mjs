@@ -1204,8 +1204,19 @@ async function playANight(name, rebuys) {
   await page.getByLabel('Close').last().click();
   await page.waitForTimeout(900);
 
-  await tap('See who pays whom');
+  /* The bar's words follow `PAYMENTS_HIDDEN`; `last` because Home's pill says
+     the same two words and expo-router keeps it mounted underneath. */
+  if (PAYMENTS_HIDDEN) await tap('Settle up', { last: true });
+  else await tap('See who pays whom');
   await stop('settle up');
+  if (PAYMENTS_HIDDEN) {
+    await holds(
+      'payments are hidden: settle up lists no transfers and counts none',
+      (await page.locator(':text-matches("clears? the night"):visible').count()) === 0 &&
+        (await page.locator(':text("Nothing to move"):visible').count()) === 0,
+      'settle up still says how many transfers clear the night while PAYMENTS_HIDDEN is true',
+    );
+  }
 
   /*
    * E4 SAYS WHERE THE FLOAT WENT, IN WORDS — frame `4a`'s own sentence, and the
