@@ -26,3 +26,11 @@ one model, flags the ones that pull against each other, and lists what the set
 needs built. On the published artifact the choices are saved with the page
 (document `model/choices`); opened from this folder they stay in the browser.
 The file here is the record of the options, not of what was picked.
+
+**Decided on the page, owner, 4 December:** no watchers from outside the group.
+Members see the group's games unless that is switched off; an outsider sees no
+money, scores or movements. The page is rewritten to match (the share-link
+watcher is gone from the axes, the matrix and the arrivals), and two questions
+replace the old watcher one: what an outsider's link opens, and who holds the
+switch. Not built: `/watch` by share link, `0005`'s share grants and *Share this
+night* are all still in the app.

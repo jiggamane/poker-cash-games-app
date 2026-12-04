@@ -161,6 +161,9 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
 
 <section id="summary">
   <h2>Summary</h2>
+  <div class="fact"><b>Decided on this page · owner, 4 December</b>
+    <ul><li><b>No watchers from outside the group.</b> Anyone in the group can see its games, unless that is switched off; an outsider sees no money, scores or movements. The share link that opened one night to anybody is retired, and the page below is rewritten to match. What it changes: a person at the table with no seat now needs an invite to see anything, so the group link and the QR carry more weight; and the pricing model's growth loop (a dozen people opening the ledger with no sign-up) moves from the watch link to the invite.</li></ul>
+  </div>
   <div class="grid">
     <div class="box"><span class="num">FINDING 1</span><b>"User type" is four separate things</b><p>Identity belongs to the phone, standing belongs to a group, the recorder belongs to a night, the plan belongs to the person. One person is routinely admin here, member there, watching tonight, on Regular. Any design built on "host mode / player mode" breaks on that person.</p></div>
     <div class="box"><span class="num">FINDING 2</span><b>A new host meets the paywall before the product</b><p>Free can never open a game, a group needs a plan and an email account on the server, and there is no store. So the commonest arrival, a host with a fresh install, has no working path today except a promo code. This is the largest gap on the page.</p></div>
@@ -172,7 +175,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
       <li><b>Getting in:</b> Home first, with the link doing the work for anyone who arrives by one. Identity is a ladder (nobody → named on this phone → email → paid) and each rung is asked for at the moment the thing it protects appears, never earlier.</li>
       <li><b>The new host:</b> the first game is free, counted on the server as one host night given with the account. If the owner holds to "Free never runs a game", the fallback is an example night plus the gate, and the funnel cost should be accepted knowingly.</li>
       <li><b>Groups:</b> Home is always you across every group. A group is a place you push into, which carries your role there. No "current group" at any count, so the model does not change when a fourth group arrives.</li>
-      <li><b>Role and plan:</b> one Home for everybody. The primary slot is decided by a single priority table (section 5). Role is printed on the object it belongs to. The plan is printed in two places only: You, and the gate.</li>
+      <li><b>Role and plan:</b> one Home for everybody. The primary slot is decided by a single priority table (section 5). Role is printed on the object it belongs to. Nobody outside a group sees anything of it. The plan is printed in two places only: You, and the gate.</li>
     </ul>
   </div>
 </section>
@@ -181,9 +184,9 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
   <h2><span class="num">1</span> The model: four axes, four scopes</h2>
   <p>Before any screen, the vocabulary. Each axis has its own owner on the server, changes at its own pace, and should be shown in its own place. Most of the confusion in the current app is one axis being shown where another lives.</p>
   <div class="axes">
-    <div class="box"><span class="scope">Scope: this phone</span><b>Identity</b><ol><li>Nobody: no session</li><li>Named: anonymous account, made by a claim or a watch link</li><li>Email: a recoverable person</li></ol><p class="note">Only an email account can sync, own a group, or hold a plan.</p></div>
-    <div class="box"><span class="scope">Scope: each group</span><b>Standing</b><ol><li>Outside (a watch link only)</li><li>Name only: a row the admin typed</li><li>Member: claimed that row</li><li>Admin: the group's single host</li></ol><p class="note">One admin per group. Handing over admin is local only; the server never moves it.</p></div>
-    <div class="box"><span class="scope">Scope: each night</span><b>Night role</b><ol><li>Recording</li><li>Watching, as a member</li><li>Watching, by share link</li><li>Watching, after passing it</li></ol><p class="note">Already solved on Tonight by the role line. The cleanest of the four.</p></div>
+    <div class="box"><span class="scope">Scope: this phone</span><b>Identity</b><ol><li>Nobody: no session</li><li>Named: anonymous account, made by claiming a seat</li><li>Email: a recoverable person</li></ol><p class="note">Only an email account can sync, own a group, or hold a plan.</p></div>
+    <div class="box"><span class="scope">Scope: each group</span><b>Standing</b><ol><li>Outside: sees nothing</li><li>Name only: a row the admin typed</li><li>Member: claimed that row</li><li>Admin: the group's single host</li></ol><p class="note">One admin per group. Handing over admin is local only; the server never moves it.</p></div>
+    <div class="box"><span class="scope">Scope: each night</span><b>Night role</b><ol><li>Recording</li><li>Watching, as a member</li><li>Watching, after passing it</li></ol><p class="note">Already solved on Tonight by the role line. The cleanest of the four.</p></div>
     <div class="box"><span class="scope">Scope: the person, across groups</span><b>Plan</b><ol><li>Free: never takes a game</li><li>Regular, host night left</li><li>Regular, host night used</li><li>Full: any night</li></ol><p class="note">The host night is one per billing period across <i>all</i> groups.</p></div>
   </div>
   <h3>The people this produces</h3>
@@ -195,7 +198,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
     <tr><td><b>Lena</b>, the second pair of hands</td><td>Email</td><td>Member</td><td>Full</td><td>Receive a passed game. Understand why she cannot start one herself.</td></tr>
     <tr><td><b>Tomáš</b>, the regular player</td><td>Named, no email</td><td>Member</td><td>Free</td><td>See tonight and his money. Not lose his seat with his phone.</td></tr>
     <tr><td><b>Honza</b>, no app</td><td>Nobody</td><td>Name only</td><td>n/a</td><td>Get from a chat message to his seat, through an install.</td></tr>
-    <tr><td><b>Dana</b>, at the table once</td><td>Named</td><td>Outside</td><td>Free</td><td>Watch one night by link. A way to become a member if she returns.</td></tr>
+    <tr><td><b>Dana</b>, at the table once</td><td>Named</td><td>Outside</td><td>Free</td><td>Nothing to see until she has a seat. Getting one has to take seconds, at the table.</td></tr>
     <tr><td><b>Andro</b>, in three games</td><td>Email</td><td>Admin of one, member of two</td><td>Regular</td><td>See which game is live. Start in the right group. One host night across all three.</td></tr>
     <tr><td><b>Nika</b>, the new host</td><td>Nobody</td><td>None</td><td>None</td><td>Run a first night tonight. Today: cannot.</td></tr>
   </table></div>
@@ -205,9 +208,9 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
   <h2><span class="num">2</span> Who can do what, as the server enforces it</h2>
   <p>This is the truth the screens have to express. Where the server and the stated rule disagree, the cell says so.</p>
   <div class="tw"><table>
-    <tr><th>Action</th><th class="c">Share-link watcher</th><th class="c">Member · Free</th><th class="c">Member · Regular / Full</th><th class="c">Admin · Free (lapsed)</th><th class="c">Admin · Regular</th><th class="c">Admin · Full</th></tr>
-    <tr><td>Watch tonight live</td><td class="c">this night only</td><td class="c">yes</td><td class="c">yes</td><td class="c">yes</td><td class="c">yes</td><td class="c">yes</td></tr>
-    <tr><td>See own money, settle up</td><td class="c">read</td><td class="c">yes</td><td class="c">yes</td><td class="c">yes</td><td class="c">yes</td><td class="c">yes</td></tr>
+    <tr><th>Action</th><th class="c">Outside the group</th><th class="c">Member · Free</th><th class="c">Member · Regular / Full</th><th class="c">Admin · Free (lapsed)</th><th class="c">Admin · Regular</th><th class="c">Admin · Full</th></tr>
+    <tr><td>Watch tonight live <span class="note">(members: unless switched off)</span></td><td class="c"><b>no</b><br><span class="tag ok">decided 4 Dec</span></td><td class="c">yes</td><td class="c">yes</td><td class="c">yes</td><td class="c">yes</td><td class="c">yes</td></tr>
+    <tr><td>See own money, settle up</td><td class="c">no</td><td class="c">yes</td><td class="c">yes</td><td class="c">yes</td><td class="c">yes</td><td class="c">yes</td></tr>
     <tr><td>History beyond the last three games</td><td class="c">no</td><td class="c">rule: no<br><span class="tag no">not enforced</span></td><td class="c">yes</td><td class="c">rule: no<br><span class="tag no">not enforced</span></td><td class="c">yes</td><td class="c">yes</td></tr>
     <tr><td><b>Open a game</b> in this group</td><td class="c">no</td><td class="c">no</td><td class="c"><b>no</b>: not the admin</td><td class="c">no: gate 13</td><td class="c">once a period, across all groups</td><td class="c">yes</td></tr>
     <tr><td><b>Be passed a game</b></td><td class="c">no</td><td class="c">no</td><td class="c">Regular: if night left · Full: yes</td><td class="c">n/a</td><td class="c">n/a</td><td class="c">n/a</td></tr>
@@ -239,8 +242,8 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
     <tr><td>B3</td><td>Invited to a second group, signed in</td><td>Link or code</td><td>Claim attaches to the account. Group not selected; the only switcher is in Settings.</td><td><span class="tag pk">works, lands wrong</span></td></tr>
     <tr><td>B4</td><td>Invited to a seat with ten nights of history</td><td>Link or code</td><td>History comes with the seat. Good, and nothing on the claim sheet says so.</td><td><span class="tag ok">works</span></td></tr>
     <tr><td>B5</td><td>Code expired, used, or mistyped</td><td>A bad code</td><td>One error string for four causes. Correct for privacy; the way out is "ask the host".</td><td><span class="tag ok">works</span></td></tr>
-    <tr><td>C1</td><td>Watcher with a share link</td><td>One night's link</td><td>Anonymous, read-only, pushed over the root. With no app: same dead link as B1.</td><td><span class="tag pk">app only</span></td></tr>
-    <tr><td>C2</td><td>Watcher who wants to stay</td><td>Nothing more</td><td>No path. They must ask the admin out loud for a code.</td><td><span class="tag no">no path</span></td></tr>
+    <tr><td>C1</td><td>Someone holding an old share link</td><td>One night's link</td><td>Today it opens the night to anyone. <b>Retired, 4 December:</b> it should open a page that says the game is for its group, and offer the invite line.</td><td><span class="tag pk">to retire</span></td></tr>
+    <tr><td>C2</td><td>At the table tonight, not in the group</td><td>Nothing</td><td>Sees nothing, by decision. The admin adds their name and shows a QR, or they open the group link. Has to take seconds.</td><td><span class="tag pk">needs the fast invite</span></td></tr>
     <tr><td>D1</td><td>Returning, new phone, has email</td><td>Their address</td><td>Signs in to an empty phone. Groups arrive only if they find "Fetch my nights".</td><td><span class="tag no">broken</span></td></tr>
     <tr><td>D2</td><td>Returning, new phone, never added email</td><td>Nothing</td><td>The seat is gone with the old phone. The host must reset the invite.</td><td><span class="tag pk">host rescues</span></td></tr>
     <tr><td>D3</td><td>Opens the sign-in mail on another device</td><td>A link, wrong device</td><td>The other device signs in. This phone waits forever.</td><td><span class="tag no">broken</span></td></tr>
@@ -252,9 +255,9 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
   <h3>3.2 The front door: five architectures</h3>
   <figure class="strip" id="wfEntry"></figure>
   <div class="tw"><table>
-    <tr><th>Option</th><th class="c">New host<br>A1</th><th class="c">Invited<br>B1–B3</th><th class="c">Watcher<br>C1</th><th class="c">Returning<br>D1</th><th class="c">Honest first screen</th><th class="c">Cost</th><th>Verdict</th></tr>
+    <tr><th>Option</th><th class="c">New host<br>A1</th><th class="c">Invited<br>B1–B3</th><th class="c">Member opening tonight</th><th class="c">Returning<br>D1</th><th class="c">Honest first screen</th><th class="c">Cost</th><th>Verdict</th></tr>
     <tr><td><b>E0 · Demo first</b> (today)</td><td class="c g g0">○</td><td class="c g g1">◐</td><td class="c g g2">●</td><td class="c g g0">○</td><td class="c g g0">○</td><td class="c">none</td><td>Opens on fiction and hides identity. The source of most of the confusion.</td></tr>
-    <tr><td><b>E1 · Account wall</b></td><td class="c g g1">◐</td><td class="c g g0">○</td><td class="c g g0">○</td><td class="c g g2">●</td><td class="c g g2">●</td><td class="c">low</td><td>Solves returning users and recovery. Charges every player and watcher an email for a seat they were already given.</td></tr>
+    <tr><td><b>E1 · Account wall</b></td><td class="c g g1">◐</td><td class="c g g0">○</td><td class="c g g0">○</td><td class="c g g2">●</td><td class="c g g2">●</td><td class="c">low</td><td>Solves returning users and recovery. Charges every player an email for a seat they were already given.</td></tr>
     <tr><td><b>E2 · Three doors</b> (host / player / watching)</td><td class="c g g1">◐</td><td class="c g g1">◐</td><td class="c g g1">◐</td><td class="c g g1">◐</td><td class="c g g2">●</td><td class="c">medium</td><td>Asks a question the link already answered, and one a person in two groups answers differently each day. Owner ruled it out on 2 December.</td></tr>
     <tr><td><b>E3 · Home first, identity at the foot</b> (2 December plan)</td><td class="c g g1">◐</td><td class="c g g1">◐</td><td class="c g g2">●</td><td class="c g g1">◐</td><td class="c g g2">●</td><td class="c">medium</td><td>Right default. On its own it leaves the returning user to notice a small "Sign in", and still does nothing for a link opened without the app.</td></tr>
     <tr class="pick"><td><b>E4 · Home first + the link carries you</b></td><td class="c g g2">●</td><td class="c g g2">●</td><td class="c g g2">●</td><td class="c g g2">●</td><td class="c g g2">●</td><td class="c">medium-high</td><td><span class="tag pk">recommended</span> E3 plus three additions below.</td></tr>
@@ -262,7 +265,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
   <p class="note"><span class="g g2">●</span> serves the case well · <span class="g g1">◐</span> works with friction · <span class="g g0">○</span> fails it. These are judgements against the eight personas, not measurements.</p>
   <div class="rec"><b>What E4 adds to the 2 December plan</b>
     <ol>
-      <li><b>Links that survive an install.</b> Invite and watch links become ordinary <code>https</code> links to a small web page: it opens the app if present, and otherwise shows the store button with the ten-character code in large type and a copy button. Fresh Home's "Got an invite code?" then reads the clipboard when tapped. No third-party deferred-link service is needed.</li>
+      <li><b>Links that survive an install.</b> Invite links become ordinary <code>https</code> links to a small web page: it opens the app if present, and otherwise shows the store button with the ten-character code in large type and a copy button. Fresh Home's "Got an invite code?" then reads the clipboard when tapped. No third-party deferred-link service is needed.</li>
       <li><b>"Already play here? Sign in" on fresh Home only.</b> The foot's Sign in is right for a phone in use. On a phone with no groups it is the second most likely thing the person wants, so it earns a line under the primary, next to the invite line. It disappears once the phone holds a group.</li>
       <li><b>Sign-in pulls everything.</b> After any sign-in the groups arrive on their own and Home shows them. "Fetch my nights" stops existing.</li>
     </ol>
@@ -274,7 +277,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
   <div class="tw"><table>
     <tr><th>Rung</th><th>What it protects</th><th>Asked when</th><th>Never asked when</th></tr>
     <tr><td><b>0 · Nobody</b></td><td>Nothing</td><td>—</td><td>Opening the app, looking at an example night, poker tools.</td></tr>
-    <tr><td><b>1 · Named on this phone</b></td><td>A seat, or one night's view</td><td>Silently, on opening an invite or a watch link. One tap: "You're Petr" with Change.</td><td>—</td></tr>
+    <tr><td><b>1 · Named on this phone</b></td><td>A seat</td><td>Silently, on opening an invite. One tap: "You're Petr" with Change.</td><td>—</td></tr>
     <tr><td><b>2 · Email</b></td><td>The seat on any phone; owning a group; being passed a game</td><td>Starting a group. Being offered a pass ("Lena needs an email to take a game"). A second phone. One nudge after the first settled night.</td><td>Claiming, watching, settling, reading your own money.</td></tr>
     <tr><td><b>3 · Paid</b></td><td>Opening or taking a game</td><td>At the gate on Start (handoff states 13–15), and on You.</td><td>Mid-night. A night finishes on the plan it started with.</td></tr>
   </table></div>
@@ -282,7 +285,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
   <div class="flow"><b>Honza</b> <span>chat link</span><i>→</i><span>web page: Get the app · code shown</span><i>→</i><span>fresh Home → Got an invite code?</span><i>→</i><span class="ask">You're Honza · Join</span><i>→</i><span>Home, his group selected</span></div>
   <div class="flow"><b>Nika</b> <span>fresh Home</span><i>→</i><span>Start the first session</span><i>→</i><span class="ask">Your name · group name · currency</span><i>→</i><span class="ask">Email, to keep it</span><i>→</i><span>O1, first table</span><i class="note">plan: see 3.4</i></div>
   <div class="flow"><b>Returning</b> <span>fresh Home</span><i>→</i><span>Already play here? Sign in</span><i>→</i><span class="ask">Email → code</span><i>→</i><span>Home, every group pulled</span></div>
-  <div class="flow"><b>Dana</b> <span>watch link</span><i>→</i><span>the night, read-only</span><i>→</i><span>foot: "Playing here? Ask Marek for your place"</span></div>
+  <div class="flow"><b>Dana</b> <span>Marek adds "Dana" · shows the QR</span><i>→</i><span>phone camera → web page or app</span><i>→</i><span class="ask">You're Dana · Join</span><i>→</i><span>tonight, watching as a member</span></div>
   <div class="picks" data-dec="nudge"></div>
 
   <h3>3.4 The new host and the paywall</h3>
@@ -292,7 +295,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
     <tr><td><b>P1 · Gate at Start</b> (the handoff as drawn)</td><td>Home → Start → "Running a game takes a paid membership" → plan list.</td><td class="c g g0">○</td><td class="c g g2">●</td><td class="c g g2">●</td><td>None. Needs the store.</td></tr>
     <tr><td><b>P2 · Example night, then the gate</b></td><td>As P1, with "See an example night" on fresh Home so the product can be seen first.</td><td class="c g g1">◐</td><td class="c g g2">●</td><td class="c g g2">●</td><td>None.</td></tr>
     <tr class="pick"><td><b>P3 · The first game is free</b></td><td>Start → name, group, email → the table. The gate first appears on the second game, when the record exists and is worth keeping.</td><td class="c g g2">●</td><td class="c g g1">◐</td><td class="c g g1">◐</td><td>Small: one host night granted with a new email account, counted by the same <code>host_night</code> table. <span class="tag pk">recommended</span></td></tr>
-    <tr><td><b>P4 · Free on this phone, pay to share</b></td><td>Anyone records locally without an account; a plan unlocks sync, invites and watch links.</td><td class="c g g1">◐</td><td class="c g g0">○</td><td class="c g g2">●</td><td>Large, and it trials the product without the share link, which is the part that sells it.</td></tr>
+    <tr><td><b>P4 · Free on this phone, pay to share</b></td><td>Anyone records locally without an account; a plan unlocks sync and invites.</td><td class="c g g1">◐</td><td class="c g g0">○</td><td class="c g g2">●</td><td>Large, and it trials the product without the share link, which loses the group seeing the night live.</td></tr>
     <tr><td><b>P5 · Promo codes only</b> (today)</td><td>Works only for people the owner hands a code to.</td><td class="c g g1">◐</td><td class="c g g2">●</td><td class="c g g2">●</td><td>None. Right for the test period, not a launch answer.</td></tr>
   </table></div>
   <p>P3 bends the rule to "Free never runs a <i>second</i> game". It requires the email rung, which limits farming to one free night per address, and it means the first plan list a host sees can say "You've run one game" above it instead of introducing a product they have not used. If the owner holds the rule as written, P2 is the fallback, and P5 carries the test period either way.</p>
@@ -314,10 +317,10 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
     <tr><th>Carrier</th><th>Host effort</th><th>Lands on the right seat</th><th>Works with no app</th><th>Verdict</th></tr>
     <tr><td><b>One code per seat</b> (today)</td><td>One send per player</td><td class="c g g2">●</td><td class="c g g0">○</td><td>Keep. It is the only safe way to hand over a seat with money history.</td></tr>
     <tr class="pick"><td><b>One group link, arrival picks a name</b></td><td>One message to the group chat</td><td class="c g g1">◐ unclaimed names listed; a seat with history waits for the admin's yes</td><td class="c g g2">● as an https page</td><td><span class="tag pk">add</span> The realistic way seven people join in one evening. Drawn in rev 18, then cut; the server has no group-wide token yet.</td></tr>
-    <tr><td><b>QR at the table</b></td><td>Hold up the phone</td><td class="c">as the link it encodes</td><td class="c g g2">● the phone camera opens it</td><td>Comes free once links are https. The app does not need its own scanner.</td></tr>
-    <tr><td><b>Request from a watch link</b> (C2)</td><td>One tap to approve</td><td class="c g g1">◐ admin matches the name</td><td class="c">n/a</td><td>Later. Until then the watch screen names who to ask.</td></tr>
+    <tr><td><b>QR at the table</b></td><td>Hold up the phone</td><td class="c">as the link it encodes</td><td class="c g g2">● the phone camera opens it</td><td>Comes free once links are https. The app does not need its own scanner. With outside watching gone, this is how someone at the table gets in.</td></tr>
+    <tr><td><b>Ask to join, from the group's closed page</b></td><td>One tap to approve</td><td class="c">admin matches the name</td><td class="c">n/a</td><td>Optional. With no outside watching, the QR at the table does this job.</td></tr>
   </table></div>
-  <div class="picks" data-dec="links,invite,watcher"></div>
+  <div class="picks" data-dec="links,invite,outsider"></div>
 </section>
 
 <section id="groups">
@@ -375,12 +378,12 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
   <h3>5.3 Where each axis may be printed</h3>
   <div class="tw"><table>
     <tr><th>Axis</th><th>Printed on</th><th>Never printed on</th></tr>
-    <tr><td><b>Identity</b></td><td>The foot of Home (Sign in · your initial · initial with a dot), and You.</td><td>A wall, a banner, or anything a watcher sees.</td></tr>
+    <tr><td><b>Identity</b></td><td>The foot of Home (Sign in · your initial · initial with a dot), and You.</td><td>A wall or a banner.</td></tr>
     <tr><td><b>Standing</b></td><td>The group's tile ("you run it" / "Marek runs the games") and the eyebrow of <i>The group</i>. ADMIN, NAME ONLY, INVITED on the player list.</td><td>Home's title. Tonight, where the night role takes over.</td></tr>
     <tr><td><b>Night role</b></td><td>The role line under Tonight's title, and the live card on Home.</td><td>Anywhere outside that night.</td></tr>
     <tr><td><b>Plan</b></td><td>You. The gate. The pass sheet, for the admin, at the moment of passing (owner, 26 September). "Who can run a game" shows the consequence without the tier name.</td><td>Group tiles, player rows, Tonight, or anything a member sees about another member.</td></tr>
   </table></div>
-  <div class="picks" data-dec="planvis"></div>
+  <div class="picks" data-dec="planvis,vis"></div>
 </section>
 
 <section id="lab">
@@ -423,7 +426,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
     <tr><td>Q1</td><td>Does a new host get a first game free?</td><td>Yes: one host night with a new email account (P3). Otherwise P2.</td><td>The whole first run, and the wording of gate 13.</td></tr>
     <tr><td>Q2</td><td>Is Home always across all groups, with no selector past three?</td><td>Yes (G3). The fourth group becomes a row in a list, not a change of model.</td><td>Home, The group, Sessions' filter.</td></tr>
     <tr><td>Q3</td><td>May a member with a plan ever open a game in someone else's group?</td><td>Keep "admin only" for now, and say so on the tile. Revisit with co-admins.</td><td>R4's copy; the "group goes dark" case.</td></tr>
-    <tr><td>Q4</td><td>Do invite and watch links become https, with a landing page?</td><td>Yes. It is the difference between an invite that works and one that works for people who already have the app.</td><td>B1, C1, QR, the group link.</td></tr>
+    <tr><td>Q4</td><td>Do invite links become https, with a landing page?</td><td>Yes. It is the difference between an invite that works and one that works for people who already have the app.</td><td>B1, C2, QR, the group link.</td></tr>
     <tr><td>Q5</td><td>One group link in addition to per-seat codes?</td><td>Yes, with admin approval for seats that carry history.</td><td>A whole table joining in one evening.</td></tr>
     <tr><td>Q6</td><td>Six-digit code back in the sign-in mail?</td><td>Yes, as soon as custom SMTP and the template are live. Apple sign-in at store launch.</td><td>D3, and every Expo Go redirect failure.</td></tr>
     <tr><td>Q7</td><td>Is Free's history limit real?</td><td>Decide before drawing You's plan card.</td><td>The plan list's first line.</td></tr>
@@ -552,7 +555,7 @@ lab();
 const D=[
 {k:'door',g:'Getting in',q:'What does a phone with nothing on it open to?',rec:'E4',o:[
  ['E0','E0 · Demo first','Today. Opens inside the seeded group.','A new phone opens inside the demo group.'],
- ['E1','E1 · Account wall','An email before anything else.','Nothing is shown until an email is confirmed.',['Sign-in as the root screen','Signups open to every player and watcher']],
+ ['E1','E1 · Account wall','An email before anything else.','Nothing is shown until an email is confirmed.',['Sign-in as the root screen','Signups open to every player']],
  ['E2','E2 · Three doors','Host, player or watching.','First open asks whether you host, play or watch.',['A chooser screen with three branches'],'Owner, 2 December: no choice on the first screen.'],
  ['E3','E3 · Home first','Identity at the foot, as the 2 December plan has it.','A new phone opens on a fresh Home. Who you are is the control at its foot.',['Fresh Home state','Foot control: Sign in, then your initial, then initial with a dot']],
  ['E4','E4 · Home first + the link carries you','E3, plus a sign-in line on an empty phone and groups pulled after sign-in.','A new phone opens on a fresh Home. Anyone arriving by a link lands in their seat instead. An empty phone also offers “Already play here? Sign in”, and signing in pulls every group.',['Fresh Home state','Foot control: Sign in, then your initial, then initial with a dot','Sign-in line on fresh Home','Pull groups after every sign-in; remove “Fetch my nights”']]]},
@@ -568,24 +571,24 @@ const D=[
  ['P1','P1 · The gate at Start','The handoff as drawn.','A new host meets the plan list on their first tap of Start.',['A store'],null],
  ['P2','P2 · Example night, then the gate','See it first, pay to run it.','A new host can look at an example night, and meets the plan list on Start.',['A store','An example-night entry on fresh Home']],
  ['P3','P3 · The first game is free','One host night with a new email account.','A new host’s first game is free: one host night comes with a new email account. The gate first appears on the second game.',['Server: grant one host_night at account creation','Gate 13 copy for someone who has already run a game','A store, by the second game'],'Bends “Free can never run a game” to “never a second game”.'],
- ['P4','P4 · Free on this phone, pay to share','Local recording with no account.','Anyone records on their own phone for free; a plan unlocks sync, invites and watch links.',['Local-only nights that never reach the server','A paywall on sharing instead of on Start'],'Reverses “Free can never run a game”.'],
+ ['P4','P4 · Free on this phone, pay to share','Local recording with no account.','Anyone records on their own phone for free; a plan unlocks sync and invites.',['Local-only nights that never reach the server','A paywall on sharing instead of on Start'],'Reverses “Free can never run a game”.'],
  ['P5','P5 · Promo codes only','Today. A closed test.','Only people holding a promo code can host.']]},
 {k:'signin',g:'Getting in',q:'How does a person prove an email is theirs?',rec:'code',o:[
  ['link','Email link only','Today.','Sign-in is a link in an email.'],
  ['code','Six-digit code, link kept as a shortcut','Apple sign-in added at store launch.','Sign-in is a six-digit code typed into the app, with the link in the same mail as a shortcut. Sign in with Apple joins at store launch.',['Custom SMTP attached and the mail template applied','Code entry step in the sign-in sheet']],
  ['social','Apple and Google first, email second','Needs a native build.','Sign-in leads with Apple and Google; email is the fallback.',['A native build (not Expo Go)','Apple and Google auth providers','Custom SMTP for the fallback']],
  ['password','Email and password','','Sign-in is an email and a password.',['Password, reset and change flows']]]},
-{k:'links',g:'Getting in',q:'What kind of link is an invite or a watch link?',rec:'https',o:[
- ['https','An https link with a landing page','Opens the app, or shows the store button and the code.','Invite and watch links are ordinary web links. Without the app they show the store button and the code to paste after installing.',['A hosted landing page','Universal / app links in the app config','“Got an invite code?” reads the clipboard']],
- ['scheme','Keep pokerclub://','Works only where the app is installed.','Invite and watch links open only on a phone that already has the app.']]},
+{k:'links',g:'Getting in',q:'What kind of link is an invite?',rec:'https',o:[
+ ['https','An https link with a landing page','Opens the app, or shows the store button and the code.','Invite links are ordinary web links. Without the app they show the store button and the code to paste after installing.',['A hosted landing page','Universal / app links in the app config','“Got an invite code?” reads the clipboard']],
+ ['scheme','Keep pokerclub://','Works only where the app is installed.','Invite links open only on a phone that already has the app.']]},
 {k:'invite',g:'Getting in',q:'How does an admin bring people in?',rec:'both',o:[
  ['seat','One code per seat only','Today.','The admin sends each player their own code.'],
  ['both','Per-seat codes plus one group link','Arrivals pick their name; seats with history wait for the admin.','The admin can post one link to the whole group. Each arrival picks their name from the unclaimed ones; a seat that carries history waits for the admin’s yes. Per-seat codes remain.',['Server: a group-wide invite token','Arrival screen: pick your name','Admin approval for seats with history']],
  ['open','Group link, no approval','Fastest; anyone with the link can take any unclaimed seat.','One group link; whoever opens it takes any unclaimed name at once.',['Server: a group-wide invite token','Arrival screen: pick your name']]]},
-{k:'watcher',g:'Getting in',q:'A watcher wants to become a member. What can they do?',rec:'ask',o:[
- ['ask','The watch screen names who to ask','No new flow.','A watcher is told who runs the game and to ask them for a place.',['One line at the foot of /watch']],
- ['request','“Ask to join” sends a request','The admin matches it to a seat.','A watcher can ask to join; the admin approves and matches them to a name.',['Server: join requests','A request card for the admin']],
- ['none','Nothing','As today.','A watcher has no path to membership from the app.']]},
+{k:'outsider',g:'Getting in',q:'Someone opens a link to a game they are not in. What do they get?',rec:'closed',o:[
+ ['closed','A closed page with the invite line','No money, no names.','An outsider who opens a link to a game sees that it belongs to its group and nothing else, with “Got an invite code?” under it.',['Retire share links: server (0005 share_token, share_grant) and “Share this night”','A closed page for outsiders']],
+ ['request','A closed page with “Ask to join”','The admin approves and matches the name.','An outsider sees a closed page and can ask to join; the admin approves and matches them to a name.',['Retire share links: server (0005 share_token, share_grant) and “Share this night”','A closed page for outsiders','Server: join requests','A request card for the admin']],
+ ['nothing','Nothing: the link is dead','','A link to a game does nothing for someone outside its group.',['Retire share links: server (0005 share_token, share_grant) and “Share this night”']]]},
 {k:'groups',g:'Groups',q:'How does a person move between groups?',rec:'G3',o:[
  ['G1','G1 · Title switcher','Home is one group at a time.','Home shows one group at a time. Its title is the switcher.',['Persist the current group','Switcher sheet on Home’s title','A badge for a live game in another group']],
  ['G2','G2 · Tiles, selector past three','The 2 December second pass.','Home shows every group as a tile up to three. From four, Home’s title becomes a selector between all groups and one.',['Group tiles on Home','Title selector from four groups','Sessions and My stats across all groups']],
@@ -612,6 +615,11 @@ const D=[
 {k:'planvis',g:'Roles and plan',q:'Where is a person’s plan visible?',rec:'narrow',o:[
  ['narrow','You, the gate, and the pass sheet','“Who can run a game” shows the consequence, not the tier.','A plan is printed in three places: You, the gate, and the pass sheet for the admin at the moment of passing.'],
  ['rows','Also on player rows','Everyone sees everyone’s tier.','Each player’s tier is shown on the player list.',['Tier badge on player rows'],'Owner, 26 September: the tier is seen on the pass sheet and nowhere else.']]},
+{k:'vis',g:'Roles and plan',q:'Members see the group’s games unless that is switched off. Who switches it, and for what?',rec:'group',o:[
+ ['group','The admin, for the whole group','One switch on the group page.','Members see every game in their group. The admin can switch that off for the group; then each member sees only the games they played.',['“Members see all games” switch on the group page','Server: member read narrowed to own nights when off']],
+ ['night','The admin, night by night','A switch on O1’s game details.','Members see every game in their group unless the admin marks a night private when opening it.',['A private switch on O1 Game details','Server: per-night member read']],
+ ['both','Both','A group default, overridden per night.','Members see the group’s games by the group’s default, and the admin can override it for a single night.',['“Members see all games” switch on the group page','A private switch on O1 Game details','Server: per-night member read']],
+ ['always','No switch: members always see','','Members always see every game in their group.',null,'Owner, 4 December: “unless chosen not to allow so”.']]},
 {k:'dark',g:'Rules and exits',q:'The only admin’s plan lapses. What do members see?',rec:'takeover',o:[
  ['takeover','They are told, and a member with a plan can take over','','If the admin cannot open a game, members are told, and a member with a plan is offered the group.',['Server: move book.host_user_id','A line on the group page','Take-over offer']],
  ['told','They are told','No remedy in the app.','If the admin cannot open a game, members are told so on the group page.',['A line on the group page']],
@@ -655,7 +663,8 @@ function checks(){
   if(c.door==='E4'&&c.links==='scheme')w.push('E4’s invited-player path depends on links that survive an install. With pokerclub:// links, a player without the app is still stuck.');
   if(c.invite&&c.invite!=='seat'&&c.links==='scheme')w.push('A group link is pasted into a chat and opened by people without the app. It needs https links to work.');
   if(c.door==='E1'&&c.nudge&&c.nudge!=='claim')w.push('An account wall already takes an email from everyone, so the choice about when to ask an invited player has no effect.');
-  if(c.door==='E1'&&c.watcher!=='none'&&c.watcher)w.push('With an account wall, a watcher needs an email to open a watch link. That removes the no-sign-up watch link the pricing model calls the growth engine.');
+  if(c.outsider==='request'&&c.invite==='open')w.push('With a group link that needs no approval, “Ask to join” has nothing to add: anyone with the link is already in.');
+  if(c.vis&&c.vis!=='group'&&c.vis!=='always'&&c.history==='enforce')w.push('Two things now hide a night from a member: the admin’s private switch and Free’s history limit. Sessions needs to tell them apart.');
   if(c.door==='E0'&&c.demo&&c.demo!=='keep')w.push('Demo first and a demo that is off cannot both hold.');
   if(c.paywall==='P1'||c.paywall==='P2')w.push('Until a store ships, this model has no way for a new host to start except a promo code.');
   if(c.paywall==='P2'&&c.demo==='gone')w.push('P2 relies on the example night, and the demo choice removes it.');
@@ -688,7 +697,7 @@ function drawModel(){
     :(done?'<p class="note">No conflicts between the choices made so far.</p>':'');
   const needs=[],deps=[];
   D.forEach(d=>{const o=optOf(d.k);if(!o)return;(o[4]||[]).forEach(n=>{if(!needs.includes(n))needs.push(n);});if(o[5])deps.push(`${o[1]}: ${o[5]}`);});
-  const srv=needs.filter(n=>/^Server|^A store|SMTP|landing page|native build|auth providers/.test(n)),app=needs.filter(n=>!srv.includes(n));
+  const srv=needs.filter(n=>/^Server|^Retire|^A store|SMTP|landing page|native build|auth providers/.test(n)),app=needs.filter(n=>!srv.includes(n));
   $('modelNeeds').innerHTML=(deps.length?`<div class="rec"><b>Departs from something already decided or written</b><ul>${deps.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'')+
     (needs.length?`<div class="fact" style="margin-top:14px"><b>What this model needs built</b><div class="mgrid"><div><b>Server and outside the app (${srv.length})</b><ul>${srv.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div><b>In the app (${app.length})</b><ul>${app.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div></div>`:'');
 }
