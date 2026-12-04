@@ -41,6 +41,7 @@ import {
   standingsOf,
   useNight,
 } from '../src/lib/nightStore';
+import { PAYMENTS_HIDDEN } from '../src/lib/hidden';
 
 /**
  * Settle up — E4, step 3 of 3 — and E5 when the night does not add up.
@@ -172,10 +173,19 @@ export default function SettleUp() {
      spellings of "seven" on one screen is how a room starts counting the list to
      check. Capitalised here because it opens the sentence. */
   const counted = transfersInWords(transfers.length);
-  const lede =
-    `${counted.charAt(0).toUpperCase()}${counted.slice(1)} ` +
-    `${transfers.length === 1 ? 'clears' : 'clear'} the night.` +
-    (setAside.length > 0 ? ` The ${setAside.join(' and ')} is set aside for the group.` : '');
+  /*
+   * ⚠ WHILE `PAYMENTS_HIDDEN` (owner, 4 December) THIS SCREEN DOES NOT SAY WHO
+   * PAYS WHOM: no count of transfers and no list of them. What is left is the
+   * second half of the same sentence, unchanged, when there is something set
+   * aside to name — and nothing at all when there is not. The night's nets
+   * below and the close are untouched: this is still where a night is closed.
+   */
+  const aside = setAside.length > 0 ? `The ${setAside.join(' and ')} is set aside for the group.` : '';
+  const lede = PAYMENTS_HIDDEN
+    ? aside
+    : `${counted.charAt(0).toUpperCase()}${counted.slice(1)} ` +
+      `${transfers.length === 1 ? 'clears' : 'clear'} the night.` +
+      (aside === '' ? '' : ` ${aside}`);
 
   return (
     <Screen
@@ -233,7 +243,7 @@ export default function SettleUp() {
     >
       <View style={styles.column}>
       {/* The count in words, first on the sheet (the board's `note`). */}
-      <Text style={[styles.note, { color: t.muted }]}>{lede}</Text>
+      {lede === '' ? null : <Text style={[styles.note, { color: t.muted }]}>{lede}</Text>}
 
       {/*
        * THE STEP, ABOVE THE TRANSFERS AND NOT OWNED HERE —
@@ -256,14 +266,19 @@ export default function SettleUp() {
            positions and leaves nothing over, so there is no remainder for this
            row to name. */
         onPress={() =>
-          router.push({ pathname: '/rounding', params: { scope: 'night', from: 'settle' } })
+          /* Hidden payments: E2's sheet, which states what the step guarantees
+             and counts no payments. */
+          router.push({
+            pathname: '/rounding',
+            params: PAYMENTS_HIDDEN ? { scope: 'night' } : { scope: 'night', from: 'settle' },
+          })
         }
         /* Another file's row, with its own 22 of side margin; in this column
            it takes the column's edge. */
         style={styles.rounding}
       />
 
-      {transfers.length > 0 ? (
+      {PAYMENTS_HIDDEN ? null : transfers.length > 0 ? (
         <Card>
           {transfers.map((tr, i) => {
             /*

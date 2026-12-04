@@ -45,3 +45,30 @@ questions (twenty-one in all).
 for everyone; each member then removes it for themselves. The delete question
 is replaced by two: what still works in an archived group, and how far one
 member's delete reaches (twenty-two questions in all). Not built.
+
+**Decided, owner, 4 December (evening), and recorded on the page:** a group's
+admin holds at least Regular, with a warned period before the group goes dark
+(new § 6, six details to choose); the admin sets two rights for members, for
+all and per person — hosting without approval, and seeing games they did not
+play (new § 7); an archived group is fully readable and unchangeable, and a
+member deletes it for their own account on every device; payments and their
+tracking are hidden from the app for now. Sections renumbered: lab 8, dead ends
+9, decisions 10, model 11. Twenty-eight questions; the decided ones lead the
+model in § 11.
+
+**Decided on the page, owner, 4 December:** going dark stops new games and
+nothing else; members keep seeing the scores regardless of plans. That question
+leaves the list (twenty-seven remain).
+
+**The owner's notes on five choices, applied 4 December:** asking a blank
+arrival what they are here for (§ 3.2a, reopening "no choice on the first
+screen"); showing the app through explained placeholders with no invented
+scores, in place of the demo group or slides (§ 3.2b); one link for every
+invite, with a seat that has history waiting for the admin or travelling
+pre-approved (§ 3.6a); Apple and Google on top of the email code; and where
+Start goes with two groups, drawn. Twenty-nine questions.
+
+**Status on the page, 4 December:** a board at the top, *Where this stands*,
+sorts every question into needs you / picked, not final / final. A pick becomes
+final only when the owner ticks *Final* on it; the owner's own decisions are
+final already. The old § 10 decisions table is gone in favour of the board.
