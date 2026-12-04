@@ -45,3 +45,13 @@ questions (twenty-one in all).
 for everyone; each member then removes it for themselves. The delete question
 is replaced by two: what still works in an archived group, and how far one
 member's delete reaches (twenty-two questions in all). Not built.
+
+**Decided, owner, 4 December (evening), and recorded on the page:** a group's
+admin holds at least Regular, with a warned period before the group goes dark
+(new § 6, six details to choose); the admin sets two rights for members, for
+all and per person — hosting without approval, and seeing games they did not
+play (new § 7); an archived group is fully readable and unchangeable, and a
+member deletes it for their own account on every device; payments and their
+tracking are hidden from the app for now. Sections renumbered: lab 8, dead ends
+9, decisions 10, model 11. Twenty-eight questions; the decided ones lead the
+model in § 11.
