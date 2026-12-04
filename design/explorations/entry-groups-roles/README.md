@@ -55,3 +55,7 @@ member deletes it for their own account on every device; payments and their
 tracking are hidden from the app for now. Sections renumbered: lab 8, dead ends
 9, decisions 10, model 11. Twenty-eight questions; the decided ones lead the
 model in § 11.
+
+**Decided on the page, owner, 4 December:** going dark stops new games and
+nothing else; members keep seeing the scores regardless of plans. That question
+leaves the list (twenty-seven remain).
