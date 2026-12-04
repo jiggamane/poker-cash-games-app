@@ -162,7 +162,8 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
 <section id="summary">
   <h2>Summary</h2>
   <div class="fact"><b>Decided on this page · owner, 4 December</b>
-    <ul><li><b>No watchers from outside the group.</b> Anyone in the group can see its games, unless that is switched off; an outsider sees no money, scores or movements. The share link that opened one night to anybody is retired, and the page below is rewritten to match. What it changes: a person at the table with no seat now needs an invite to see anything, so the group link and the QR carry more weight; and the pricing model's growth loop (a dozen people opening the ledger with no sign-up) moves from the watch link to the invite.</li></ul>
+    <ul><li><b>No watchers from outside the group.</b> Anyone in the group can see its games, unless that is switched off; an outsider sees no money, scores or movements. The share link that opened one night to anybody is retired, and the page below is rewritten to match. What it changes: a person at the table with no seat now needs an invite to see anything, so the group link and the QR carry more weight; and the pricing model's growth loop (a dozen people opening the ledger with no sign-up) moves from the watch link to the invite.</li>
+    <li><b>A group is archived, never deleted for everyone.</b> The admin can archive a group. After that, each member removes it for themselves, one by one; nobody can erase it for the others. This replaces the delete question, and leaves two smaller ones in section 7: what still works in an archived group, and what removing it does beyond the phone in your hand.</li></ul>
   </div>
   <div class="grid">
     <div class="box"><span class="num">FINDING 1</span><b>"User type" is four separate things</b><p>Identity belongs to the phone, standing belongs to a group, the recorder belongs to a night, the plan belongs to the person. One person is routinely admin here, member there, watching tonight, on Regular. Any design built on "host mode / player mode" breaks on that person.</p></div>
@@ -217,7 +218,10 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
     <tr><td>Pass a game, take it back</td><td class="c">no</td><td class="c">no</td><td class="c">while recording</td><td class="c">take back: always</td><td class="c">yes</td><td class="c">yes</td></tr>
     <tr><td>Invite, edit players, edit rules</td><td class="c">no</td><td class="c">no</td><td class="c">no</td><td class="c">yes</td><td class="c">yes</td><td class="c">yes</td></tr>
     <tr><td>Start a new group</td><td class="c">no</td><td class="c">no: needs a plan</td><td class="c">yes, with an email</td><td class="c">no</td><td class="c">yes</td><td class="c">yes</td></tr>
-    <tr><td>Leave / delete the group</td><td class="c" colspan="6"><span class="tag no">not built, app or server</span> Removing a player does not revoke their access either (B57).</td></tr>
+    <tr><td>Leave the group</td><td class="c">n/a</td><td class="c" colspan="2">to build</td><td class="c" colspan="3">after handing admin on</td></tr>
+    <tr><td><b>Archive the group</b> <span class="tag ok">decided 4 Dec</span></td><td class="c">no</td><td class="c" colspan="2">no</td><td class="c" colspan="3">yes: read-only for all, nothing erased</td></tr>
+    <tr><td><b>Remove an archived group for yourself</b> <span class="tag ok">decided 4 Dec</span></td><td class="c">n/a</td><td class="c" colspan="5">yes, each person for themselves only</td></tr>
+    <tr><td colspan="7"><span class="tag no">none of the three is built, app or server</span> Removing a player does not revoke their access either (B57).</td></tr>
   </table></div>
   <div class="fact"><b>Three consequences that the screens do not yet tell anyone</b>
     <ul>
@@ -407,7 +411,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
     <tr><th>Option</th><th>The group, the day after the plan ends</th><th>Risk</th></tr>
     <tr class="pick"><td><b>Only opening games stops</b></td><td>Everything is readable and settle-able. Invites and rules still work. Home's Start row says why, and the group page tells members.</td><td><span class="tag pk">recommended</span> Little pressure to renew beyond wanting to play, which is the right pressure.</td></tr>
     <tr><td><b>Grace, then the group is read-only</b></td><td>Thirty days as above, then no invites, no edits, no new games until someone with a plan runs it.</td><td>A second clock to explain. Punishes members for the admin's card expiring.</td></tr>
-    <tr><td><b>The group closes</b></td><td>Kept read-only for everyone, as a deleted group would be.</td><td>Turns a lapsed card into lost history from the members' side. Hard to defend.</td></tr>
+    <tr><td><b>The group closes</b></td><td>Archived: read-only for everyone.</td><td>Turns a lapsed card into lost history from the members' side. Hard to defend.</td></tr>
   </table></div>
   <div class="rec"><b>Recommendation</b>
     <p>Yes to "a group has a paid account behind it", in the K2 form, and no to requiring Full. Regular must stay enough to own a group, or the $2.49 plan has no host to sell to. Keep the plan on the person. When the admin's plan ends, only opening games stops; members are told, and a member with a plan can take the group over or be handed it. That needs the one server change already on the dead-ends list: admin that actually moves.</p>
@@ -440,13 +444,13 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
     <tr><td>The only admin's plan lapsed</td><td>Every member of that group</td><td>Members see "Marek can't open a game right now" on the group. A member with a plan gets one offer: take over as admin, or be the group's opener. This needs admin to be movable on the server.</td><td>Rule + server</td></tr>
     <tr><td>Admin handover is local only</td><td>Any group whose host changes</td><td><code>book.host_user_id</code> must move. Until it does, "Hand over admin" should not be offered: the phone says one thing and the server another.</td><td>Server</td></tr>
     <tr><td>A removed player still has access (B57)</td><td>Admin, and the person removed</td><td>Removal has to revoke on the server and tell the removed phone something better than a group that stops updating.</td><td>Server</td></tr>
-    <tr><td>Leave and delete do not exist</td><td>Anyone in a group they joined by mistake; everyone stuck with the demo</td><td>Per the 1 December plan: leave when settled; delete closes and keeps read-only for others.</td><td>Server + screen</td></tr>
+    <tr><td>Leave and delete do not exist</td><td>Anyone in a group they joined by mistake; everyone stuck with the demo</td><td>Leave when settled, per the 1 December plan. <b>Decided 4 December:</b> the admin archives; each member then removes it for themselves. No delete for everyone. The demo group needs the same exit.</td><td>Server + screen</td></tr>
     <tr><td>Named member loses the phone</td><td>Tomáš</td><td>The dot and the one nudge reduce it. The rescue stays with the admin: reset the invite, same seat, history kept.</td><td>Copy</td></tr>
     <tr><td>Two accounts for one human</td><td>Someone who claimed anonymously, then signed in with email elsewhere</td><td>Claiming while signed in attaches to the account. Signing in on a phone that already holds a named seat should offer to bring that seat along; today it would strand it.</td><td>Flow</td></tr>
     <tr><td>Regular's night spent in another group</td><td>Andro, and the admin trying to pass to him</td><td>Home row 5 and the pass sheet already cover the wording. The missing part is saying <i>where</i>: "used on Thursday, at The Thursday game".</td><td>Copy</td></tr>
     <tr><td>Free's "last three games" is copy only</td><td>Nobody yet</td><td>Decide whether it is enforced before any screen is designed around it. A limit that is stated and not applied teaches people the plan list is decorative.</td><td>Rule</td></tr>
   </table></div>
-  <div class="picks" data-dec="dark,leave,del,history"></div>
+  <div class="picks" data-dec="dark,leave,archive,forget,history"></div>
 </section>
 
 <section id="decisions">
@@ -660,7 +664,7 @@ const D=[
 {k:'lapse',g:'Rules and exits',q:'The paid account behind a group lapses. What stops?',rec:'host',o:[
  ['host','Only opening games','Reading, settling, invites and rules carry on.','When the plan behind a group ends, only opening a game stops. Everything else, settling up included, carries on.'],
  ['frozen','After 30 days the group is read-only','No invites, edits or games until someone with a plan runs it.','When the plan behind a group ends there are thirty days of grace, then the group is read-only until someone with a plan runs it. Settling up always works.',['Server: read-only state on a group','A grace countdown on the group page']],
- ['closed','The group closes','Read-only for everyone, as if deleted.','When the plan behind a group ends, the group closes and is kept read-only.',['Server: close a group on lapse']]]},
+ ['closed','The group closes','Archived for everyone.','When the plan behind a group ends, the group is archived.',['Server: archive a group on lapse']]]},
 {k:'dark',g:'Rules and exits',q:'The only admin’s plan lapses. What do members see?',rec:'takeover',o:[
  ['takeover','They are told, and a member with a plan can take over','','If the admin cannot open a game, members are told, and a member with a plan is offered the group.',['Server: move book.host_user_id','A line on the group page','Take-over offer']],
  ['told','They are told','No remedy in the app.','If the admin cannot open a game, members are told so on the group page.',['A line on the group page']],
@@ -668,9 +672,14 @@ const D=[
 {k:'leave',g:'Rules and exits',q:'Can a member leave with money outstanding?',rec:'settled',o:[
  ['settled','No: leave once settled','One line says what is outstanding.','A member can leave a group once their balance there is settled.',['Server: leave_group()','Leave at the foot of the group page']],
  ['anytime','Yes: the balance stays on the night','','A member can leave at any time; what they owe stays on the night.',['Server: leave_group()','Leave at the foot of the group page']]]},
-{k:'del',g:'Rules and exits',q:'An admin deletes a group others played in. What happens?',rec:'close',o:[
- ['close','It closes and stays readable','Matches account deletion.','Deleting a group that others played in closes it and keeps it read-only for them.',['Server: delete_group() with the rules of 0024','Delete at the foot of the group page']],
- ['all','It is deleted for everyone','','Deleting a group removes it for everyone.',['Server: delete_group()','Delete at the foot of the group page']]]},
+{k:'archive',g:'Rules and exits',q:'A group is archived. What still works in it?',rec:'settle',o:[
+ ['settle','Reading, and settling what is owed','No new games, invites or edits. The admin can bring it back.','An admin can archive a group: no new games, invites or edits, and everyone can still read it and settle what is owed. The admin can bring it back.',['Server: archive_group() and its undo','Archive at the foot of the group page','Archived groups shown apart on Home']],
+ ['settled','Reading only; it can be archived only once settled','One line says what is outstanding.','An admin can archive a group once every night in it is settled. After that it is read-only, and the admin can bring it back.',['Server: archive_group() and its undo','Archive at the foot of the group page','Archived groups shown apart on Home']],
+ ['final','Reading only, and for good','No way back.','An admin can archive a group; it is then read-only for good.',['Server: archive_group()','Archive at the foot of the group page','Archived groups shown apart on Home']]]},
+{k:'forget',g:'Rules and exits',q:'A member deletes an archived group for themselves. How far does that reach?',rec:'account',o:[
+ ['account','Their account: gone from every phone of theirs','Their name and figures stay in everyone else’s record.','A member can delete an archived group for themselves. It leaves their account on every phone; their name and figures stay in the record the others keep.',['Server: forget_group() for the caller','Delete on an archived group’s page','A confirm naming what stays for the others']],
+ ['phone','This phone only','Signing in elsewhere shows it again.','A member can delete an archived group from one phone. It is still on their account and returns on another phone.',['Local delete of a group’s data','A “hidden on this phone” list, so the pull after sign-in does not bring it back']],
+ ['last','Their account, and the server copy goes when the last member has deleted it','','A member can delete an archived group for themselves. When the last member has, the group is erased from the server.',['Server: forget_group() for the caller','Server: erase a group nobody holds','Delete on an archived group’s page']]]},
 {k:'history',g:'Rules and exits',q:'Is Free’s “tonight, and the last three games” enforced?',rec:'enforce',o:[
  ['enforce','Yes, on the server','','Free reads tonight and the last three games; older nights need Regular.',['Server: read limit for Free','A locked state on Sessions']],
  ['drop','No: remove the line','History is free.','History is free on every plan; the “last three games” line is removed.',['Copy change on the plan list'],'Rev 18 01-product-logic § 4 names the limit.'],
@@ -730,7 +739,10 @@ function checks(){
   if(c.gpay==='K5'&&c.opener==='admin')w.push('If the group holds the plan, there is no reason only the admin may open a game: anyone the admin trusts could, at no cost to them.');
   if(c.gpay==='K5'&&c.planvis)w.push('With a plan on the group, the pass sheet no longer needs each person’s tier; the plan-visibility choice mostly falls away.');
   if(c.lapse&&c.lapse!=='host'&&c.dark==='nothing')w.push('The group freezes or closes on a lapse, and members are told nothing. They would find a locked group with no reason given.');
-  if(c.lapse==='closed'&&c.leave==='settled')w.push('A closed group still has to let people settle, or “leave once settled” can never be met.');
+  if(c.lapse==='closed'&&c.archive&&c.archive!=='settle')w.push('A lapse archives the group, and the archive chosen does not allow settling. People who owe each other would be stuck.');
+  if(c.lapse==='closed'&&c.archive==='settled')w.push('A lapse cannot wait for every night to be settled, so “archive only once settled” and “a lapse archives the group” cannot both hold.');
+  if(c.forget==='phone'&&(c.door==='E4'))w.push('Signing in pulls every group, so a group deleted from one phone only would come back on the next sign-in unless the phone remembers what it hid.');
+  if(c.archive==='final'&&c.gpay==='K2')w.push('If archiving is for good, a group archived by a lapsing admin cannot be revived by the member who takes over.');
   if(c.history==='drop'&&(c.paywall==='P1'||c.paywall==='P2'))w.push('If history is free and the first game is not, Regular’s only reason to exist is one host night a month.');
   return w;
 }
