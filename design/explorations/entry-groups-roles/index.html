@@ -142,6 +142,28 @@ button.quiet{border-color:var(--line);color:var(--muted)}
 .warn{border-left:4px solid var(--bad);background:var(--card);padding:12px 16px;border-radius:0 10px 10px 0;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
 .warn ul,.fact ul,.rec ul{max-width:none}
 #toTop{position:fixed;right:16px;bottom:16px;z-index:5;text-decoration:none;font:500 12.5px var(--mono);background:var(--ink);color:var(--paper);padding:9px 14px;border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+fieldset.pick[data-st="open"]{border-color:var(--pick);box-shadow:inset 5px 0 0 var(--pick)}
+fieldset.pick[data-st="picked"]{border-style:dashed}
+fieldset.pick[data-st="final"]{border-color:var(--accent);box-shadow:inset 5px 0 0 var(--accent)}
+fieldset.pick[data-st="open"] legend small{color:var(--pick)}
+fieldset.pick[data-st="picked"] legend small{color:var(--muted)}
+fieldset.pick[data-st="final"] legend small{color:var(--accent)}
+label.fin{display:inline-flex;gap:6px;align-items:center;font:500 13px var(--mono);border:1px solid var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer;white-space:nowrap}
+label.fin:has(input:checked){background:var(--accent);border-color:var(--accent);color:var(--paper)}
+label.fin:has(input:disabled){opacity:.4;cursor:default}
+label.fin input{accent-color:var(--accent);margin:0}
+#board{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+#board .box{gap:8px}
+#board .box h3{margin:0;font-size:17px;display:flex;gap:8px;align-items:baseline}
+#board .box h3 span{font:500 12px var(--mono);color:var(--muted)}
+#board ul{font-size:14px;padding-left:18px;max-width:none;gap:4px}
+#board .todo{border-color:var(--pick);border-width:2px}
+#board .done{border-color:var(--accent)}
+#board li small{color:var(--muted);display:block}
+nav a em{font-style:normal;color:var(--pick);font-weight:500}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px;border:1.5px solid var(--ink)}
+.legend i.o{border-color:var(--pick);box-shadow:inset 4px 0 0 var(--pick)} .legend i.p{border-style:dashed} .legend i.f{border-color:var(--accent);box-shadow:inset 4px 0 0 var(--accent)}
 footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
 </style>
 </head>
@@ -153,11 +175,19 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
   <h1>Getting in, moving between groups, and who can do what</h1>
   <p class="lede">Three problems that are really one: the app has never said who you are, which group you are in, or what you are allowed to do there. This page maps every case, lays out the options for each problem, compares them, and recommends one.</p>
   <p class="note">Read off the code and the server on <code>main</code> (46e189d). It builds on the 1 December plan (<code>docs/ux-account-groups-settings.md</code>) and the 2 December groups-on-Home exploration, and keeps the owner's decisions from both: no choice on the first screen, no Settings screen, groups in the open on Home. Nothing here is built. Wireframes are grey on purpose and every string in them is a placeholder unless it is quoted from a handoff.</p>
-  <p class="note"><b>Choosing as you read.</b> Each comparison is followed by a box with the question it settles. Pick an option, add a note if you like, and section 11 assembles the choices into one model, checks them against each other and lists what they need built. Choices are saved with this page.</p>
+  <p class="note"><b>Choosing as you read.</b> Each comparison is followed by a box with the question it settles. Pick an option, add a note if you like, and tick <i>Final</i> when you are sure. An orange edge means it still needs you, a dashed border means picked and not final, a green edge means final. Section 11 assembles it all into one model. Choices are saved with this page.</p>
   <nav aria-label="Sections">
-    <a href="#summary">Summary</a><a href="#model">1 The model</a><a href="#can">2 Who can do what</a><a href="#in">3 Getting in</a><a href="#groups">4 Groups</a><a href="#roles">5 Showing role and plan</a><a href="#dark">6 Paid account, going dark</a><a href="#rights">7 Members and rights</a><a href="#lab">8 Try a state</a><a href="#edges">9 Dead ends</a><a href="#decisions">10 Decisions</a><a href="#your-model">11 Your model</a>
+    <a href="#status">Where this stands</a><a href="#summary">Summary</a><a href="#model">1 The model</a><a href="#can">2 Who can do what</a><a href="#in">3 Getting in</a><a href="#groups">4 Groups</a><a href="#roles">5 Showing role and plan</a><a href="#dark">6 Paid account, going dark</a><a href="#rights">7 Members and rights</a><a href="#lab">8 Try a state</a><a href="#edges">9 Dead ends</a><a href="#decisions">10 Start now, and test</a><a href="#your-model">11 Your model</a>
   </nav>
 </header>
+
+<section id="status">
+  <h2>Where this stands</h2>
+  <p>Three states, and every question on the page is in exactly one. A question is <b>final</b> only when you tick <i>Final</i> on it; until then a pick is a pick and can still move. What you decided in comments and messages is final already and has no box.</p>
+  <div class="legend"><span><i class="o"></i>Needs your pick</span><span><i class="p"></i>Picked, not final</span><span><i class="f"></i>Final</span></div>
+  <div id="board"></div>
+  <div class="prow"><button type="button" id="finalAll">Mark everything picked as final</button><span class="note" id="boardNote"></span></div>
+</section>
 
 <section id="summary">
   <h2>Summary</h2>
@@ -583,18 +613,8 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
 </section>
 
 <section id="decisions">
-  <h2><span class="num">10</span> Decisions, in the order they unblock work</h2>
-  <div class="tw"><table class="dec">
-    <tr><th>#</th><th>Decision</th><th>Recommended</th><th>Unblocks</th></tr>
-    <tr><td>Q1</td><td>Does a new host get a first game free?</td><td>Yes: one host night with a new email account (P3). Otherwise P2.</td><td>The whole first run, and the wording of gate 13.</td></tr>
-    <tr><td>Q2</td><td>Is Home always across all groups, with no selector past three?</td><td>Yes (G3). The fourth group becomes a row in a list, not a change of model.</td><td>Home, The group, Sessions' filter.</td></tr>
-    <tr><td>Q3</td><td>May a member with a plan ever open a game in someone else's group?</td><td><b>Decided 4 December:</b> yes, where the admin gives them the right (section 7).</td><td>Home's Start for members; the rights record on the server.</td></tr>
-    <tr><td>Q4</td><td>Do invite links become https, with a landing page?</td><td>Yes. It is the difference between an invite that works and one that works for people who already have the app.</td><td>B1, C2, QR, the group link.</td></tr>
-    <tr><td>Q5</td><td>One group link in addition to per-seat codes?</td><td>Yes, with admin approval for seats that carry history.</td><td>A whole table joining in one evening.</td></tr>
-    <tr><td>Q6</td><td>Six-digit code back in the sign-in mail?</td><td>Yes, as soon as custom SMTP and the template are live. Apple sign-in at store launch.</td><td>D3, and every Expo Go redirect failure.</td></tr>
-    <tr><td>Q8</td><td>Must a group have a paid account behind it, and is Regular enough?</td><td><b>Decided 4 December:</b> the admin's, at least Regular. The period before dark is section 6.</td><td>Handover, the dark-group case, <code>can_start_group()</code>.</td></tr>
-    <tr><td>Q7</td><td>Is Free's history limit real?</td><td>Decide before drawing You's plan card.</td><td>The plan list's first line.</td></tr>
-  </table></div>
+  <h2><span class="num">10</span> What can start now, and what to test</h2>
+  <p class="note">The list of open decisions that used to be here is now live at the top of the page, under <a href="#status">Where this stands</a>.</p>
   <h3>What can start without any answer</h3>
   <ul>
     <li>Pull groups after every sign-in; select the group after a claim or a create. Both are in phase 0 of the 1 December plan and still open.</li>
@@ -614,7 +634,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
 
 <section id="your-model">
   <h2><span class="num">11</span> Your model</h2>
-  <p>Everything you picked above, read back as one description of the app. Undecided items link to their question.</p>
+  <p>Everything decided and picked, read back as one description of the app. Each line says whether it is final. Open items link to their question.</p>
   <div id="modelBar"><b id="modelCount"></b><span class="meter"><i id="modelMeter"></i></span><span id="saveState"></span>
     <button type="button" id="fillRec">Fill the undecided with the recommendations</button>
     <button type="button" class="primary" id="copyModel">Copy the model as text</button>
@@ -872,21 +892,24 @@ const DECIDED=[
 const DNEEDS=['Server: block session insert for a dark group','A paused state on the group’s tile and page','Retire share links: server (0005 share_token, share_grant) and “Share this night”','Server: archive_group()','Server: forget_group() for the caller','Archive at the foot of the group page','Archived groups shown apart on Home','Hide payments: who pays whom, marking transfers, left to move'];
 const BYK=Object.fromEntries(D.map(d=>[d.k,d]));
 const escA=s=>esc(s).replace(/"/g,'&quot;');
-let M={c:{},n:{}};
+let M={c:{},n:{},f:{}};
 const LS='pc-model-v1';
-try{const t=JSON.parse(localStorage.getItem(LS)||'null');if(t&&t.c)M={c:t.c||{},n:t.n||{}};}catch(e){}
+try{const t=JSON.parse(localStorage.getItem(LS)||'null');if(t&&t.c)M={c:t.c||{},n:t.n||{},f:t.f||{}};}catch(e){}
+const stOf=k=>!optOf(k)?'open':(M.f[k]?'final':'picked');
+const STW={open:'Needs your pick',picked:'Picked, not final',final:'Final'};
 const optOf=k=>{const d=BYK[k];return d.o.find(o=>o[0]===M.c[k])||null;};
 
 function drawPicks(){
   document.querySelectorAll('.picks').forEach(box=>{
     box.innerHTML=box.dataset.dec.split(',').map(k=>{const d=BYK[k];
-      return `<fieldset class="pick" id="pick-${k}"><legend><small>Your choice</small>${esc(d.q)}</legend><div class="opts">`+
+      return `<fieldset class="pick" id="pick-${k}"><legend><small id="st-${k}">Needs your pick</small>${esc(d.q)}</legend><div class="opts">`+
       d.o.map(o=>`<label class="opt"><input type="radio" name="d-${k}" id="d-${k}-${o[0]}" value="${escA(o[0])}"><span><b>${esc(o[1])} ${o[0]===d.rec?'<span class="tag pk">recommended</span>':''}</b>${o[2]?`<span class="s">${esc(o[2])}</span>`:''}</span></label>`).join('')+
-      `</div><div class="prow"><input type="text" id="n-${k}" data-note="${k}" placeholder="A note on this choice (optional)" aria-label="Note on: ${escA(d.q)}" maxlength="400"><button type="button" class="quiet" data-clear="${k}">Undecided</button></div></fieldset>`;}).join('');
+      `</div><div class="prow"><input type="text" id="n-${k}" data-note="${k}" placeholder="A note on this choice (optional)" aria-label="Note on: ${escA(d.q)}" maxlength="400"><label class="fin"><input type="checkbox" id="f-${k}" data-final="${k}"> Final</label><button type="button" class="quiet" data-clear="${k}">Undo pick</button></div></fieldset>`;}).join('');
   });
 }
 function syncInputs(){
   D.forEach(d=>{
+    const st=stOf(d.k),fs=$('pick-'+d.k);if(fs){fs.dataset.st=st;$('st-'+d.k).textContent=STW[st];const cb=$('f-'+d.k);cb.checked=st==='final';cb.disabled=st==='open';}
     d.o.forEach(o=>{const el=$(`d-${d.k}-${o[0]}`);if(el)el.checked=M.c[d.k]===o[0];});
     const n=$('n-'+d.k);if(n&&document.activeElement!==n)n.value=M.n[d.k]||'';
   });
@@ -938,13 +961,15 @@ function checks(){
 }
 function drawModel(){
   const done=D.filter(d=>optOf(d.k)).length;
-  $('modelCount').textContent=`${done} of ${D.length} decided`;
+  const fin=D.filter(d=>stOf(d.k)==='final').length;
+  $('modelCount').textContent=`${fin} final · ${done-fin} picked · ${D.length-done} open`;
+  drawBoard();
   $('modelMeter').style.width=(100*done/D.length)+'%';
-  $('toTop').textContent=`Your model · ${done}/${D.length}`;
+  $('toTop').textContent=`${D.length-done} need you · ${fin} final`;$('toTop').href=D.length-done?'#status':'#your-model';
   const groups=[...new Set(D.map(d=>d.g))];
   $('modelOut').innerHTML=`<div class="box" style="border-color:var(--accent)"><b>Decided · owner, 4 December</b><ul>${DECIDED.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`+groups.map(g=>`<div class="box"><b>${esc(g)}</b><ul>`+D.filter(d=>d.g===g).map(d=>{const o=optOf(d.k);
-    return o?`<li>${esc(o[3])}${M.n[d.k]?`<em>Note: ${esc(M.n[d.k])}</em>`:''}<em><a href="#pick-${d.k}">${esc(o[1])}</a>${o[0]===d.rec?'':' · not the recommendation'}</em></li>`
-            :`<li class="und">Undecided: <a href="#pick-${d.k}">${esc(d.q)}</a></li>`;}).join('')+'</ul></div>').join('');
+    return o?`<li>${esc(o[3])}${M.n[d.k]?`<em>Note: ${esc(M.n[d.k])}</em>`:''}<em><a href="#pick-${d.k}">${esc(o[1])}</a>${o[0]===d.rec?'':' · not the recommendation'} · <b>${stOf(d.k)==='final'?'final':'picked, not final'}</b></em></li>`
+            :`<li class="und">Needs your pick: <a href="#pick-${d.k}">${esc(d.q)}</a></li>`;}).join('')+'</ul></div>').join('');
   const w=checks();
   $('modelChecks').innerHTML=w.length?`<div class="warn"><b>${w.length} thing${w.length>1?'s':''} in this set of choices pull against each other</b><ul>${w.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`
     :(done?'<p class="note">No conflicts between the choices made so far.</p>':'');
@@ -954,10 +979,29 @@ function drawModel(){
   $('modelNeeds').innerHTML=(deps.length?`<div class="rec"><b>Departs from something already decided or written</b><ul>${deps.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'')+
     (needs.length?`<div class="fact" style="margin-top:14px"><b>What this model needs built</b><div class="mgrid"><div><b>Server and outside the app (${srv.length})</b><ul>${srv.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div><b>In the app (${app.length})</b><ul>${app.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div></div>`:'');
 }
+const ALSO=[
+ ['The button on Deductions now reads “Settle up”','It said “See who pays whom”, which stopped being true when the transfer list was hidden. Reused from the next screen’s title; nobody chose it for that button. Say yes, or give the words.'],
+ ['Did “see the scores regardless of plans” also mean no history limit on Free?','If yes, pick “No: remove the line” on the history question and mark it final.']];
+function drawBoard(){
+  const by={open:[],picked:[],final:[]};D.forEach(d=>by[stOf(d.k)].push(d));
+  const li=d=>{const o=optOf(d.k);return `<li><a href="#pick-${d.k}">${esc(d.q)}</a>${o?`<small>${esc(o[1])}${o[0]===d.rec?'':' · not the recommendation'}</small>`:''}</li>`;};
+  const w=checks();
+  $('board').innerHTML=
+   `<div class="box todo"><h3>Needs you <span>${by.open.length+ALSO.length+(w.length?1:0)}</span></h3><ul>`+
+     by.open.map(li).join('')+
+     (w.length?`<li><a href="#your-model">${w.length} of your picks pull against each other</a><small>Listed in section 11.</small></li>`:'')+
+     ALSO.map(a=>`<li>${esc(a[0])}<small>${esc(a[1])}</small></li>`).join('')+`</ul></div>`+
+   `<div class="box"><h3>Picked, not final <span>${by.picked.length}</span></h3>${by.picked.length?`<ul>${by.picked.map(li).join('')}</ul>`:'<p class="note">Nothing waiting to be confirmed.</p>'}</div>`+
+   `<div class="box done"><h3>Final <span>${by.final.length+DECIDED.length}</span></h3><ul>${DECIDED.map(x=>`<li>${esc(x)}<small>decided by you, 4 December</small></li>`).join('')}${by.final.map(li).join('')}</ul></div>`;
+  $('boardNote').textContent=by.picked.length?`${by.picked.length} picked and waiting for “Final”.`:'';
+  document.querySelectorAll('nav a').forEach(a=>{const sec=document.querySelector(a.getAttribute('href'));if(!sec||sec.id==='status'||sec.id==='your-model')return;
+    const n=[...sec.querySelectorAll('fieldset.pick')].filter(f=>f.dataset.st==='open').length;let em=a.querySelector('em');
+    if(n){if(!em){em=document.createElement('em');a.appendChild(em);}em.textContent=' · '+n+' open';}else if(em)em.remove();});
+}
 function modelText(){
   const L=['The Poker Club: getting in, groups and roles. The chosen model','','DECIDED (owner, 4 December)',...DECIDED.map(x=>'- '+x),''];
   [...new Set(D.map(d=>d.g))].forEach(g=>{L.push(g.toUpperCase());D.filter(d=>d.g===g).forEach(d=>{const o=optOf(d.k);
-    L.push(o?`- [${o[0]}] ${o[3]}${M.n[d.k]?` (Note: ${M.n[d.k]})`:''}`:`- UNDECIDED: ${d.q}`);});L.push('');});
+    L.push(o?`- [${stOf(d.k)==='final'?'FINAL':'PICKED'} ${o[0]}] ${o[3]}${M.n[d.k]?` (Note: ${M.n[d.k]})`:''}`:`- UNDECIDED: ${d.q}`);});L.push('');});
   const w=checks();if(w.length){L.push('CONFLICTS');w.forEach(x=>L.push('- '+x));L.push('');}
   const needs=DNEEDS.slice();D.forEach(d=>{const o=optOf(d.k);o&&(o[4]||[]).forEach(n=>{if(!needs.includes(n))needs.push(n);});});
   if(needs.length){L.push('NEEDS BUILT');needs.forEach(x=>L.push('- '+x));}
@@ -971,17 +1015,19 @@ async function push(){
   if(!ref){say('Saved in this browser only');return;}
   if(writing){dirty=true;return;}
   writing=true;say('Saving…');
-  try{do{dirty=false;lastSent=JSON.stringify(M);await ref.set({c:M.c,n:M.n,decided:Object.keys(M.c).length,total:D.length,text:modelText()});}while(dirty);say('Saved');}
+  try{do{dirty=false;lastSent=JSON.stringify(M);await ref.set({c:M.c,n:M.n,f:M.f,final:D.filter(d=>stOf(d.k)==='final').length,decided:Object.keys(M.c).length,total:D.length,text:modelText()});}while(dirty);say('Saved');}
   catch(e){say('Could not save; kept in this browser');}
   writing=false;
 }
 let noteT=null;
 function changed(now){drawModel();clearTimeout(noteT);if(now)push();else noteT=setTimeout(push,900);}
-document.addEventListener('change',e=>{const t=e.target;if(t.name&&t.name.startsWith('d-')){M.c[t.name.slice(2)]=t.value;changed(true);}});
+document.addEventListener('change',e=>{const t=e.target;if(t.name&&t.name.startsWith('d-')){M.c[t.name.slice(2)]=t.value;delete M.f[t.name.slice(2)];syncInputs();changed(true);}
+  const fk=t.dataset&&t.dataset.final;if(fk){if(t.checked&&optOf(fk))M.f[fk]=true;else delete M.f[fk];syncInputs();changed(true);}});
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.note;if(k){const v=e.target.value.trim();if(v)M.n[k]=v;else delete M.n[k];changed(false);}});
-document.addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.clear;if(k){delete M.c[k];syncInputs();changed(true);}});
+document.addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.clear;if(k){delete M.c[k];delete M.f[k];syncInputs();changed(true);}});
+$('finalAll').addEventListener('click',()=>{D.forEach(d=>{if(optOf(d.k))M.f[d.k]=true;});syncInputs();changed(true);});
 $('fillRec').addEventListener('click',()=>{D.forEach(d=>{if(!M.c[d.k])M.c[d.k]=d.rec;});syncInputs();changed(true);});
-$('clearAll').addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.sure){M={c:{},n:{}};delete b.dataset.sure;b.textContent='Clear all';syncInputs();changed(true);}else{b.dataset.sure='1';b.textContent='Really clear? Tap again';setTimeout(()=>{delete b.dataset.sure;b.textContent='Clear all';},4000);}});
+$('clearAll').addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.sure){M={c:{},n:{},f:{}};delete b.dataset.sure;b.textContent='Clear all';syncInputs();changed(true);}else{b.dataset.sure='1';b.textContent='Really clear? Tap again';setTimeout(()=>{delete b.dataset.sure;b.textContent='Clear all';},4000);}});
 $('copyModel').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(modelText());b.textContent='Copied';}catch(x){b.textContent='Copy failed';}setTimeout(()=>{b.textContent='Copy the model as text';},1800);});
 drawPicks();syncInputs();drawModel();say('Saved in this browser only');
 (async()=>{
@@ -994,7 +1040,7 @@ drawPicks();syncInputs();drawModel();say('Saved in this browser only');
   ref.onSnapshot(snap=>{
     if(!snap.metadata.fromCache)clearTimeout(timer);
     if(snap.metadata.hasPendingWrites)return;
-    if(snap.exists){const d=snap.data()||{};const inc={c:Object.assign({},d.c||{}),n:Object.assign({},d.n||{})};
+    if(snap.exists){const d=snap.data()||{};const inc={c:Object.assign({},d.c||{}),n:Object.assign({},d.n||{}),f:Object.assign({},d.f||{})};
       const s=JSON.stringify(inc);
       if(s!==JSON.stringify(M)&&s!==lastSent&&!writing){M=inc;syncInputs();drawModel();try{localStorage.setItem(LS,s);}catch(e){}}
       if(!snap.metadata.fromCache)say('Saved');

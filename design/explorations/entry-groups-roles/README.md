@@ -67,3 +67,8 @@ scores, in place of the demo group or slides (§ 3.2b); one link for every
 invite, with a seat that has history waiting for the admin or travelling
 pre-approved (§ 3.6a); Apple and Google on top of the email code; and where
 Start goes with two groups, drawn. Twenty-nine questions.
+
+**Status on the page, 4 December:** a board at the top, *Where this stands*,
+sorts every question into needs you / picked, not final / final. A pick becomes
+final only when the owner ticks *Final* on it; the owner's own decisions are
+final already. The old § 10 decisions table is gone in favour of the board.
