@@ -19,3 +19,10 @@ runs a game" for a new host's first night (Q1 — the owner's to decide).
 
 Wireframes are grey on purpose. Every string in them is a draft unless quoted
 from `design/handoff-game-admin/`. Section 8 lists the seven decisions it needs.
+
+**Choosing on the page (4 December, later).** Each comparison is followed by a
+*Your choice* box — eighteen questions — and section 9 reads the picks back as
+one model, flags the ones that pull against each other, and lists what the set
+needs built. On the published artifact the choices are saved with the page
+(document `model/choices`); opened from this folder they stay in the browser.
+The file here is the record of the options, not of what was picked.

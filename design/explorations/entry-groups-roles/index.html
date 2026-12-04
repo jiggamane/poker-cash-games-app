@@ -113,6 +113,35 @@ select{font:400 15px var(--body);padding:8px 10px;border-radius:8px;border:1px s
 #labNotes h3{margin:0;font-size:16px}
 #labNotes ul{gap:5px}
 .dec td:first-child{font-family:var(--mono);color:var(--pick);white-space:nowrap}
+
+.picks{display:flex;flex-direction:column;gap:14px}
+fieldset.pick{border:1.5px solid var(--ink);border-radius:12px;padding:14px 16px 16px;margin:0;background:var(--card);display:flex;flex-direction:column;gap:10px;min-width:0}
+fieldset.pick legend{font:600 16px var(--display);padding:0 8px}
+fieldset.pick legend small{font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--pick);margin-right:8px}
+.opts{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.opt{display:flex;gap:9px;align-items:flex-start;border:1px solid var(--line);border-radius:9px;padding:9px 11px;cursor:pointer;font-size:14px;line-height:1.4;background:var(--paper)}
+.opt:hover{border-color:var(--muted)}
+.opt input{margin:3px 0 0;accent-color:var(--accent);flex:none}
+.opt:has(input:checked){border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.opt:has(input:focus-visible){outline:2px solid var(--pick);outline-offset:2px}
+.opt b{display:block}
+.opt span.s{color:var(--muted);font-size:13px}
+.prow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.prow input[type=text]{flex:1 1 240px;min-width:0;font:400 14px var(--body);padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+button{font:500 13px var(--mono);padding:7px 12px;border-radius:999px;border:1px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
+button.primary{background:var(--ink);color:var(--paper)}
+button.quiet{border-color:var(--line);color:var(--muted)}
+#modelBar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#modelBar .meter{flex:1 1 200px;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+#modelBar .meter i{display:block;height:100%;background:var(--accent)}
+#saveState{font:500 12px var(--mono);color:var(--muted)}
+.mgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.mgrid .box ul{font-size:14.5px;padding-left:18px;max-width:none}
+.mgrid .box li.und{color:var(--muted)}
+.mgrid .box li em{font-style:normal;color:var(--muted);display:block;font-size:13px}
+.warn{border-left:4px solid var(--bad);background:var(--card);padding:12px 16px;border-radius:0 10px 10px 0;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.warn ul,.fact ul,.rec ul{max-width:none}
+#toTop{position:fixed;right:16px;bottom:16px;z-index:5;text-decoration:none;font:500 12.5px var(--mono);background:var(--ink);color:var(--paper);padding:9px 14px;border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
 footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
 </style>
 </head>
@@ -124,8 +153,9 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
   <h1>Getting in, moving between groups, and who can do what</h1>
   <p class="lede">Three problems that are really one: the app has never said who you are, which group you are in, or what you are allowed to do there. This page maps every case, lays out the options for each problem, compares them, and recommends one.</p>
   <p class="note">Read off the code and the server on <code>main</code> (46e189d). It builds on the 1 December plan (<code>docs/ux-account-groups-settings.md</code>) and the 2 December groups-on-Home exploration, and keeps the owner's decisions from both: no choice on the first screen, no Settings screen, groups in the open on Home. Nothing here is built. Wireframes are grey on purpose and every string in them is a placeholder unless it is quoted from a handoff.</p>
+  <p class="note"><b>Choosing as you read.</b> Each comparison is followed by a box with the question it settles. Pick an option, add a note if you like, and section 9 assembles the choices into one model, checks them against each other and lists what they need built. Choices are saved with this page.</p>
   <nav aria-label="Sections">
-    <a href="#summary">Summary</a><a href="#model">1 The model</a><a href="#can">2 Who can do what</a><a href="#in">3 Getting in</a><a href="#groups">4 Groups</a><a href="#roles">5 Showing role and plan</a><a href="#lab">6 Try a state</a><a href="#edges">7 Dead ends</a><a href="#decisions">8 Decisions</a>
+    <a href="#summary">Summary</a><a href="#model">1 The model</a><a href="#can">2 Who can do what</a><a href="#in">3 Getting in</a><a href="#groups">4 Groups</a><a href="#roles">5 Showing role and plan</a><a href="#lab">6 Try a state</a><a href="#edges">7 Dead ends</a><a href="#decisions">8 Decisions</a><a href="#your-model">9 Your model</a>
   </nav>
 </header>
 
@@ -237,6 +267,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
       <li><b>Sign-in pulls everything.</b> After any sign-in the groups arrive on their own and Home shows them. "Fetch my nights" stops existing.</li>
     </ol>
   </div>
+  <div class="picks" data-dec="door,demo"></div>
 
   <h3>3.3 The identity ladder: when each rung is asked for</h3>
   <p>The rule is that a rung is requested by the action that needs it, in the sheet for that action, and by nothing else. A person can stay on any rung for ever.</p>
@@ -252,6 +283,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
   <div class="flow"><b>Nika</b> <span>fresh Home</span><i>→</i><span>Start the first session</span><i>→</i><span class="ask">Your name · group name · currency</span><i>→</i><span class="ask">Email, to keep it</span><i>→</i><span>O1, first table</span><i class="note">plan: see 3.4</i></div>
   <div class="flow"><b>Returning</b> <span>fresh Home</span><i>→</i><span>Already play here? Sign in</span><i>→</i><span class="ask">Email → code</span><i>→</i><span>Home, every group pulled</span></div>
   <div class="flow"><b>Dana</b> <span>watch link</span><i>→</i><span>the night, read-only</span><i>→</i><span>foot: "Playing here? Ask Marek for your place"</span></div>
+  <div class="picks" data-dec="nudge"></div>
 
   <h3>3.4 The new host and the paywall</h3>
   <p>The stated rule is that Free never runs a game. Applied literally, Nika's first session with the product is a price list. Four ways to handle it:</p>
@@ -264,6 +296,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
     <tr><td><b>P5 · Promo codes only</b> (today)</td><td>Works only for people the owner hands a code to.</td><td class="c g g1">◐</td><td class="c g g2">●</td><td class="c g g2">●</td><td>None. Right for the test period, not a launch answer.</td></tr>
   </table></div>
   <p>P3 bends the rule to "Free never runs a <i>second</i> game". It requires the email rung, which limits farming to one free night per address, and it means the first plan list a host sees can say "You've run one game" above it instead of introducing a product they have not used. If the owner holds the rule as written, P2 is the fallback, and P5 carries the test period either way.</p>
+  <div class="picks" data-dec="paywall"></div>
 
   <h3>3.5 The sign-in mechanism</h3>
   <div class="tw"><table>
@@ -274,6 +307,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
     <tr><td><b>Password</b></td><td class="c g g2">●</td><td>No</td><td>A reset flow, which is an email flow anyway</td><td>No. More screens for a worse result.</td></tr>
   </table></div>
   <p>Whatever the method, sign-in and sign-up stay one field and one button. "No account for this address yet" is not a state the person needs to see; the name step that follows is how a new account differs.</p>
+  <div class="picks" data-dec="signin"></div>
 
   <h3>3.6 How an invite travels</h3>
   <div class="tw"><table>
@@ -283,6 +317,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
     <tr><td><b>QR at the table</b></td><td>Hold up the phone</td><td class="c">as the link it encodes</td><td class="c g g2">● the phone camera opens it</td><td>Comes free once links are https. The app does not need its own scanner.</td></tr>
     <tr><td><b>Request from a watch link</b> (C2)</td><td>One tap to approve</td><td class="c g g1">◐ admin matches the name</td><td class="c">n/a</td><td>Later. Until then the watch screen names who to ask.</td></tr>
   </table></div>
+  <div class="picks" data-dec="links,invite,watcher"></div>
 </section>
 
 <section id="groups">
@@ -307,6 +342,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
     </ol>
   </div>
   <p>What this departs from: the second pass of the exploration, on the title selector past three, and the plan's § 3.3 title switcher. It needs no stored "current group", which also retires the bug where the selection is lost on restart. The filter that Sessions and My stats share stays a filter on those two screens and stops pretending to be a place.</p>
+  <div class="picks" data-dec="groups,past3,start"></div>
 </section>
 
 <section id="roles">
@@ -319,6 +355,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
     <tr><td><b>R3 · Separate modes</b> (host app / player app)</td><td>She is asked which she is.</td><td class="c g g1">◐</td><td class="c g g0">○</td><td>Breaks on Andro, who is both before breakfast.</td></tr>
     <tr class="pick"><td><b>R4 · One Home; the slot states the reason in place</b></td><td>Her group tile reads "Marek runs the games". On <i>The group</i>: "Marek can pass you a game. You're on Full, so any night."</td><td class="c g g2">●</td><td class="c g g2">●</td><td><span class="tag pk">recommended</span> Hide actions that can never apply; where a plan or a date is the only thing in the way, show the action with its reason as the second line.</td></tr>
   </table></div>
+  <div class="picks" data-dec="roles,opener"></div>
 
   <h3>5.2 The one table that decides Home's primary slot</h3>
   <p>Read top to bottom; the first row that is true wins. Every phone, every role, every plan. Quoted lines are from the game-admin handoff; the rest need writing.</p>
@@ -343,6 +380,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
     <tr><td><b>Night role</b></td><td>The role line under Tonight's title, and the live card on Home.</td><td>Anywhere outside that night.</td></tr>
     <tr><td><b>Plan</b></td><td>You. The gate. The pass sheet, for the admin, at the moment of passing (owner, 26 September). "Who can run a game" shows the consequence without the tier name.</td><td>Group tiles, player rows, Tonight, or anything a member sees about another member.</td></tr>
   </table></div>
+  <div class="picks" data-dec="planvis"></div>
 </section>
 
 <section id="lab">
@@ -375,6 +413,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
     <tr><td>Regular's night spent in another group</td><td>Andro, and the admin trying to pass to him</td><td>Home row 5 and the pass sheet already cover the wording. The missing part is saying <i>where</i>: "used on Thursday, at The Thursday game".</td><td>Copy</td></tr>
     <tr><td>Free's "last three games" is copy only</td><td>Nobody yet</td><td>Decide whether it is enforced before any screen is designed around it. A limit that is stated and not applied teaches people the plan list is decorative.</td><td>Rule</td></tr>
   </table></div>
+  <div class="picks" data-dec="dark,leave,del,history"></div>
 </section>
 
 <section id="decisions">
@@ -405,6 +444,20 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
     <li><b>Returning:</b> "New phone. Get your games back." Pass: finds sign-in from fresh Home in under ten seconds.</li>
   </ol>
 </section>
+
+<section id="your-model">
+  <h2><span class="num">9</span> Your model</h2>
+  <p>Everything you picked above, read back as one description of the app. Undecided items link to their question.</p>
+  <div id="modelBar"><b id="modelCount"></b><span class="meter"><i id="modelMeter"></i></span><span id="saveState"></span>
+    <button type="button" id="fillRec">Fill the undecided with the recommendations</button>
+    <button type="button" class="primary" id="copyModel">Copy the model as text</button>
+    <button type="button" class="quiet" id="clearAll">Clear all</button></div>
+  <div id="modelChecks"></div>
+  <div class="mgrid" id="modelOut"></div>
+  <div id="modelNeeds"></div>
+</section>
+
+<a id="toTop" href="#your-model"></a>
 
 <footer>Sources: <code>apps/mobile/app</code>, <code>src/lib/membership.ts</code>, <code>who.ts</code>, <code>clubStore.ts</code>; migrations 0001, 0007, 0016–0022, 0024, 0031; <code>design/handoff-game-admin/README.md</code>; <code>docs/ux-account-groups-settings.md</code>, <code>first-run.md</code>, <code>accounts-and-groups.md</code>, <code>pricing-model.md</code>; <code>design/explorations/groups-on-home</code>. Wireframe strings are drafts and none is final copy.</footer>
 </main>
@@ -494,6 +547,199 @@ function lab(){
 }
 ['fId','fPlan','fGroups','fNight'].forEach(i=>$(i).addEventListener('change',lab));
 lab();
+
+// ---- The choices: one record per decision. o: [value, label, sub, what the model then says, what it needs built, what it departs from] ----
+const D=[
+{k:'door',g:'Getting in',q:'What does a phone with nothing on it open to?',rec:'E4',o:[
+ ['E0','E0 · Demo first','Today. Opens inside the seeded group.','A new phone opens inside the demo group.'],
+ ['E1','E1 · Account wall','An email before anything else.','Nothing is shown until an email is confirmed.',['Sign-in as the root screen','Signups open to every player and watcher']],
+ ['E2','E2 · Three doors','Host, player or watching.','First open asks whether you host, play or watch.',['A chooser screen with three branches'],'Owner, 2 December: no choice on the first screen.'],
+ ['E3','E3 · Home first','Identity at the foot, as the 2 December plan has it.','A new phone opens on a fresh Home. Who you are is the control at its foot.',['Fresh Home state','Foot control: Sign in, then your initial, then initial with a dot']],
+ ['E4','E4 · Home first + the link carries you','E3, plus a sign-in line on an empty phone and groups pulled after sign-in.','A new phone opens on a fresh Home. Anyone arriving by a link lands in their seat instead. An empty phone also offers “Already play here? Sign in”, and signing in pulls every group.',['Fresh Home state','Foot control: Sign in, then your initial, then initial with a dot','Sign-in line on fresh Home','Pull groups after every sign-in; remove “Fetch my nights”']]]},
+{k:'demo',g:'Getting in',q:'What happens to the demo night on a phone?',rec:'example',o:[
+ ['example','Off, with “See an example night”','Opt-in from fresh Home.','The demo no longer seeds itself; it is one tap away as an example night.',['Stop seeding on devices; keep it for web and check:ui','An example-night entry on fresh Home']],
+ ['keep','Keep it automatic','As today.','Every phone starts with the demo group.'],
+ ['gone','Remove it from phones','No example at all.','Phones have no demo and no example night.',['Stop seeding on devices; keep it for web and check:ui']]]},
+{k:'nudge',g:'Getting in',q:'When is an invited player asked for an email?',rec:'dot',o:[
+ ['dot','Never required: a dot and one nudge','After the first settled night.','An invited player is in with one tap and no email. A dot on their initial and one nudge after their first settled night offer to keep the seat on any phone.',['Attach email to the anonymous account from You','The one-time nudge']],
+ ['claim','Required when claiming','No anonymous members.','Claiming a seat requires an email first.',['Email step inside the claim sheet'],'docs/player-identity.md recommends anonymous at activation.'],
+ ['never','Never asked','Only offered on You.','An invited player is never prompted for an email; the option sits on You.',['Attach email to the anonymous account from You']]]},
+{k:'paywall',g:'Getting in',q:'What does a new host meet before their first game?',rec:'P3',o:[
+ ['P1','P1 · The gate at Start','The handoff as drawn.','A new host meets the plan list on their first tap of Start.',['A store'],null],
+ ['P2','P2 · Example night, then the gate','See it first, pay to run it.','A new host can look at an example night, and meets the plan list on Start.',['A store','An example-night entry on fresh Home']],
+ ['P3','P3 · The first game is free','One host night with a new email account.','A new host’s first game is free: one host night comes with a new email account. The gate first appears on the second game.',['Server: grant one host_night at account creation','Gate 13 copy for someone who has already run a game','A store, by the second game'],'Bends “Free can never run a game” to “never a second game”.'],
+ ['P4','P4 · Free on this phone, pay to share','Local recording with no account.','Anyone records on their own phone for free; a plan unlocks sync, invites and watch links.',['Local-only nights that never reach the server','A paywall on sharing instead of on Start'],'Reverses “Free can never run a game”.'],
+ ['P5','P5 · Promo codes only','Today. A closed test.','Only people holding a promo code can host.']]},
+{k:'signin',g:'Getting in',q:'How does a person prove an email is theirs?',rec:'code',o:[
+ ['link','Email link only','Today.','Sign-in is a link in an email.'],
+ ['code','Six-digit code, link kept as a shortcut','Apple sign-in added at store launch.','Sign-in is a six-digit code typed into the app, with the link in the same mail as a shortcut. Sign in with Apple joins at store launch.',['Custom SMTP attached and the mail template applied','Code entry step in the sign-in sheet']],
+ ['social','Apple and Google first, email second','Needs a native build.','Sign-in leads with Apple and Google; email is the fallback.',['A native build (not Expo Go)','Apple and Google auth providers','Custom SMTP for the fallback']],
+ ['password','Email and password','','Sign-in is an email and a password.',['Password, reset and change flows']]]},
+{k:'links',g:'Getting in',q:'What kind of link is an invite or a watch link?',rec:'https',o:[
+ ['https','An https link with a landing page','Opens the app, or shows the store button and the code.','Invite and watch links are ordinary web links. Without the app they show the store button and the code to paste after installing.',['A hosted landing page','Universal / app links in the app config','“Got an invite code?” reads the clipboard']],
+ ['scheme','Keep pokerclub://','Works only where the app is installed.','Invite and watch links open only on a phone that already has the app.']]},
+{k:'invite',g:'Getting in',q:'How does an admin bring people in?',rec:'both',o:[
+ ['seat','One code per seat only','Today.','The admin sends each player their own code.'],
+ ['both','Per-seat codes plus one group link','Arrivals pick their name; seats with history wait for the admin.','The admin can post one link to the whole group. Each arrival picks their name from the unclaimed ones; a seat that carries history waits for the admin’s yes. Per-seat codes remain.',['Server: a group-wide invite token','Arrival screen: pick your name','Admin approval for seats with history']],
+ ['open','Group link, no approval','Fastest; anyone with the link can take any unclaimed seat.','One group link; whoever opens it takes any unclaimed name at once.',['Server: a group-wide invite token','Arrival screen: pick your name']]]},
+{k:'watcher',g:'Getting in',q:'A watcher wants to become a member. What can they do?',rec:'ask',o:[
+ ['ask','The watch screen names who to ask','No new flow.','A watcher is told who runs the game and to ask them for a place.',['One line at the foot of /watch']],
+ ['request','“Ask to join” sends a request','The admin matches it to a seat.','A watcher can ask to join; the admin approves and matches them to a name.',['Server: join requests','A request card for the admin']],
+ ['none','Nothing','As today.','A watcher has no path to membership from the app.']]},
+{k:'groups',g:'Groups',q:'How does a person move between groups?',rec:'G3',o:[
+ ['G1','G1 · Title switcher','Home is one group at a time.','Home shows one group at a time. Its title is the switcher.',['Persist the current group','Switcher sheet on Home’s title','A badge for a live game in another group']],
+ ['G2','G2 · Tiles, selector past three','The 2 December second pass.','Home shows every group as a tile up to three. From four, Home’s title becomes a selector between all groups and one.',['Group tiles on Home','Title selector from four groups','Sessions and My stats across all groups']],
+ ['G3','G3 · Home is you; a group is a place','No current group at any count.','Home has no current group. It shows your live games, then your groups, then Sessions and My stats across all of them. A group opens as its own page carrying your role there.',['Group tiles on Home','The group page: games, players, rules, exits','Sessions and My stats across all groups','Remove currentId from clubStore'],'The 2 December second pass drew a title selector past three.'],
+ ['G4','G4 · Group list is the root','Choose a group, then its home.','The app opens on the list of your groups; each has its own home.',['A root list screen','A home per group'],'docs/09-navigation.md: pushes at most two deep.'],
+ ['G5','G5 · Tab bar','Home · Groups · You.','A tab bar carries Home, Groups and You.',['A tab navigator','Rework of Tonight’s dock'],'Rev 18 has no tab bar.']]},
+{k:'past3',g:'Groups',q:'With four or more groups, what happens on Home?',rec:'tile',o:[
+ ['tile','The tiles gather into one that opens a list','Home keeps its meaning.','Past three groups the tiles gather into one, “Your groups”, which opens a list. A group with a live game is still pulled out above.',['Your groups list (push)']],
+ ['selector','Home’s title becomes a selector','All groups, or one.','Past three groups Home’s title selects between all groups and one group.',['Title selector from four groups']],
+ ['scroll','Keep adding tiles','Home just gets longer.','Every group stays a tile however many there are.']]},
+{k:'start',g:'Groups',q:'You admin two groups. Where does Start go?',rec:'o1',o:[
+ ['o1','One Start card; the group is O1’s first value','Defaults to the one you last hosted.','Start is one card on Home. When you admin more than one group, the group is the first value on O1’s game line, defaulting to the one you last hosted.',['Group value with Change on O1’s game line']],
+ ['sheet','Start asks which group first','A picker sheet.','Start opens a sheet asking which group when you admin more than one.',['A group picker sheet']],
+ ['inside','Start lives inside each group','No Start on Home.','There is no Start on Home; each group’s page has its own.',['Start card on the group page']]]},
+{k:'roles',g:'Roles and plan',q:'How does the app handle “you can’t do that here”?',rec:'R4',o:[
+ ['R1','R1 · Hide it','Today.','Actions a person cannot take are hidden, with no reason given.'],
+ ['R2','R2 · Show it, refuse on tap','','Every action is shown to everyone and explains itself when tapped.',['A refusal sheet per gated action']],
+ ['R3','R3 · Host mode and player mode','','The app has a host mode and a player mode.',['A mode switch and two Homes']],
+ ['R4','R4 · One Home; the reason in place','Hide what never applies; show what a plan or date blocks.','There is one Home for everyone. An action that can never apply is hidden; one blocked only by a plan or a date is shown with the reason as its second line. Each group tile says who runs it.',['Home’s primary slot from the priority table (5.2)','Role line on group tiles and the group page']]]},
+{k:'opener',g:'Roles and plan',q:'Who may open a game in a group?',rec:'admin',o:[
+ ['admin','The admin only','Today. A paying member is passed games.','Only a group’s admin opens a game there. A member with a plan can be passed one, and the group page tells them so.'],
+ ['hosts','The admin, and members the admin names','Co-hosts.','The admin can name members who may also open games, each on their own plan.',['Server: a book_host table and policies re-pointed at it','“Can open games” switch on a player']],
+ ['any','Any member whose plan allows it','','Any member whose plan allows it can open a game in the group.',['Server: session insert open to claimed members with a plan','Start card for members']]]},
+{k:'planvis',g:'Roles and plan',q:'Where is a person’s plan visible?',rec:'narrow',o:[
+ ['narrow','You, the gate, and the pass sheet','“Who can run a game” shows the consequence, not the tier.','A plan is printed in three places: You, the gate, and the pass sheet for the admin at the moment of passing.'],
+ ['rows','Also on player rows','Everyone sees everyone’s tier.','Each player’s tier is shown on the player list.',['Tier badge on player rows'],'Owner, 26 September: the tier is seen on the pass sheet and nowhere else.']]},
+{k:'dark',g:'Rules and exits',q:'The only admin’s plan lapses. What do members see?',rec:'takeover',o:[
+ ['takeover','They are told, and a member with a plan can take over','','If the admin cannot open a game, members are told, and a member with a plan is offered the group.',['Server: move book.host_user_id','A line on the group page','Take-over offer']],
+ ['told','They are told','No remedy in the app.','If the admin cannot open a game, members are told so on the group page.',['A line on the group page']],
+ ['nothing','Nothing','As today.','Members are not told when their admin cannot open a game.']]},
+{k:'leave',g:'Rules and exits',q:'Can a member leave with money outstanding?',rec:'settled',o:[
+ ['settled','No: leave once settled','One line says what is outstanding.','A member can leave a group once their balance there is settled.',['Server: leave_group()','Leave at the foot of the group page']],
+ ['anytime','Yes: the balance stays on the night','','A member can leave at any time; what they owe stays on the night.',['Server: leave_group()','Leave at the foot of the group page']]]},
+{k:'del',g:'Rules and exits',q:'An admin deletes a group others played in. What happens?',rec:'close',o:[
+ ['close','It closes and stays readable','Matches account deletion.','Deleting a group that others played in closes it and keeps it read-only for them.',['Server: delete_group() with the rules of 0024','Delete at the foot of the group page']],
+ ['all','It is deleted for everyone','','Deleting a group removes it for everyone.',['Server: delete_group()','Delete at the foot of the group page']]]},
+{k:'history',g:'Rules and exits',q:'Is Free’s “tonight, and the last three games” enforced?',rec:'enforce',o:[
+ ['enforce','Yes, on the server','','Free reads tonight and the last three games; older nights need Regular.',['Server: read limit for Free','A locked state on Sessions']],
+ ['drop','No: remove the line','History is free.','History is free on every plan; the “last three games” line is removed.',['Copy change on the plan list'],'Rev 18 01-product-logic § 4 names the limit.'],
+ ['later','Not yet','Keep the line, decide later.','Free’s history limit is stated and not yet enforced.']]}
+];
+const BYK=Object.fromEntries(D.map(d=>[d.k,d]));
+const escA=s=>esc(s).replace(/"/g,'&quot;');
+let M={c:{},n:{}};
+const LS='pc-model-v1';
+try{const t=JSON.parse(localStorage.getItem(LS)||'null');if(t&&t.c)M={c:t.c||{},n:t.n||{}};}catch(e){}
+const optOf=k=>{const d=BYK[k];return d.o.find(o=>o[0]===M.c[k])||null;};
+
+function drawPicks(){
+  document.querySelectorAll('.picks').forEach(box=>{
+    box.innerHTML=box.dataset.dec.split(',').map(k=>{const d=BYK[k];
+      return `<fieldset class="pick" id="pick-${k}"><legend><small>Your choice</small>${esc(d.q)}</legend><div class="opts">`+
+      d.o.map(o=>`<label class="opt"><input type="radio" name="d-${k}" id="d-${k}-${o[0]}" value="${escA(o[0])}"><span><b>${esc(o[1])} ${o[0]===d.rec?'<span class="tag pk">recommended</span>':''}</b>${o[2]?`<span class="s">${esc(o[2])}</span>`:''}</span></label>`).join('')+
+      `</div><div class="prow"><input type="text" id="n-${k}" data-note="${k}" placeholder="A note on this choice (optional)" aria-label="Note on: ${escA(d.q)}" maxlength="400"><button type="button" class="quiet" data-clear="${k}">Undecided</button></div></fieldset>`;}).join('');
+  });
+}
+function syncInputs(){
+  D.forEach(d=>{
+    d.o.forEach(o=>{const el=$(`d-${d.k}-${o[0]}`);if(el)el.checked=M.c[d.k]===o[0];});
+    const n=$('n-'+d.k);if(n&&document.activeElement!==n)n.value=M.n[d.k]||'';
+  });
+}
+function checks(){
+  const c=M.c,w=[];
+  const home=c.door==='E3'||c.door==='E4';
+  if(home&&c.demo==='keep')w.push('Home first assumes the demo no longer seeds itself. “Keep it automatic” puts the demo group back on every fresh Home.');
+  if(c.door==='E4'&&c.links==='scheme')w.push('E4’s invited-player path depends on links that survive an install. With pokerclub:// links, a player without the app is still stuck.');
+  if(c.invite&&c.invite!=='seat'&&c.links==='scheme')w.push('A group link is pasted into a chat and opened by people without the app. It needs https links to work.');
+  if(c.door==='E1'&&c.nudge&&c.nudge!=='claim')w.push('An account wall already takes an email from everyone, so the choice about when to ask an invited player has no effect.');
+  if(c.door==='E1'&&c.watcher!=='none'&&c.watcher)w.push('With an account wall, a watcher needs an email to open a watch link. That removes the no-sign-up watch link the pricing model calls the growth engine.');
+  if(c.door==='E0'&&c.demo&&c.demo!=='keep')w.push('Demo first and a demo that is off cannot both hold.');
+  if(c.paywall==='P1'||c.paywall==='P2')w.push('Until a store ships, this model has no way for a new host to start except a promo code.');
+  if(c.paywall==='P2'&&c.demo==='gone')w.push('P2 relies on the example night, and the demo choice removes it.');
+  if(c.paywall==='P3'&&c.nudge==='never'&&false)w.push('');
+  if(c.groups==='G1'&&c.past3)w.push('With a title switcher there are no group tiles on Home, so the four-or-more question does not apply.');
+  if(c.groups==='G3'&&c.past3==='selector')w.push('G3 with a title selector past three is G2. Pick one: either Home has no current group at any count, or it gains one at four.');
+  if(c.groups==='G2'&&c.past3==='tile')w.push('G2 with gathering tiles is G3 in all but name; the model will read as G3.');
+  if((c.groups==='G4'||c.groups==='G5')&&c.past3)w.push('With a group list or a tab, Home has no group tiles, so the four-or-more question does not apply.');
+  if(c.start==='inside'&&(c.groups==='G2'||c.groups==='G3'))w.push('Start only inside a group removes the Start card from Home: row 4 of the priority table goes, and a one-group host’s two taps become three.');
+  if(c.start&&c.start!=='inside'&&c.groups==='G4')w.push('With the group list as root, Start naturally lives inside each group; a Start on the list has no group to name.');
+  if(c.roles==='R3')w.push('Modes fail the person who is admin in one group and a member in another, which G2 and G3 put on one screen.');
+  if(c.opener==='any'&&c.dark&&c.dark!=='nothing')w.push('If any member with a plan can open a game, a lapsed admin no longer stops play. The dark-group choice then only matters for inviting and rules.');
+  if(c.opener&&c.opener!=='admin'&&c.roles==='R1')w.push('Hiding Start with no reason is harder to defend once some members can open games and others cannot.');
+  if(c.planvis==='rows'&&c.roles==='R4')w.push('R4 keeps the plan off other people’s rows; showing tiers on the player list contradicts it.');
+  if(c.dark==='takeover'&&c.opener==='hosts')w.push('With named co-hosts, a take-over offer is rarely needed: a co-host can already open the game.');
+  if(c.history==='drop'&&(c.paywall==='P1'||c.paywall==='P2'))w.push('If history is free and the first game is not, Regular’s only reason to exist is one host night a month.');
+  return w;
+}
+function drawModel(){
+  const done=D.filter(d=>optOf(d.k)).length;
+  $('modelCount').textContent=`${done} of ${D.length} decided`;
+  $('modelMeter').style.width=(100*done/D.length)+'%';
+  $('toTop').textContent=`Your model · ${done}/${D.length}`;
+  const groups=[...new Set(D.map(d=>d.g))];
+  $('modelOut').innerHTML=groups.map(g=>`<div class="box"><b>${esc(g)}</b><ul>`+D.filter(d=>d.g===g).map(d=>{const o=optOf(d.k);
+    return o?`<li>${esc(o[3])}${M.n[d.k]?`<em>Note: ${esc(M.n[d.k])}</em>`:''}<em><a href="#pick-${d.k}">${esc(o[1])}</a>${o[0]===d.rec?'':' · not the recommendation'}</em></li>`
+            :`<li class="und">Undecided: <a href="#pick-${d.k}">${esc(d.q)}</a></li>`;}).join('')+'</ul></div>').join('');
+  const w=checks();
+  $('modelChecks').innerHTML=w.length?`<div class="warn"><b>${w.length} thing${w.length>1?'s':''} in this set of choices pull against each other</b><ul>${w.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`
+    :(done?'<p class="note">No conflicts between the choices made so far.</p>':'');
+  const needs=[],deps=[];
+  D.forEach(d=>{const o=optOf(d.k);if(!o)return;(o[4]||[]).forEach(n=>{if(!needs.includes(n))needs.push(n);});if(o[5])deps.push(`${o[1]}: ${o[5]}`);});
+  const srv=needs.filter(n=>/^Server|^A store|SMTP|landing page|native build|auth providers/.test(n)),app=needs.filter(n=>!srv.includes(n));
+  $('modelNeeds').innerHTML=(deps.length?`<div class="rec"><b>Departs from something already decided or written</b><ul>${deps.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'')+
+    (needs.length?`<div class="fact" style="margin-top:14px"><b>What this model needs built</b><div class="mgrid"><div><b>Server and outside the app (${srv.length})</b><ul>${srv.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div><b>In the app (${app.length})</b><ul>${app.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div></div>`:'');
+}
+function modelText(){
+  const L=['The Poker Club: getting in, groups and roles. The chosen model',''];
+  [...new Set(D.map(d=>d.g))].forEach(g=>{L.push(g.toUpperCase());D.filter(d=>d.g===g).forEach(d=>{const o=optOf(d.k);
+    L.push(o?`- [${o[0]}] ${o[3]}${M.n[d.k]?` (Note: ${M.n[d.k]})`:''}`:`- UNDECIDED: ${d.q}`);});L.push('');});
+  const w=checks();if(w.length){L.push('CONFLICTS');w.forEach(x=>L.push('- '+x));L.push('');}
+  const needs=[];D.forEach(d=>{const o=optOf(d.k);o&&(o[4]||[]).forEach(n=>{if(!needs.includes(n))needs.push(n);});});
+  if(needs.length){L.push('NEEDS BUILT');needs.forEach(x=>L.push('- '+x));}
+  return L.join('\n');
+}
+// ---- saving: the artifact's database when it is there, this browser otherwise ----
+let ref=null,writing=false,dirty=false,lastSent='';
+const say=t=>{$('saveState').textContent=t;};
+async function push(){
+  try{localStorage.setItem(LS,JSON.stringify(M));}catch(e){}
+  if(!ref){say('Saved in this browser only');return;}
+  if(writing){dirty=true;return;}
+  writing=true;say('Saving…');
+  try{do{dirty=false;lastSent=JSON.stringify(M);await ref.set({c:M.c,n:M.n,decided:Object.keys(M.c).length,total:D.length,text:modelText()});}while(dirty);say('Saved');}
+  catch(e){say('Could not save; kept in this browser');}
+  writing=false;
+}
+let noteT=null;
+function changed(now){drawModel();clearTimeout(noteT);if(now)push();else noteT=setTimeout(push,900);}
+document.addEventListener('change',e=>{const t=e.target;if(t.name&&t.name.startsWith('d-')){M.c[t.name.slice(2)]=t.value;changed(true);}});
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.note;if(k){const v=e.target.value.trim();if(v)M.n[k]=v;else delete M.n[k];changed(false);}});
+document.addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.clear;if(k){delete M.c[k];syncInputs();changed(true);}});
+$('fillRec').addEventListener('click',()=>{D.forEach(d=>{if(!M.c[d.k])M.c[d.k]=d.rec;});syncInputs();changed(true);});
+$('clearAll').addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.sure){M={c:{},n:{}};delete b.dataset.sure;b.textContent='Clear all';syncInputs();changed(true);}else{b.dataset.sure='1';b.textContent='Really clear? Tap again';setTimeout(()=>{delete b.dataset.sure;b.textContent='Clear all';},4000);}});
+$('copyModel').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(modelText());b.textContent='Copied';}catch(x){b.textContent='Copy failed';}setTimeout(()=>{b.textContent='Copy the model as text';},1800);});
+drawPicks();syncInputs();drawModel();say('Saved in this browser only');
+(async()=>{
+  if(!window.claude||!window.claude.use)return;
+  let db=null;try{db=await window.claude.use('db');}catch(e){}
+  if(!db)return;
+  ref=db.doc('model/choices');say('Loading saved choices…');
+  const timer=setTimeout(()=>say('Saved choices can’t be reached yet'),10000);
+  let first=true;
+  ref.onSnapshot(snap=>{
+    if(!snap.metadata.fromCache)clearTimeout(timer);
+    if(snap.metadata.hasPendingWrites)return;
+    if(snap.exists){const d=snap.data()||{};const inc={c:Object.assign({},d.c||{}),n:Object.assign({},d.n||{})};
+      const s=JSON.stringify(inc);
+      if(s!==JSON.stringify(M)&&s!==lastSent&&!writing){M=inc;syncInputs();drawModel();try{localStorage.setItem(LS,s);}catch(e){}}
+      if(!snap.metadata.fromCache)say('Saved');
+    }else if(first&&!snap.metadata.fromCache){ if(Object.keys(M.c).length)push(); else say('Nothing chosen yet'); }
+    if(!snap.metadata.fromCache)first=false;
+  },()=>{clearTimeout(timer);ref=null;say('Saved in this browser only');});
+})();
 </script>
 </body>
 </html>
