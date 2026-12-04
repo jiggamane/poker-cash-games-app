@@ -34,3 +34,9 @@ watcher is gone from the axes, the matrix and the arrivals), and two questions
 replace the old watcher one: what an outsider's link opens, and who holds the
 switch. Not built: `/watch` by share link, `0005`'s share grants and *Share this
 night* are all still in the app.
+
+**Added 4 December, § 5.4:** whether a group needs a paid account behind it —
+the admin's, any member's, Full only, or a plan on the group — and what a lapse
+does. Recommends the admin holding a plan with Regular enough, a paying member
+able to step in, and a lapse stopping new games and nothing else. Two more
+questions (twenty-one in all).
