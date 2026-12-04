@@ -40,3 +40,8 @@ the admin's, any member's, Full only, or a plan on the group — and what a laps
 does. Recommends the admin holding a plan with Regular enough, a paying member
 able to step in, and a lapse stopping new games and nothing else. Two more
 questions (twenty-one in all).
+
+**Decided on the page, owner, 4 December:** a group is archived, never deleted
+for everyone; each member then removes it for themselves. The delete question
+is replaced by two: what still works in an archived group, and how far one
+member's delete reaches (twenty-two questions in all). Not built.
