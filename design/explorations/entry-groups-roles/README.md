@@ -72,3 +72,27 @@ Start goes with two groups, drawn. Twenty-nine questions.
 sorts every question into needs you / picked, not final / final. A pick becomes
 final only when the owner ticks *Final* on it; the owner's own decisions are
 final already. The old § 10 decisions table is gone in favour of the board.
+
+## 6 December — picks and notes applied; the page folds what is final
+
+Read from the page's database: 8 questions final (blank, groups, invite, links,
+outsider, past3, paywall P3, signin), 4 picked and not final (door, demo, nudge,
+start), the rest open.
+
+- **A final question shrinks to the line chosen and the comparison above it is
+  folded away** behind *Show it*, so settled parts are not re-read. Open
+  questions gained *Take the recommendation*.
+- **Every note is answered under the note itself** (`REPLY` in the script, keyed
+  to the note's opening words; a note changed or added since reads *Not read
+  yet*, and the board counts those).
+- **New, from the note on groups: 4.2 Inside a group** — what a group holds and
+  who sees it, three layouts for its page (H1 long page, H2 segments, H3 front
+  page with doors, recommended), the People list with roles. Three questions:
+  `gpage`, `gpeople`, `gmember`.
+- **New, from the note on `newname`: 3.6b** — each option followed on both
+  phones, with the duplicate-name and forwarded-link cases. The recommendation
+  stays *wait*: its queue is the one the final one-link choice already needs.
+- The six findings and the first recommended direction are background now,
+  folded in the Summary.
+
+32 questions. Wireframe strings are drafts, as before.
