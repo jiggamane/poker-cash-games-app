@@ -148,6 +148,17 @@ fieldset.pick[data-st="final"]{border-color:var(--accent);box-shadow:inset 5px 0
 fieldset.pick[data-st="open"] legend small{color:var(--pick)}
 fieldset.pick[data-st="picked"] legend small{color:var(--muted)}
 fieldset.pick[data-st="final"] legend small{color:var(--accent)}
+[hidden]{display:none!important}
+fieldset.pick[data-st="final"] .opt:not(:has(input:checked)){display:none}
+fieldset.pick[data-st="final"] [data-clear],fieldset.pick[data-st="final"] input[type=text]:placeholder-shown,fieldset.pick:not([data-st="open"]) [data-rec]{display:none}
+fieldset.pick[data-st="final"]{padding:10px 14px 12px;gap:6px}
+.ans{margin:0;font:400 13.5px/1.45 var(--body);border-left:3px solid var(--accent);padding:2px 0 2px 10px;color:var(--ink)}
+.ans.new{border-left-color:var(--pick)}
+.ans b{font-weight:600}
+.foldbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font:500 12px var(--mono);letter-spacing:.03em;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}
+h3.done{color:var(--muted);font-size:15px;margin-bottom:0}
+details.bg>summary{cursor:pointer;font:600 15px var(--display);padding:6px 0}
+details.bg[open]>summary{margin-bottom:12px}
 label.fin{display:inline-flex;gap:6px;align-items:center;font:500 13px var(--mono);border:1px solid var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer;white-space:nowrap}
 label.fin:has(input:checked){background:var(--accent);border-color:var(--accent);color:var(--paper)}
 label.fin:has(input:disabled){opacity:.4;cursor:default}
@@ -183,7 +194,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
 
 <section id="status">
   <h2>Where this stands</h2>
-  <p>Three states, and every question on the page is in exactly one. A question is <b>final</b> only when you tick <i>Final</i> on it; until then a pick is a pick and can still move. What you decided in comments and messages is final already and has no box.</p>
+  <p><b>Work down the first box and you are done.</b> Each line there jumps to its question; pick, or tap <i>Take the recommendation</i>, then tick <i>Final</i>. A question you mark final shrinks to the one line you chose and the comparison above it folds away, so the page gets shorter as you go and nothing settled asks to be read again. Where you left a note, the answer to it now sits under the note.</p>
   <div class="legend"><span><i class="o"></i>Needs your pick</span><span><i class="p"></i>Picked, not final</span><span><i class="f"></i>Final</span></div>
   <div id="board"></div>
   <div class="prow"><button type="button" id="finalAll">Mark everything picked as final</button><span class="note" id="boardNote"></span></div>
@@ -200,6 +211,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
       <li><b>Payments and their tracking are hidden for now.</b> Who pays whom, marking transfers and what is left to move need more work and leave the app at this stage. So nothing on this page may depend on knowing that a balance is settled.</li>
     </ol>
   </div>
+  <details class="bg"><summary>Background: the six findings and the direction first recommended</summary>
   <div class="grid">
     <div class="box"><span class="num">FINDING 1</span><b>"User type" is four separate things</b><p>Identity belongs to the phone, standing belongs to a group, the recorder belongs to a night, the plan belongs to the person. One person is routinely admin here, member there, watching tonight, on Regular. Any design built on "host mode / player mode" breaks on that person.</p></div>
     <div class="box"><span class="num">FINDING 2</span><b>A new host meets the paywall before the product</b><p>Free can never open a game, a group needs a plan and an email account on the server, and there is no store. So the commonest arrival, a host with a fresh install, has no working path today except a promo code. This is the largest gap on the page.</p></div>
@@ -218,6 +230,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
       <li><b>Role and plan:</b> one Home for everybody. The primary slot is decided by a single priority table (section 5). Role is printed on the object it belongs to. Nobody outside a group sees anything of it. The plan is printed in two places only: You, and the gate.</li>
     </ul>
   </div>
+</details>
 </section>
 
 <section id="model">
@@ -409,7 +422,22 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
     <tr><td><b>The group's link</b>, and their name is not listed</td><td>A field for their name</td><td>Per your choice: in at once as a new player, or waiting for the admin.</td></tr>
   </table></div>
   <p>So the admin has one thing to share, and the individual link is a variation the app produces when the admin taps a particular player. One format, one landing page, one QR on the group page. The ten-character code survives as what the landing page shows for pasting after an install.</p>
-  <div class="picks" data-dec="links,invite,newname,outsider"></div>
+  <div class="picks" data-dec="links,invite,outsider"></div>
+
+  <h3 id="newname">3.6b A name that is not on the list: how each option works</h3>
+  <p>From your note: more detail on the mechanics. Dana is new. She opens the group's link, sees the names nobody has claimed, and hers is not among them. Three ways it can go, each followed on both phones.</p>
+  <figure class="strip" id="wfNewname"></figure>
+  <div class="tw"><table>
+    <tr><th>Step</th><th>She types it and is in</th><th>She types it and waits</th><th>The admin adds names first</th></tr>
+    <tr><td><b>Dana's phone</b></td><td>"I'm not on the list" under the names, then a field. She types <i>Dana</i> and lands on the group's page as a member.</td><td>The same field. Then one screen: <i>Waiting for Marek</i>. She sees the group's name and nothing else until he answers.</td><td>No field. The page says to ask Marek to add her. When he has, she opens the link again and her name is in the list.</td></tr>
+    <tr><td><b>Marek's phone</b></td><td>Nothing to do. A line on the group page: <i>Dana joined by the link</i>.</td><td>A card on Home, on the group page, and on Tonight if he is recording: <i>Dana wants to join</i>. Three answers: add her as a new player, say she is one of the existing names, or decline.</td><td>He types her name in People, or seats her at the table, which already creates the name.</td></tr>
+    <tr><td><b>A near-duplicate</b> (<i>Dan</i>, and there is a <i>Daniel</i>)</td><td>The app can only ask her "Is this you?" before creating it. If she says no, the group has two rows and one of them has the history.</td><td>Marek's second answer handles it: "She is Daniel" attaches her to the existing name and its nights.</td><td>Cannot happen: only Marek creates names.</td></tr>
+    <tr><td><b>The link is forwarded</b> to someone outside</td><td>They are a member. With members seeing every game, they read all of it. Marek has to notice and remove them.</td><td>A request Marek does not recognise. He declines; they have seen nothing.</td><td>They see a list of first names and can go no further.</td></tr>
+    <tr><td><b>At the table</b>, phones out</td><td>Instant.</td><td>One tap from Marek, who is holding the phone that records.</td><td>Marek seats her first, as he does today, then she scans the QR and taps her name. No waiting state at all.</td></tr>
+    <tr><td><b>What the server needs</b></td><td>Player insert from the link.</td><td>A request queue. The one link you made final already needs it, for seats with history; a new name is a second kind of entry in the same queue.</td><td>Nothing beyond the group link.</td></tr>
+  </table></div>
+  <p>The recommendation stays <b>wait</b>, for a reason that was not on the page before: its queue is not extra work. Seats with history already wait for the admin under the one-link choice, so the card, the three answers and the server table exist either way. "In at once" is the only option of the three under which a forwarded link exposes the group's money, which the no-outsiders decision ruled out. "Admin adds first" is the simplest and is honest about the table case; it fails only when Marek shares the link ahead of game night with people he has not typed in yet.</p>
+  <div class="picks" data-dec="newname"></div>
 </section>
 
 <section id="groups">
@@ -434,11 +462,43 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
     </ol>
   </div>
   <p>What this departs from: the second pass of the exploration, on the title selector past three, and the plan's § 3.3 title switcher. It needs no stored "current group", which also retires the bug where the selection is lost on restart. The filter that Sessions and My stats share stays a filter on those two screens and stops pretending to be a place.</p>
+  <div class="picks" data-dec="groups,past3"></div>
+
+  <h3 id="group-page">4.2 Inside a group: what the page holds</h3>
+  <p>From your note on the choice above: once a person picks a group, its sessions, settings, player list, and users and roles have to be there. G3 calls the group "a place"; this is the inside of it. Six things belong to a group, and who sees each is already settled by your decisions or waits on a question in section 7.</p>
+  <div class="tw"><table>
+    <tr><th>Belongs to the group</th><th>The admin</th><th>A member</th><th>Rests on</th></tr>
+    <tr><td><b>Games</b>: the live one, and past sessions</td><td>All of them</td><td>All, or only those they played</td><td>The admin's "see games they didn't play" setting · decided</td></tr>
+    <tr><td><b>Standings</b> for this group</td><td>From every game</td><td>From the games they can see</td><td>Section 7, the "what do they see of the others" question</td></tr>
+    <tr><td><b>People</b>: every name, and whether somebody has claimed it</td><td>Adds, renames, invites, approves requests</td><td>Reads the list</td><td>Section 3.6b</td></tr>
+    <tr><td><b>Roles and rights</b>: who runs it, who can host, who sees what</td><td>Sets them, for everyone and per person</td><td>Sees who runs it and who can host, so they know whom to ask</td><td>Section 7's structure question</td></tr>
+    <tr><td><b>Rules</b>: money rules, the usual buy-in, currency, the group's name</td><td>Edits</td><td>Reads, or does not see them</td><td>New question below</td></tr>
+    <tr><td><b>The group's state</b>: the invite link and QR, the plan notice, archive, leave</td><td>Invite, archive, hand over</td><td>The notice with its date; leave</td><td>Section 6 · decided in part</td></tr>
+  </table></div>
+  <p>Three ways to lay that out. The first two are drawn for the admin; the third for the admin and for a member, because its point is that the two are the same page.</p>
+  <figure class="strip" id="wfGroupPage"></figure>
+  <div class="tw"><table>
+    <tr><th>Layout</th><th class="c">Last game in one tap</th><th class="c">A member's page is not a stripped admin page</th><th class="c">Uses screens that exist</th><th class="c">Room for requests and the plan notice</th><th class="c">Follows the push / sheet rules</th><th>Verdict</th></tr>
+    <tr><td><b>H1 · One long page</b></td><td class="c g g2">●</td><td class="c g g1">◐</td><td class="c g g0">○</td><td class="c g g1">◐</td><td class="c g g2">●</td><td>Everything inline: games, then people, then rules, then rights. Honest and flat. Nine players and fourteen games make it four screens tall, and the rights block is at the bottom of it.</td></tr>
+    <tr><td><b>H2 · Three segments</b> (Games · People · Settings)</td><td class="c g g2">●</td><td class="c g g0">○</td><td class="c g g0">○</td><td class="c g g1">◐</td><td class="c g g1">◐</td><td>Tidy for the admin. A member gets a Settings segment with almost nothing in it, and rev 18 has no segmented page anywhere, so it is a new pattern to draw and to teach.</td></tr>
+    <tr class="pick"><td><b>H3 · A front page with doors</b></td><td class="c g g2">●</td><td class="c g g2">●</td><td class="c g g2">●</td><td class="c g g2">●</td><td class="c g g2">●</td><td><span class="tag pk">recommended</span> The page shows the top of each thing and a row opens the rest: Sessions already filtered to this group, the player list that exists today, the money rules that exist today. A member sees the same page with fewer rows.</td></tr>
+  </table></div>
+  <div class="rec"><b>H3 in four rules</b>
+    <ol>
+      <li><b>The top is tonight.</b> A live game is the first card. Under it, Start, for whoever may start here. Under that, anything waiting for the admin: a request to join, the plan notice.</li>
+      <li><b>Games show the last three, then a door.</b> "All 14 games" opens Sessions filtered to this group, which is the screen and the filter that exist. Standings is a row beside it.</li>
+      <li><b>People is one row that opens one list.</b> Every name, with what it is at the right: <i>runs it</i>, <i>can host</i>, <i>member</i>, <i>not claimed yet</i>. Tapping a person is where the admin sets that person's rights; a member tapping the same row gets the player card they get today.</li>
+      <li><b>Settings are rows that open sheets.</b> Money rules, "Members can", the group's name. Each ends in a Save, so each is a sheet by the navigation spec. Archive and leave sit at the foot, apart.</li>
+    </ol>
+  </div>
+  <p>One honest cost: a past game older than the last three is Home, group, all games, night. That is one push more than rev 18 likes. The alternative is listing every game on the group page, which is H1.</p>
+  <div class="picks" data-dec="gpage,gpeople,gmember"></div>
+
   <h3 id="start-ui">Where Start goes when you run two groups, drawn</h3>
   <p>From your note: not sure yet, and you want to see it. Andro runs Thursday game and Office game. With one group none of this appears: the card names the group and opens the table.</p>
   <figure class="strip" id="wfStart"></figure>
   <p class="note">The first two frames are one option: Home stays a single tap, and the group is changed on the table screen only when the default is wrong. The third asks every time. The fourth takes Start off Home, so a one-group host goes Home, group, Start.</p>
-  <div class="picks" data-dec="groups,past3,start"></div>
+  <div class="picks" data-dec="start"></div>
 </section>
 
 <section id="roles">
@@ -696,6 +756,20 @@ document.getElementById('wfStart').innerHTML=[
  {cap:'2 · A sheet asks first',note:'One more tap, every time.',tt:'Start a session',items:[{b:'Which game?'},{c:'live',b:'Thursday game',s:'last hosted 28 Nov'},{b:'Office game',s:'last hosted 12 Nov'},{c:'cta',b:'Continue'}],foot:['✕']},
  {cap:'3 · Start lives in each group',note:'No Start on Home.',eye:'You run it',tt:'Thursday game',items:[{c:'cta',b:'Start a session'},{b:'Games',s:'14'},{b:'Players',s:'9'},{b:'Money rules'}],foot:['‹ Back']}
 ].map(fig).join('');
+document.getElementById('wfNewname').innerHTML=[
+ {cap:'The link, name missing',note:'The same first screen under all three options.',eye:'Thursday game',tt:'Which one is you?',items:[{tiles:[{b:'Ivo'},{b:'Petr'},{b:'Zuzka'},{b:'Karel'}]},{c:'new',b:'I\'m not on the list'}],foot:['✕']},
+ {cap:'Wait · Dana',note:'Nothing of the group until Marek answers.',eye:'Thursday game',tt:'Waiting for Marek',items:[{b:'You asked to join as Dana'},{ln:'He gets one tap. You\'ll land in the group when he answers.'}],foot:['✕']},
+ {cap:'Wait · Marek',note:'The same card carries a seat with history.',eye:'You run it',tt:'Thursday game',items:[{c:'new',b:'Dana wants to join',s:'by the group link'},{c:'cta',b:'Add her as a new player'},{b:'She is one of these names…'},{ln:'Decline'}],foot:['‹ Back']},
+ {cap:'Admin adds first · Dana',note:'No field, no queue.',eye:'Thursday game',tt:'Which one is you?',items:[{tiles:[{b:'Ivo'},{b:'Petr'},{b:'Zuzka'},{b:'Karel'}]},{c:'gate',b:'Not here?',s:'Ask Marek to add your name'}],foot:['✕']}
+].map(fig).join('');
+document.getElementById('wfGroupPage').innerHTML=[
+ {cap:'H1 · One long page',note:'Everything inline. Rights are four screens down.',eye:'You run it',tt:'Thursday game',items:[{c:'cta',b:'Start a session'},{b:'28 Nov',s:'7 played'},{b:'21 Nov',s:'6 played'},{ln:'…12 more games'},{b:'Marek',s:'runs it'},{b:'Lena',s:'can host'},{ln:'…7 more people, then rules, then rights'}],foot:['‹ Back']},
+ {cap:'H2 · Three segments',note:'A new pattern; rev 18 has none.',eye:'You run it',tt:'Thursday game',items:[{tiles:[{b:'Games'},{b:'People'},{b:'Settings'}]},{c:'cta',b:'Start a session'},{b:'28 Nov',s:'7 played'},{b:'21 Nov',s:'6 played'},{b:'14 Nov',s:'8 played'}],foot:['‹ Back']},
+ {cap:'H3 · Front page, admin',note:'Recommended. The top of each thing, and a door.',eye:'You run it',tt:'Thursday game',items:[{c:'cta',b:'Start a session'},{c:'new',b:'Dana wants to join'},{b:'28 Nov',s:'7 played'},{b:'21 Nov',s:'6 played'},{tiles:[{b:'All 14 games'},{b:'Standings'}]},{b:'People',s:'9 · 2 not claimed'},{b:'Members can',s:'see all games'},{b:'Money rules'},{ln:'Archive this group'}],foot:['‹ Back','Invite']},
+ {cap:'H3 · The same page, member',note:'Fewer rows, same places.',eye:'You play here',tt:'Thursday game',items:[{c:'live',b:'7 at the table',s:'Marek is recording'},{b:'28 Nov',s:'you played'},{b:'21 Nov',s:'you played'},{tiles:[{b:'All 14 games'},{b:'Standings'}]},{b:'People',s:'9'},{b:'Money rules',s:'set by Marek'},{ln:'Leave this group'}],foot:['‹ Back']},
+ {cap:'People · one list',note:'Names and accounts together; the right says which.',eye:'Thursday game',tt:'People',items:[{b:'Marek',s:'runs it'},{b:'Lena',s:'can host'},{b:'Andro',s:'member'},{b:'Petr',s:'not claimed yet'},{c:'new',b:'Add a name'}],foot:['‹ Back','Invite']},
+ {cap:'A person, as the admin sees her',note:'Where per-person rights are set.',eye:'Thursday game · member',tt:'Lena',items:[{b:'12 games here',s:'her card'},{c:'new',b:'Can host games',s:'on · the group says off'},{b:'Sees games she didn\'t play',s:'as the group'},{ln:'Hand the group to Lena'}],foot:['✕']}
+].map(fig).join('');
 document.getElementById('wfRights').innerHTML=[
  {cap:'M2 · Three roles',note:'One pick per person. Seeing and hosting travel together.',eye:'The group · players',tt:'Lena',items:[{b:'Role'},{c:'gate',b:'Member'},{c:'live',b:'Host',s:'opens games · sees everything'},{c:'gate',b:'Admin',s:'hand the group over'}],foot:['‹ Back']},
  {cap:'M3 · The group page',note:'Recommended. Two switches, each with its exceptions.',eye:'You run it',tt:'Thursday game',items:[{b:'Players',s:'9'},{b:'MEMBERS CAN'},{c:'live',b:'See games they didn\'t play · On',s:'everyone'},{c:'gate',b:'Host games · Off',s:'except Lena, Ivo'},{b:'Money rules'},{ln:'Archive group'}],foot:['‹ Back']},
@@ -817,6 +891,16 @@ const D=[
  ['tile','The tiles gather into one that opens a list','Home keeps its meaning.','Past three groups the tiles gather into one, “Your groups”, which opens a list. A group with a live game is still pulled out above.',['Your groups list (push)']],
  ['selector','Home’s title becomes a selector','All groups, or one.','Past three groups Home’s title selects between all groups and one group.',['Title selector from four groups']],
  ['scroll','Keep adding tiles','Home just gets longer.','Every group stays a tile however many there are.']]},
+{k:'gpage',g:'Groups',q:'A person opens a group. How is its page laid out?',rec:'H3',o:[
+ ['H1','H1 · One long page','Games, people, rules and rights inline.','A group’s page lists everything it holds inline: its games, its people, its rules and its rights.',['Group page: full game list and people list inline']],
+ ['H2','H2 · Three segments','Games · People · Settings.','A group’s page has three segments: Games, People and Settings.',['A segmented page: a new pattern for the handoff','Group page: three segment bodies']],
+ ['H3','H3 · A front page with doors','The top of each thing; rows open the rest.','A group’s page shows tonight, the last three games and anything waiting, and a row opens each of the rest: all games, standings, people, rules.',['Group page: front page with tonight, last three games, waiting cards','Sessions and Standings opened already filtered to one group']]]},
+{k:'gpeople',g:'Groups',q:'Players and users: one list or two?',rec:'one',o:[
+ ['one','One list: People','Every name, with what it is: runs it, can host, member, not claimed yet.','A group has one People list. Every name is on it, and the row says whether it runs the group, can host, is a member, or has not been claimed.',['People list: a state on every row','A person’s page carries their rights, for the admin']],
+ ['two','Two lists: Players and Members','Names on the ledger apart from the accounts behind them.','A group lists its players and its members separately: names on the ledger in one, accounts and their rights in the other.',['A Members screen beside the player list']]]},
+{k:'gmember',g:'Groups',q:'What does a member see of the group’s rules and settings?',rec:'read',o:[
+ ['read','The rules, read-only','Money rules and who can host are readable; nothing is editable.','A member reads the group’s money rules and sees who runs it and who can host, and can change none of it.',['Read-only state for money rules']],
+ ['slim','Games and people only','Rules and settings are the admin’s screen.','A member sees a group’s games and people. Its rules and settings are shown to the admin alone.']]},
 {k:'start',g:'Groups',q:'You admin two groups. Where does Start go?',rec:'o1',o:[
  ['o1','One Start card; the group is O1’s first value','Defaults to the one you last hosted.','Start is one card on Home. When you admin more than one group, the group is the first value on O1’s game line, defaulting to the one you last hosted.',['Group value with Change on O1’s game line']],
  ['sheet','Start asks which group first','A picker sheet.','Start opens a sheet asking which group when you admin more than one.',['A group picker sheet']],
@@ -890,6 +974,27 @@ const DECIDED=[
  'A member deletes an archived group for their own account, on every device. The others keep it until they do the same.',
  'Payments and their tracking are hidden from the app for now.'];
 const DNEEDS=['Server: block session insert for a dark group','A paused state on the group’s tile and page','Retire share links: server (0005 share_token, share_grant) and “Share this night”','Server: archive_group()','Server: forget_group() for the caller','Archive at the foot of the group page','Archived groups shown apart on Home','Hide payments: who pays whom, marking transfers, left to move'];
+// What each note asked and what was done about it. Keyed to the exact text, so a
+// note that has changed since shows as not yet read rather than as answered.
+const REPLY={
+ demo:['lets rather research into not using demo results','<a href="#demo">3.2b</a> compares exactly that against slides and an example night. Placeholders on the real screens, holding no scores, is the option you picked here. Tick Final if it stands.'],
+ door:['i\'d like to research demo options','Three parts, all done. Demo options: <a href="#demo">3.2b</a>. Asking a blank arrival what they are here for, two options and the plans: <a href="#blank">3.2a</a>, which you picked and marked final. Link routing and sign-in in the footer are this pick, E4. Nothing in the note is still open; tick Final if E4 stands.'],
+ groups:['however theere should be group settings','New: <a href="#group-page">4.2 Inside a group</a> lists what a group holds and who sees it, draws three layouts for its page and the People list with roles, and asks three questions.'],
+ invite:['so the group link should be the go-to solution','<a href="#one-link">3.6a</a>: there is a more universal way, one link that carries a seat when the admin taps a player. It is the pick you made final.'],
+ newname:['i need more details on the mechanics','New: <a href="#newname">3.6b</a>, just above, follows each option on both phones, step by step, with the duplicate-name and forwarded-link cases.'],
+ signin:['but apple and gmail are good options','Applied. Apple and Google sit above the email code in the pick you made final.'],
+ start:['not fully sure about that yet','Drawn: four frames under <a href="#start-ui">Where Start goes</a>. Your pick is the first two. Tick Final if it holds now you have seen it.']};
+const answered=k=>M.n[k]&&REPLY[k]&&M.n[k].toLowerCase().startsWith(REPLY[k][0]);
+function buildFolds(){
+  document.querySelectorAll('.picks').forEach(box=>{const els=[];let p=box.previousElementSibling;
+    while(p&&p.tagName!=='H2'&&!p.classList.contains('picks')&&!p.classList.contains('foldbar')){els.push(p);p=p.previousElementSibling;}
+    const bar=document.createElement('div');bar.className='foldbar';bar.hidden=true;box.before(bar);box._fold={els,bar,show:false};});
+}
+function drawFolds(){
+  document.querySelectorAll('.picks').forEach(box=>{const f=box._fold;if(!f)return;const all=box.dataset.dec.split(',').every(k=>stOf(k)==='final');
+    f.els.forEach(e=>{if(e.tagName==='H3')e.classList.toggle('done',all);else e.hidden=all&&!f.show;});
+    f.bar.hidden=!all;if(all)f.bar.innerHTML=`<span>Final. The comparison behind ${box.dataset.dec.includes(',')?'these':'this'} is folded away.</span><button type="button" class="quiet" data-fold="1">${f.show?'Fold it again':'Show it'}</button>`;});
+}
 const BYK=Object.fromEntries(D.map(d=>[d.k,d]));
 const escA=s=>esc(s).replace(/"/g,'&quot;');
 let M={c:{},n:{},f:{}};
@@ -904,7 +1009,7 @@ function drawPicks(){
     box.innerHTML=box.dataset.dec.split(',').map(k=>{const d=BYK[k];
       return `<fieldset class="pick" id="pick-${k}"><legend><small id="st-${k}">Needs your pick</small>${esc(d.q)}</legend><div class="opts">`+
       d.o.map(o=>`<label class="opt"><input type="radio" name="d-${k}" id="d-${k}-${o[0]}" value="${escA(o[0])}"><span><b>${esc(o[1])} ${o[0]===d.rec?'<span class="tag pk">recommended</span>':''}</b>${o[2]?`<span class="s">${esc(o[2])}</span>`:''}</span></label>`).join('')+
-      `</div><div class="prow"><input type="text" id="n-${k}" data-note="${k}" placeholder="A note on this choice (optional)" aria-label="Note on: ${escA(d.q)}" maxlength="400"><label class="fin"><input type="checkbox" id="f-${k}" data-final="${k}"> Final</label><button type="button" class="quiet" data-clear="${k}">Undo pick</button></div></fieldset>`;}).join('');
+      `</div><div class="prow"><input type="text" id="n-${k}" data-note="${k}" placeholder="A note on this choice (optional)" aria-label="Note on: ${escA(d.q)}" maxlength="400"><label class="fin"><input type="checkbox" id="f-${k}" data-final="${k}"> Final</label><button type="button" class="quiet" data-rec="${k}">Take the recommendation</button><button type="button" class="quiet" data-clear="${k}">Undo pick</button></div><p class="ans" id="a-${k}" hidden></p></fieldset>`;}).join('');
   });
 }
 function syncInputs(){
@@ -912,7 +1017,9 @@ function syncInputs(){
     const st=stOf(d.k),fs=$('pick-'+d.k);if(fs){fs.dataset.st=st;$('st-'+d.k).textContent=STW[st];const cb=$('f-'+d.k);cb.checked=st==='final';cb.disabled=st==='open';}
     d.o.forEach(o=>{const el=$(`d-${d.k}-${o[0]}`);if(el)el.checked=M.c[d.k]===o[0];});
     const n=$('n-'+d.k);if(n&&document.activeElement!==n)n.value=M.n[d.k]||'';
+    const a=$('a-'+d.k);if(a){a.hidden=!M.n[d.k];if(M.n[d.k]){const ok=answered(d.k);a.classList.toggle('new',!ok);a.innerHTML=ok?'<b>Your note, answered.</b> '+REPLY[d.k][1]:'<b>Not read yet.</b> This note is saved. Ask Claude to read the notes and it will be answered here.';}}
   });
+  drawFolds();
 }
 function checks(){
   const c=M.c,w=[];
@@ -956,6 +1063,8 @@ function checks(){
   if(c.hostplan==='admin')w.push('Full covering the group’s hosts makes Full a group plan in practice. A Regular admin’s hosts would still need their own.');
   if(c.unseen&&c.history==='enforce')w.push('Two different things now hide a game from a member: the admin’s setting and Free’s history limit. Sessions has to tell them apart.');
   if(c.rdefault==='closed'&&(c.groups==='G2'||c.groups==='G3'))w.push('With own-games-only as the default, a live card on Home appears only for people seated tonight. The others see nothing running.');
+  if(c.gpage==='H2'&&c.gmember==='slim')w.push('With three segments and settings hidden from members, a member’s page has a segment that is empty or missing.');
+  if(c.gpeople==='two'&&c.rmodel==='M3')w.push('Per-person rights live on a person. With two lists, the admin sets Lena’s rights in Members and reads her games in Players.');
   if(c.leave==='settled')w.push('“Leave once settled” needs the app to know what is settled. Payments tracking is hidden for now, so this rule cannot be checked.');
   return w;
 }
@@ -993,7 +1102,8 @@ function drawBoard(){
      ALSO.map(a=>`<li>${esc(a[0])}<small>${esc(a[1])}</small></li>`).join('')+`</ul></div>`+
    `<div class="box"><h3>Picked, not final <span>${by.picked.length}</span></h3>${by.picked.length?`<ul>${by.picked.map(li).join('')}</ul>`:'<p class="note">Nothing waiting to be confirmed.</p>'}</div>`+
    `<div class="box done"><h3>Final <span>${by.final.length+DECIDED.length}</span></h3><ul>${DECIDED.map(x=>`<li>${esc(x)}<small>decided by you, 4 December</small></li>`).join('')}${by.final.map(li).join('')}</ul></div>`;
-  $('boardNote').textContent=by.picked.length?`${by.picked.length} picked and waiting for “Final”.`:'';
+  const unread=D.filter(d=>M.n[d.k]&&!answered(d.k)).length;
+  $('boardNote').textContent=(by.picked.length?`${by.picked.length} picked and waiting for “Final”. `:'')+(unread?`${unread} note${unread>1?'s':''} not read yet.`:'');
   document.querySelectorAll('nav a').forEach(a=>{const sec=document.querySelector(a.getAttribute('href'));if(!sec||sec.id==='status'||sec.id==='your-model')return;
     const n=[...sec.querySelectorAll('fieldset.pick')].filter(f=>f.dataset.st==='open').length;let em=a.querySelector('em');
     if(n){if(!em){em=document.createElement('em');a.appendChild(em);}em.textContent=' · '+n+' open';}else if(em)em.remove();});
@@ -1024,12 +1134,14 @@ function changed(now){drawModel();clearTimeout(noteT);if(now)push();else noteT=s
 document.addEventListener('change',e=>{const t=e.target;if(t.name&&t.name.startsWith('d-')){M.c[t.name.slice(2)]=t.value;delete M.f[t.name.slice(2)];syncInputs();changed(true);}
   const fk=t.dataset&&t.dataset.final;if(fk){if(t.checked&&optOf(fk))M.f[fk]=true;else delete M.f[fk];syncInputs();changed(true);}});
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.note;if(k){const v=e.target.value.trim();if(v)M.n[k]=v;else delete M.n[k];changed(false);}});
-document.addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.clear;if(k){delete M.c[k];delete M.f[k];syncInputs();changed(true);}});
+document.addEventListener('click',e=>{const ds=e.target.dataset||{};const k=ds.clear;if(k){delete M.c[k];delete M.f[k];syncInputs();changed(true);}
+  if(ds.rec){M.c[ds.rec]=BYK[ds.rec].rec;delete M.f[ds.rec];syncInputs();changed(true);}
+  if(ds.fold){const box=e.target.closest('.foldbar').nextElementSibling;box._fold.show=!box._fold.show;drawFolds();}});
 $('finalAll').addEventListener('click',()=>{D.forEach(d=>{if(optOf(d.k))M.f[d.k]=true;});syncInputs();changed(true);});
 $('fillRec').addEventListener('click',()=>{D.forEach(d=>{if(!M.c[d.k])M.c[d.k]=d.rec;});syncInputs();changed(true);});
 $('clearAll').addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.sure){M={c:{},n:{},f:{}};delete b.dataset.sure;b.textContent='Clear all';syncInputs();changed(true);}else{b.dataset.sure='1';b.textContent='Really clear? Tap again';setTimeout(()=>{delete b.dataset.sure;b.textContent='Clear all';},4000);}});
 $('copyModel').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(modelText());b.textContent='Copied';}catch(x){b.textContent='Copy failed';}setTimeout(()=>{b.textContent='Copy the model as text';},1800);});
-drawPicks();syncInputs();drawModel();say('Saved in this browser only');
+drawPicks();buildFolds();syncInputs();drawModel();say('Saved in this browser only');
 (async()=>{
   if(!window.claude||!window.claude.use)return;
   let db=null;try{db=await window.claude.use('db');}catch(e){}
