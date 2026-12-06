@@ -96,3 +96,7 @@ start), the rest open.
   folded in the Summary.
 
 32 questions. Wireframe strings are drafts, as before.
+
+Later on 6 December: 11 final. `start` moved to *sheet* (a sheet asks which
+game) and was marked final, so G3's rule 4 is rewritten; `roles` R4 and
+`planvis` narrow are final.
