@@ -457,7 +457,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
       <li><b>Home has no current group.</b> It shows your live games first, wherever they are, then your groups, then Sessions and My stats across all of them. This is the owner's 2 December direction, kept at every count.</li>
       <li><b>A group is a pushed place.</b> Tapping a group opens <i>The group</i>: its name, your role there in the eyebrow, its games, its players, its rules, and its exits. An admin "pulls up one group's games" here, which is the need the title selector was drawn for.</li>
       <li><b>Past three, the tiles gather; the model does not change.</b> Three groups are three tiles. More become one tile, "Your groups · 5", that pushes a list. A group with a live game is always pulled out as a card above, so the list is never where tonight hides.</li>
-      <li><b>Start names its group.</b> With one group you admin, the Start card carries its name and goes straight to O1. With two or more, O1's game line gains the group as its first value with the usual Change pill, defaulting to the one you last hosted. Start never appears for a group you do not admin.</li>
+      <li><b>Start asks which game.</b> <span class="tag ok">decided 6 Dec</span> With one group you may start in, the Start card carries its name and goes straight to O1. With two or more, Start opens a sheet that lists them, the one you last hosted first, and continues into O1 in the same sheet. Start never appears for a group you may not start in.</li>
       <li><b>Arriving selects.</b> Claiming an invite or creating a group lands you in that group's page, not on Home, so the answer to "did it work" is on screen.</li>
     </ol>
   </div>
@@ -497,7 +497,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
   <h3 id="start-ui">Where Start goes when you run two groups, drawn</h3>
   <p>From your note: not sure yet, and you want to see it. Andro runs Thursday game and Office game. With one group none of this appears: the card names the group and opens the table.</p>
   <figure class="strip" id="wfStart"></figure>
-  <p class="note">The first two frames are one option: Home stays a single tap, and the group is changed on the table screen only when the default is wrong. The third asks every time. The fourth takes Start off Home, so a one-group host goes Home, group, Start.</p>
+  <p class="note"><b>Chosen, 6 December: option 2, the sheet that asks first.</b> By the navigation spec the picker and O1 are one sheet whose content is replaced, with one close. The first two frames are one option: Home stays a single tap, and the group is changed on the table screen only when the default is wrong. The third asks every time. The fourth takes Start off Home, so a one-group host goes Home, group, Start.</p>
   <div class="picks" data-dec="start"></div>
 </section>
 
@@ -983,7 +983,7 @@ const REPLY={
  invite:['so the group link should be the go-to solution','<a href="#one-link">3.6a</a>: there is a more universal way, one link that carries a seat when the admin taps a player. It is the pick you made final.'],
  newname:['i need more details on the mechanics','New: <a href="#newname">3.6b</a>, just above, follows each option on both phones, step by step, with the duplicate-name and forwarded-link cases.'],
  signin:['but apple and gmail are good options','Applied. Apple and Google sit above the email code in the pick you made final.'],
- start:['not fully sure about that yet','Drawn: four frames under <a href="#start-ui">Where Start goes</a>. Your pick is the first two. Tick Final if it holds now you have seen it.']};
+ start:['not fully sure about that yet','Drawn: four frames under <a href="#start-ui">Where Start goes</a>. You have since chosen option 2, a sheet that asks which game, and marked it final. Rule 4 of G3 is rewritten to match.']};
 const answered=k=>M.n[k]&&REPLY[k]&&M.n[k].toLowerCase().startsWith(REPLY[k][0]);
 function buildFolds(){
   document.querySelectorAll('.picks').forEach(box=>{const els=[];let p=box.previousElementSibling;
