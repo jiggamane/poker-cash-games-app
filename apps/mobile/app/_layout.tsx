@@ -12,6 +12,7 @@ import { openNight } from '../src/lib/nightStore';
 import { loadBook } from '../src/lib/bookStore';
 import { useBackupPump } from '../src/lib/backupPump';
 import { useHoldWatch } from '../src/lib/handover';
+import { useConfirmWatch } from '../src/lib/useConfirmWatch';
 import { loadSessionView } from '../src/lib/sessionViewStore';
 import { loadThemeChoice } from '../src/lib/themeStore';
 
@@ -61,6 +62,8 @@ export default function RootLayout() {
    * at all for a phone that has never been part of a handover — see `hold.ts`.
    */
   useHoldWatch();
+  /* B118: an account confirmed in a browser whose link never came back. */
+  useConfirmWatch();
 
   // Read the night off the device once, at the root, so every screen finds it
   // already there. It comes from SQLite, not the network — the app is fully

@@ -139,6 +139,48 @@ one was not: the rule at the top of this file is the one that worked. See the
 `B77` note under **where the check went** below for the one thing the merge did
 have to adjudicate.*
 
+### B118 — a new account confirmed in a browser, and the app never noticed
+
+```
+Seen        7 Dec, game night: a friend opening an account to run the game.
+            Gave up; the night went back to paper.
+Expected    tapping the confirmation link signs the phone in
+Actual      /verify?type=email_change 303 at 14:16, account confirmed, and
+            the refresh token that link issued never used — the session
+            never reached the app, which went on showing Check your email
+Cause       the link's redirect (pokerclub://auth-callback#access_token=…)
+            was the app's ONLY way to learn of the confirmation. A mail app's
+            own browser, or a missed "Open in…?" prompt, drops it silently.
+Fix         the phone already holds the same user id (the anonymous user the
+            email was attached to), so it asks the server: getUser(), and on
+            a confirmed address refreshSession(). On every return to the
+            foreground (useConfirmWatch.ts) and every 5 s while Check your
+            email waits on a new account (sign-in.tsx). Lands on
+            /auth-callback like a working link.
+Locked by   npm run check — confirmElsewhere.test.ts (the decision). The
+            foreground hook and the poll are not under a check; not yet seen
+            on a phone.
+```
+
+Only a **new** account. A returning account's magic link signs in a different
+session in the browser and the phone holds nothing that becomes it — that is
+the six-digit code's job, step 3 of `docs/incident-2026-12-07-sign-in.md`.
+
+### B119 — *Send another link* said sent, and sent nothing
+
+```
+Seen        7 Dec, 14:34, the same friend: "resent, never arrived"
+Expected    a mail, or a reason there is none
+Actual      PUT /user 200 and no mail. The address was already confirmed
+            (B118), so attaching it again changed nothing; Supabase answers
+            that with 200 and the sheet reported a send
+Cause       openAccount() trusted the phone's cached session ("anonymous,
+            pending this address") and never asked the server
+Fix         on a repeat ask, getUser() first; confirmed means sign in
+            (refreshSession, then /auth-callback), not send. plan.ts
+Locked by   npm run check — openAccount.test.ts
+```
+
 ### B117 — every sign-in link from a build went to localhost:3000
 
 ```
