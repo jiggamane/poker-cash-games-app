@@ -67,6 +67,9 @@ app not knowing it.
 
 ### Code — in this order, each one alone would have saved the night
 
+**Steps 1 and 2 shipped on 8 December as B118 and B119** (`docs/bugs.md`).
+Not yet seen on a phone.
+
 1. **Find a confirmation the link did not deliver.** While `Who` is
    *anonymous with a pending email*, call `supabase.auth.refreshSession()`
    when the app comes to the foreground (`AppState` → `active`) and every
@@ -101,12 +104,10 @@ app not knowing it.
    one line: *Opened the link and nothing happened? Come back here — we'll
    pick it up.* (Copy needs sign-off.) With step 1 that sentence is true.
 
-### Bugs to log in `docs/bugs.md` when the work starts
+### Bugs logged
 
-- Confirmation outside the app never noticed (step 1) — the check that goes red:
-  the unit test above.
-- Resend with an already-confirmed address reports *sent* and sends nothing
-  (step 2) — unit test on `openAccount`'s `again` branch with a confirmed user.
+- B118 — confirmation outside the app never noticed (step 1).
+- B119 — resend to an already-confirmed address reported *sent* (step 2).
 
 ### Open questions for the owner
 

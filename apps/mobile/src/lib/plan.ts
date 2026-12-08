@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { confirmedOnServer } from './confirmElsewhere';
 import { CODE_OPENS_NOTHING, tierName, type Plan } from './planWords';
 
 export { planLine, isNoPlanForGroup, CODE_OPENS_NOTHING, type Plan } from './planWords';
@@ -94,7 +95,11 @@ export async function resendConfirmation(email: string, redirectTo: string): Pro
  * spent last, and a code already on this account is not an error here: that is
  * a person sending the link a second time.
  */
-export async function openAccount(email: string, code: string | null, redirectTo: string): Promise<void> {
+export async function openAccount(
+  email: string,
+  code: string | null,
+  redirectTo: string,
+): Promise<'sent' | 'signed-in'> {
   const promo = code === null || code.trim() === '' ? null : code.trim();
   /* The same person asking for the link again: this phone already asked to
      become `email` and has not confirmed it yet. */
@@ -102,6 +107,23 @@ export async function openAccount(email: string, code: string | null, redirectTo
   const again =
     before.session?.user.is_anonymous === true &&
     (before.session.user.new_email ?? '').toLowerCase() === email.trim().toLowerCase();
+
+  /*
+   * B119 — ALREADY CONFIRMED, SO THERE IS NOTHING TO SEND. The phone's cached
+   * session can say "anonymous, waiting on this address" long after the link
+   * was opened in a browser that never handed the session back (B118). Asking
+   * Supabase to attach an address the user already has is a no-op that answers
+   * 200, so the sheet said *sent* and no mail ever came: 7 December, 14:34.
+   * Ask the server first, and when it says the account exists, sign in.
+   */
+  if (again) {
+    const { data: now } = await supabase.auth.getUser();
+    if (confirmedOnServer(now.user, email)) {
+      const { error: refreshError } = await supabase.auth.refreshSession();
+      if (refreshError) throw refreshError;
+      return 'signed-in';
+    }
+  }
 
   if (promo !== null && !again) {
     const { data: opens, error: askError } = await supabase.rpc('promo_code_opens', { code: promo });
@@ -125,6 +147,7 @@ export async function openAccount(email: string, code: string | null, redirectTo
       throw e;
     });
   }
+  return 'sent';
 }
 
 /**

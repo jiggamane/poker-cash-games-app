@@ -16,6 +16,8 @@ import {
 import { isNotInvited, isSupabaseConfigured, sendSignInLink } from '../src/lib/supabase';
 import { openAccount } from '../src/lib/plan';
 import { useSession } from '../src/lib/useSession';
+import { checkConfirmedElsewhere } from '../src/lib/confirmElsewhere';
+import { goSignedIn } from '../src/lib/useConfirmWatch';
 
 /**
  * SIGN IN, AND OPENING AN ACCOUNT — one sheet, three steps (owner, 30
@@ -74,6 +76,30 @@ export default function SignIn() {
     setStage('sent');
   }, [pending]);
 
+  /*
+   * B118: while this sheet waits on a new account's confirmation, ask the
+   * server every few seconds whether it has happened. The link may have been
+   * opened in a browser that never hands the session back; this finds it
+   * anyway, and lands where a working link lands. Only for an account being
+   * opened — a returning account's link has nothing on this phone to become.
+   */
+  useEffect(() => {
+    if (stage !== 'sent' || via !== 'account') return;
+    let alive = true;
+    const id = setInterval(() => {
+      void checkConfirmedElsewhere().then((moved) => {
+        if (moved && alive) {
+          clearInterval(id);
+          goSignedIn();
+        }
+      });
+    }, CONFIRM_POLL_MS);
+    return () => {
+      alive = false;
+      clearInterval(id);
+    };
+  }, [stage, via]);
+
   const typed = email.trim();
   const emailOk = /\S+@\S+\.\S+/.test(typed);
   const redirect = isSupabaseConfigured ? authRedirectUrl() : '';
@@ -81,11 +107,15 @@ export default function SignIn() {
   const cooling = wait > 0;
 
   /* One wrapper for every send: the busy flag, the error in our words, and a throttle that starts the clock. */
-  async function attempt(run: () => Promise<void>, then: () => void) {
+  async function attempt(run: () => Promise<void | 'sent' | 'signed-in'>, then: () => void) {
     setError(null);
     setBusy(true);
     try {
-      await run();
+      /* B119: the account turned out to be confirmed already — nothing was sent, and nothing needs to be. */
+      if ((await run()) === 'signed-in') {
+        goSignedIn();
+        return;
+      }
       setCooldown({ from: Date.now(), seconds: RESEND_WAIT_SECONDS });
       then();
     } catch (e) {
@@ -220,6 +250,9 @@ export default function SignIn() {
     </Sheet>
   );
 }
+
+/** How often *Check your email* asks whether a new account was confirmed elsewhere — B118. */
+const CONFIRM_POLL_MS = 5000;
 
 /**
  * The kit's `.fi`: outlined, never filled — 48 tall, 12 corners, a 1.5 outline
