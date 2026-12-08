@@ -10,6 +10,11 @@ the whole of what this folder is for.
 | File | Dashboard box |
 |---|---|
 | `magic-link.html` | Authentication → Emails → **Magic Link** |
+| `change-email.html` | Authentication → Emails → **Change Email Address** — the mail a *new* account gets, because opening one attaches an address to the phone's anonymous user |
+
+**8 December: both carry `{{ .Token }}` again**, and the app's code field waits on
+`CODE_IN_EMAIL` in `apps/mobile/src/lib/signInCode.ts`. Paste both, send one of
+each to yourself, read the digits on a phone, *then* flip the switch.
 
 ⚠ **THE BOX IS READ-ONLY UNTIL CUSTOM SMTP IS ON.** Supabase gates template
 editing behind it: without SMTP the page shows *"Set up custom SMTP to edit

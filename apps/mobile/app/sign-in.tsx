@@ -13,7 +13,8 @@ import {
   secondsUntilResend,
   waitSecondsIn,
 } from '../src/lib/signInLink';
-import { isNotInvited, isSupabaseConfigured, sendSignInLink } from '../src/lib/supabase';
+import { isNotInvited, isSupabaseConfigured, sendSignInLink, verifySignInCode } from '../src/lib/supabase';
+import { CODE_IN_EMAIL, codeIsComplete, codeTypeFor, explainCodeFailure, normaliseCode } from '../src/lib/signInCode';
 import { openAccount } from '../src/lib/plan';
 import { useSession } from '../src/lib/useSession';
 import { checkConfirmedElsewhere } from '../src/lib/confirmElsewhere';
@@ -67,6 +68,9 @@ export default function SignIn() {
   const [cooldown, setCooldown] = useState<{ from: number; seconds: number } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /* The code from the email — only drawn under CODE_IN_EMAIL (`signInCode.ts`). */
+  const [otp, setOtp] = useState('');
+  const [checking, setChecking] = useState(false);
 
   /* Part-way into an account: open on the step that finishes it. */
   useEffect(() => {
@@ -153,7 +157,26 @@ export default function SignIn() {
   const sendAgain = () =>
     attempt(() => (via === 'account' ? openAccount(typed, null, redirect) : sendSignInLink(typed, redirect)), () => undefined);
 
+  /*
+   * The second way in (incident 7 December, step 3). The session arrives
+   * through onAuthStateChange like a link's; from here it goes where a working
+   * link goes.
+   */
+  async function signInWithCode() {
+    setError(null);
+    setChecking(true);
+    try {
+      await verifySignInCode(typed, normaliseCode(otp), codeTypeFor(via));
+      goSignedIn();
+    } catch (e) {
+      setError(explainCodeFailure(e));
+    } finally {
+      setChecking(false);
+    }
+  }
+
   const differentEmail = () => {
+    setOtp('');
     /* The cooldown stays: the server's limit is per project, not per address. */
     setStage('email');
     setCode('');
@@ -184,7 +207,31 @@ export default function SignIn() {
       >
         <View style={styles.page}>
           <Text style={[styles.lede, { color: t.text }]}>We sent a link to {typed}.</Text>
-          <Text style={[styles.note, { color: t.muted }]}>Open it on this phone.</Text>
+          {CODE_IN_EMAIL ? (
+            <>
+              {/* Copy pending the owner's sign-off — `docs/incident-2026-12-07-sign-in.md`. */}
+              <Text style={[styles.note, { color: t.muted }]}>Open it on this phone, or type the code from it here.</Text>
+              <View>
+                <Text style={[styles.fieldLabel, { color: t.muted }]}>Code from the email</Text>
+                <Input
+                  value={otp}
+                  onChangeText={(v) => setOtp(normaliseCode(v))}
+                  placeholder=""
+                  keyboardType="number-pad"
+                  oneTimeCode
+                  accessibilityLabel="Code from the email"
+                />
+              </View>
+              <Button
+                label={checking ? 'Signing in…' : 'Sign in'}
+                variant="primary"
+                disabled={!codeIsComplete(otp) || checking || busy}
+                onPress={() => void signInWithCode()}
+              />
+            </>
+          ) : (
+            <Text style={[styles.note, { color: t.muted }]}>Open it on this phone.</Text>
+          )}
           <Button label="Use a different email" variant="secondary" onPress={differentEmail} />
           {error !== null && <Text style={[styles.note, { color: t.red }]}>{error}</Text>}
           <RedirectNote url={redirect} />
@@ -267,6 +314,7 @@ function Input({
   autoFocus,
   accessibilityLabel,
   autoCapitalize = 'none',
+  oneTimeCode = false,
 }: {
   value: string;
   onChangeText: (v: string) => void;
@@ -275,6 +323,8 @@ function Input({
   autoFocus?: boolean;
   accessibilityLabel: string;
   autoCapitalize?: 'none' | 'characters';
+  /* iOS offers the code from Mail above the keyboard; Android's autofill likewise. */
+  oneTimeCode?: boolean;
 }) {
   const t = useTheme();
   const [focused, setFocused] = useState(false);
@@ -288,6 +338,8 @@ function Input({
       autoFocus={autoFocus}
       autoCapitalize={autoCapitalize}
       autoCorrect={false}
+      textContentType={oneTimeCode ? 'oneTimeCode' : undefined}
+      autoComplete={oneTimeCode ? 'one-time-code' : undefined}
       accessibilityLabel={accessibilityLabel}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}

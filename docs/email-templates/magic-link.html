@@ -30,35 +30,22 @@
   Never put `{{ .RedirectTo }}`, `{{ .SiteURL }}` or a hand-built deep link in
   an href here. That is the fault, exactly.
 
-  ── THE LINK IS THE WHOLE MAIL, AND THE ADDRESS AS TEXT IS ITS FALLBACK ───────
+  ── THE CODE IS BACK, BESIDE THE LINK (8 December) ───────────────────────────
 
-  This template carried `{{ .Token }}` — six digits, in a grey card under the
-  button — until 20 September, and the app had a field for them on its *Check
-  your email* stage. Both have gone, together.
+  `{{ .Token }}` went on 20 September because this box was read-only without
+  custom SMTP, so the app asked for digits that were never sent (B88). SMTP is
+  on now, and on 7 December a friend lost a game night to a link that never
+  reached the app (`docs/incident-2026-12-07-sign-in.md`). So the code is back,
+  in its own card under the button.
 
-  The argument for the code was sound as far as it went: a link has four things
-  to agree with — the sanitiser above, the mail client's willingness to render
-  an anchor, the project's redirect allow-list, and the phone's idea of who owns
-  the scheme — and three of them fail silently. What it missed is that THIS
-  TEMPLATE IS NOT THE ONE BEING SENT. The box is read-only until custom SMTP is
-  on (see README.md), that step has not been done, and Supabase's stock
-  magic-link mail carries a link and no token at all. So the app's field asked a
-  host to type six digits that were not in the email in front of them — which is
-  worse than no fallback, because it spends the one screen a locked-out host is
-  looking at on an instruction that cannot be followed.
+  The app's field for it is behind `CODE_IN_EMAIL` in
+  `apps/mobile/src/lib/signInCode.ts`, FALSE until this file — and
+  `change-email.html` — are pasted into the dashboard and a delivered mail has
+  been read with the digits in it. Paste first, switch second; never the other
+  way round, which is B88 exactly.
 
-  What does the same job, and does it in the mail that is actually sent, is the
-  CONFIRMATION URL WRITTEN OUT AS TEXT — the row below the button. It is the
-  same https address, it is a plain string rather than markup, and pasted into a
-  browser on the phone it takes the identical hop: Supabase verifies the token
-  and redirects to the app itself. A stripped anchor, a plain-text view and a
-  corporate gateway are the three ways the button arrives dead, and that row
-  survives all three. It is not decoration and it is not a courtesy. Do not
-  remove it.
-
-  If the code is ever wanted back, it needs all three in one change: custom SMTP
-  on, `{{ .Token }}` here, and a field in `apps/mobile/app/sign-in.tsx`. Two out
-  of three is the state this paragraph exists to describe.
+  The confirmation URL written out as text stays as well: it is the fallback
+  for a phone on an older build with no field.
 
   ── HOUSE RULES FOR EDITING THIS ──────────────────────────────────────────────
 
@@ -82,7 +69,7 @@
 
         <tr>
           <td style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:400;line-height:1.5;color:#0C0D0F;padding-bottom:24px;">
-            Tap the button and the app opens signed in. Nothing to remember, nothing to type.
+            Tap the button and the app opens signed in. Or type the code below into the app.
           </td>
         </tr>
 
@@ -104,6 +91,22 @@
             </table>
           </td>
         </tr>
+
+        <!--
+          THE CODE. {{ .Token }} — the app's second way in, for a link that
+          will not open the app. See the note at the top of this file.
+        -->
+        <tr>
+          <td style="background-color:#F4F4F6;border-radius:16px;padding:20px 22px;">
+            <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase;color:#6B6B72;padding-bottom:8px;">
+              Or type this code in the app
+            </div>
+            <div style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:30px;font-weight:700;letter-spacing:6px;color:#0C0D0F;">
+              {{ .Token }}
+            </div>
+          </td>
+        </tr>
+        <tr><td style="height:14px;line-height:14px;font-size:0;">&nbsp;</td></tr>
 
         <!--
           THE SAME URL AS TEXT, AND IT IS THE ONLY FALLBACK IN THIS MAIL — read
@@ -133,7 +136,7 @@
 
         <tr>
           <td style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12.5px;font-weight:400;line-height:1.5;color:#6B6B72;padding-top:24px;">
-            The link works once and expires shortly. Asking for another email retires this one, so always use the newest.
+            The link and the code work once and expire shortly. Asking for another email retires this one, so always use the newest.
             If you did not ask to sign in, nothing has happened and you can ignore this.
           </td>
         </tr>

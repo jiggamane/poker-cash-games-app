@@ -1,0 +1,112 @@
+<!--
+  THE NEW-ACCOUNT EMAIL — Supabase → Authentication → Emails → Change Email Address.
+
+  Paste the whole of this file into that box. Read `magic-link.html`'s note
+  first: the href rule (`{{ .ConfirmationURL }}`, never a deep link) and the
+  house rules are the same here and are not repeated.
+
+  WHY THIS BOX AND NOT "CONFIRM SIGNUP". Opening an account in this app does
+  not sign anybody up: it attaches an address to the phone's anonymous user
+  (`openAccount` in `apps/mobile/src/lib/plan.ts`), so a member keeps every
+  seat they claimed. Supabase calls that an email CHANGE, and sends this
+  template. Until 8 December it was the stock one — "Follow this link to confirm
+  the update of your email from  to …", with a blank where the old address
+  would be — and that is the mail that went to spam on 7 December
+  (`docs/incident-2026-12-07-sign-in.md`). For everybody who reads it, it is
+  the mail that opens their account, so it says so and never says "change".
+
+  The code is `{{ .Token }}`, verified in the app as type `email_change`
+  (`codeTypeFor` in `signInCode.ts`). The app's field waits on
+  `CODE_IN_EMAIL` — paste this, and `magic-link.html`, before that is switched.
+
+  Suggested subject: Your Poker Club account
+-->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#FFFFFF;margin:0;padding:0;">
+  <tr>
+    <td align="center" style="padding:32px 16px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:440px;">
+
+        <tr>
+          <td style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:30px;font-weight:800;letter-spacing:-0.9px;line-height:1.06;color:#0C0D0F;padding-bottom:14px;">
+            Open your Poker Club account
+          </td>
+        </tr>
+
+        <tr>
+          <td style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:400;line-height:1.5;color:#0C0D0F;padding-bottom:24px;">
+            Tap the button to confirm this address, and the app opens signed in. Or type the code below into the app.
+          </td>
+        </tr>
+
+        <!--
+          THE BUTTON. The href is {{ .ConfirmationURL }} — read the note at the
+          top of this file before changing it to anything else.
+        -->
+        <tr>
+          <td style="padding-bottom:14px;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td align="center" bgcolor="#0C0D0F" style="border-radius:14px;">
+                  <a href="{{ .ConfirmationURL }}"
+                     style="display:inline-block;padding:17px 30px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;font-weight:700;color:#FFFFFF;text-decoration:none;border-radius:14px;">
+                    Confirm and open the app
+                  </a>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <!--
+          THE CODE. {{ .Token }} — the app's second way in, for a link that
+          will not open the app. See the note at the top of this file.
+        -->
+        <tr>
+          <td style="background-color:#F4F4F6;border-radius:16px;padding:20px 22px;">
+            <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase;color:#6B6B72;padding-bottom:8px;">
+              Or type this code in the app
+            </div>
+            <div style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:30px;font-weight:700;letter-spacing:6px;color:#0C0D0F;">
+              {{ .Token }}
+            </div>
+          </td>
+        </tr>
+        <tr><td style="height:14px;line-height:14px;font-size:0;">&nbsp;</td></tr>
+
+        <!--
+          THE SAME URL AS TEXT, AND IT IS THE ONLY FALLBACK IN THIS MAIL — read
+          the note at the top of this file before touching it.
+
+          A button is markup and can be stripped: by a plain-text view, by a
+          corporate mail gateway, by a client that refuses styled anchors. The
+          address written out survives all three, and it is one paste from the
+          same hop the button takes. It is in its own card now rather than as a
+          grey line under the button, because since the six-digit code was
+          dropped this row is what a host with a dead button has instead of
+          being locked out.
+        -->
+        <tr>
+          <td style="background-color:#F4F4F6;border-radius:16px;padding:20px 22px;">
+            <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase;color:#6B6B72;padding-bottom:8px;">
+              If the button does nothing
+            </div>
+            <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12.5px;font-weight:400;line-height:1.5;color:#6B6B72;padding-bottom:10px;">
+              Copy this address and paste it into a browser on the same phone. It signs you in the same way.
+            </div>
+            <div style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;font-weight:400;line-height:1.6;color:#0C0D0F;word-break:break-all;">
+              <a href="{{ .ConfirmationURL }}" style="color:#0C0D0F;">{{ .ConfirmationURL }}</a>
+            </div>
+          </td>
+        </tr>
+
+        <tr>
+          <td style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12.5px;font-weight:400;line-height:1.5;color:#6B6B72;padding-top:24px;">
+            The link and the code work once and expire shortly. Asking for another email retires this one, so always use the newest.
+            If you did not ask for an account, nothing has happened and you can ignore this.
+          </td>
+        </tr>
+
+      </table>
+    </td>
+  </tr>
+</table>
