@@ -70,6 +70,23 @@ app not knowing it.
 **Steps 1 and 2 shipped on 8 December as B118 and B119** (`docs/bugs.md`).
 Not yet seen on a phone.
 
+**Step 3 is built and switched off.** The field, the verify call and both
+templates are in; the field draws only once `CODE_IN_EMAIL`
+(`apps/mobile/src/lib/signInCode.ts`) is `true`. To turn it on:
+
+1. Paste `docs/email-templates/magic-link.html` into **Magic Link** and
+   `change-email.html` into **Change Email Address** (subject: *Your Poker Club
+   account*).
+2. Check **Authentication → Email → Email OTP Length** — the field takes 6–10.
+3. Send yourself one of each (sign in; open an account with a fresh address)
+   and read the digits on a phone.
+4. Flip the switch, publish.
+
+Strings new on the sheet, pending sign-off: *Open it on this phone, or type the
+code from it here.* · *Code from the email* · *Sign in* / *Signing in…*. The
+error lines are September's, kept. `check:ui` renders only the first stage of
+`/sign-in`, so the field is under no screen check.
+
 1. **Find a confirmation the link did not deliver.** While `Who` is
    *anonymous with a pending email*, call `supabase.auth.refreshSession()`
    when the app comes to the foreground (`AppState` → `active`) and every

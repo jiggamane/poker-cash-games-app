@@ -151,20 +151,24 @@ export function isNotInvited(error: unknown): boolean {
   return e.code === 'otp_disabled' || /signups not allowed/i.test(e.message ?? '');
 }
 
-/*
- * THERE IS NO `verifySignInCode` HERE ANY MORE, and this note is what stops it
- * coming back by accident.
+/**
+ * Exchange the code from the email for a session — the second way in beside
+ * the link (`signInCode.ts` has why it is back and the switch it waits on).
  *
- * It exchanged six digits for a session, and it was only ever reachable once
- * the project had custom SMTP and its email template had been replaced by hand
- * with one carrying `{{ .Token }}`. Neither has been done, so Supabase's stock
- * magic-link mail — a link and nothing else — is what this project actually
- * sends, and the field that called this asked a host to type digits that were
- * not in the email in front of them. `sign-in.tsx` has the whole argument.
- *
- * `signInWithOtp` above still has `Otp` in its name; that is Supabase's word
- * for the whole email sign-in and not a code. What it sends is the link.
+ * `type` is `codeTypeFor(via)`: a new account's mail is an `email_change` on
+ * the phone's anonymous user, a returning account's is an `email` code. The
+ * session lands through `onAuthStateChange` like a link's, so the caller only
+ * moves on.
  */
+export async function verifySignInCode(
+  email: string,
+  token: string,
+  type: 'email' | 'email_change',
+): Promise<void> {
+  const { data, error } = await supabase.auth.verifyOtp({ email: email.trim(), token, type });
+  if (error) throw error;
+  if (data.session === null) throw new Error('Token has expired or is invalid');
+}
 
 /*
  * THIS PHONE ONLY (30 November). supabase-js signs out `global` by default,
