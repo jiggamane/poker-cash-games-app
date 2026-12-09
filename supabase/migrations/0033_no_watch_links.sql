@@ -1,6 +1,7 @@
 -- =============================================================================
 -- 0033 — no watch links: only members see the action and the money
 -- =============================================================================
+-- APPLIED TO THE LIVE PROJECT 9 December 2026: redeem closed, no live grant.
 -- Owner, 9 December: "no watch links needed for the app, only members see
 -- action and money." docs/bugs.md B130.
 --

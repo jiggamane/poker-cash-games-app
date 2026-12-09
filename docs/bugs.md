@@ -223,6 +223,23 @@ Locked by   nothing — checkHolds has no unit test
 The line itself says "for {month}", a calendar month, where a Regular's
 period is their own month from the plan's start. Copy; not changed.
 
+### B131 — two taps at the same moment both got through
+
+```
+Seen        9 Dec audit (minor), fixed on the owner's word the same day
+Actual      a Regular opening two nights at once on two phones spent two
+            host nights in one period (neither saw the other's row); a night
+            deleted with its host's account refunded the Regular it had been
+            passed to (on delete cascade); a pass and a take-back at the same
+            moment both read the old writer, and the later write won
+Fix         0034: a per-person lock before the host-night check, in the
+            opening trigger and in pass_night; host_night keeps its row with
+            no night (on delete set null); pass_night and take_back_night
+            lock the night's row before reading it
+Locked by   supabase/test/21_simultaneous_entry.sql — two real connections;
+            each race fails with its lock removed; state-check row 34
+```
+
 ### B130 — anyone holding a watch link saw the night's money
 
 ```
