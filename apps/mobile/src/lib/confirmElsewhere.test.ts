@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('./supabase', () => ({ supabase: {} }));
-import { confirmedOnServer } from './confirmElsewhere';
+import { becamePerson, confirmedOnServer } from './confirmElsewhere';
 
 /**
  * B118 and B119: the account confirmed in a browser the app never heard from,
@@ -31,5 +31,28 @@ describe('confirmedOnServer', () => {
     expect(confirmedOnServer(null, 'friend@yahoo.com')).toBe(false);
     expect(confirmedOnServer({ is_anonymous: false, email: '' }, '')).toBe(false);
     expect(confirmedOnServer({ is_anonymous: false, email: undefined }, 'friend@yahoo.com')).toBe(false);
+  });
+});
+
+/**
+ * B120: the transition, read off two sessions, whoever caused it — above all a
+ * refresh supabase-js made on its own, which B118's check could not see.
+ */
+describe('becamePerson', () => {
+  const s = (user: Record<string, unknown>) => ({ user }) as never;
+  const waiting = s({ is_anonymous: true, new_email: 'friend@yahoo.com' });
+
+  it('says yes when a phone waiting on an account is refreshed into it', () => {
+    expect(becamePerson(waiting, s({ is_anonymous: false, email: 'friend@yahoo.com' }))).toBe(true);
+  });
+
+  it('says no for a plain watcher, who was waiting on nothing', () => {
+    expect(becamePerson(s({ is_anonymous: true, new_email: '' }), s({ is_anonymous: false }))).toBe(false);
+  });
+
+  it('says no while still waiting, after a sign-out, and from nobody', () => {
+    expect(becamePerson(waiting, waiting)).toBe(false);
+    expect(becamePerson(waiting, null)).toBe(false);
+    expect(becamePerson(null, s({ is_anonymous: false }))).toBe(false);
   });
 });

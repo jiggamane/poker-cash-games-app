@@ -2,7 +2,7 @@
 
 Asked for after the 7 December incident (`docs/incident-2026-12-07-sign-in.md`).
 Three read-only reviews of the code, one per area, then the serious findings
-checked against the source by hand. **Nothing here is fixed yet.** Each one
+checked against the source by hand. **Fixes are going in one by one; each row says when.** Each one
 gets a B-number in `docs/bugs.md` when its fix starts, as that file requires.
 
 Also run: `npm run check` (pass), `npm run db:verify` (pass), the live
@@ -14,7 +14,7 @@ both running.
 
 | # | What | Where | Checked |
 |---|---|---|---|
-| 1 | **The 8 December confirmation fix has a gap.** supabase-js refreshes the anonymous token by itself (cold start, or near expiry). The refreshed user is already a person, so `checkConfirmedElsewhere` returns false, nothing goes to `/auth-callback`, the name is never asked, *Check your email* stays up, and *Send another link* is the silent no-op of B119 again. | `confirmElsewhere.ts:57`, `plan.ts` `again` | by hand |
+| 1 | **The 8 December confirmation fix has a gap.** supabase-js refreshes the anonymous token by itself (cold start, or near expiry). The refreshed user is already a person, so `checkConfirmedElsewhere` returns false, nothing goes to `/auth-callback`, the name is never asked, *Check your email* stays up, and *Send another link* is the silent no-op of B119 again. | `confirmElsewhere.ts:57`, `plan.ts` `again` | **fixed, B120** |
 | 2 | **A host who also sits in someone else's group skips the Open-game gate.** The phone remembers one claimed seat for all groups (`identity.ts` `CLAIMED_KEY`), so the host's own membership is not found and reads as Full/unknown. The server then refuses the night (`host_night_gate`), the queue stops at that refusal by design, and the night stays on the phone until the plan renews — then spends the new period's night on an old game. Also reachable starting offline. | `membershipStore.ts:76`, `identity.ts:24` | by hand |
 | 3 | **Regular's billing period is wrong for plans started on the 29th–31st.** `age()` counts 0 months from 31 Jan to 28 Feb, so the computed period has already ended: either refused with a date in the past, or any number of nights allowed. Reviewer reproduced it on a scratch Postgres. | `0022_tier_names.sql:120` | by hand |
 | 4 | **One invite code, two phones at once: both succeed, the second takes the seat.** The live invite is read without a lock and the update has no `claimed_by_user_id is null` guard; nothing in the schema stops one user holding two seats in a book either. Needs near-simultaneous taps — a code posted in a group chat. | `0009_invite_privacy.sql:128,177` | by hand |
@@ -26,7 +26,7 @@ both running.
 |---|---|---|
 | 6 | Claim succeeded but the reply was lost (no signal) → *Try again* says *This invite can't be used*, and the phone never records the seat as yours. | `claim.tsx:112-143` |
 | 7 | One claimed seat per phone (root of 2): a second group's claim overwrites the first; the old seat stays "You" after reset or sign-out. | `identity.ts:24` |
-| 8 | Promo code on a repeat ask: a typo is swallowed (ends on Free, believes Full); and if redeeming fails after the email went out, the code is lost and an old error sits under *We sent a link*. | `plan.ts:126-148`, `sign-in.tsx:76` |
+| 8 | Promo code on a repeat ask: a typo is swallowed (ends on Free, believes Full); and if redeeming fails after the email went out, the code is lost and an old error sits under *We sent a link*. | `plan.ts:126-148`, `sign-in.tsx:76` — **fixed, B121** |
 | 9 | Host resets a claimed seat → the new code is drawn greyed under *Claimed* and cannot be shared until the sheet is reopened. | `invite.tsx:87,194` |
 | 10 | The receiver of a passed game is never told it used their Regular host night (`spentHostNight: false` hard-coded; membership shipped since). | `handover.ts:349` |
 

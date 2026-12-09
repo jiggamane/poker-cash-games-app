@@ -91,11 +91,9 @@ export default function SignIn() {
     if (stage !== 'sent' || via !== 'account') return;
     let alive = true;
     const id = setInterval(() => {
+      /* Moving on is useConfirmWatch's, on the refresh this causes (B120). */
       void checkConfirmedElsewhere().then((moved) => {
-        if (moved && alive) {
-          clearInterval(id);
-          goSignedIn();
-        }
+        if (moved && alive) clearInterval(id);
       });
     }, CONFIRM_POLL_MS);
     return () => {
@@ -116,10 +114,7 @@ export default function SignIn() {
     setBusy(true);
     try {
       /* B119: the account turned out to be confirmed already — nothing was sent, and nothing needs to be. */
-      if ((await run()) === 'signed-in') {
-        goSignedIn();
-        return;
-      }
+      if ((await run()) === 'signed-in') return; /* useConfirmWatch moves on (B120). */
       setCooldown({ from: Date.now(), seconds: RESEND_WAIT_SECONDS });
       then();
     } catch (e) {
@@ -155,7 +150,11 @@ export default function SignIn() {
       },
     );
   const sendAgain = () =>
-    attempt(() => (via === 'account' ? openAccount(typed, null, redirect) : sendSignInLink(typed, redirect)), () => undefined);
+    attempt(
+      /* The code goes again too: if spending it failed after the mail went out, this is the retry (B121). */
+      () => (via === 'account' ? openAccount(typed, code, redirect) : sendSignInLink(typed, redirect)),
+      () => undefined,
+    );
 
   /*
    * The second way in (incident 7 December, step 3). The session arrives

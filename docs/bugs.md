@@ -139,6 +139,40 @@ one was not: the rule at the top of this file is the one that worked. See the
 `B77` note under **where the check went** below for the one thing the merge did
 have to adjudicate.*
 
+### B120 — B118's fix missed the refresh supabase-js makes by itself
+
+```
+Seen        9 Dec audit (docs/audit-2026-12-09-joining.md, #1)
+Expected    a phone waiting on a new account moves on, however it learns
+Actual      autoRefreshToken renews the anonymous token at a cold start or
+            near expiry; the renewed user is already the account, so every
+            check that starts "is this phone anonymous?" says no — no name
+            asked, Check your email stays up, and Send another link is B119
+Cause       B118 caught the confirmation only when the app itself asked
+Fix         the transition is read off onAuthStateChange instead
+            (becamePerson): a refresh or user update that turns a waiting
+            phone into a person lands on /auth-callback, whoever caused it.
+            useConfirmWatch is the one place that moves the phone on.
+Locked by   npm run check — confirmElsewhere.test.ts (becamePerson)
+```
+
+### B121 — a promo code on a repeat ask was neither checked nor allowed to fail
+
+```
+Seen        9 Dec audit (#8)
+Expected    a typo'd code is refused; a code that failed to spend is retried
+Actual      on a repeat ask promo_code_opens was skipped and "does not open
+            anything" swallowed, so a typo ended on Free with nothing said;
+            and Send another link dropped the code, so a spend that failed
+            after the mail went out was never retried
+Cause       the swallow existed for one honest case — the code's last use
+            was this account's own, which the server reports as "does not
+            open anything" (0018 checks the limit before the account)
+Fix         that refusal passes only when my_plan() says the plan came from
+            a code; the resend carries the code. plan.ts spendOnce
+Locked by   npm run check — openAccount.test.ts
+```
+
 ### B118 — a new account confirmed in a browser, and the app never noticed
 
 ```

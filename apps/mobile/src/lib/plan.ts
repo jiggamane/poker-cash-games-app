@@ -121,11 +121,19 @@ export async function openAccount(
     if (confirmedOnServer(now.user, email)) {
       const { error: refreshError } = await supabase.auth.refreshSession();
       if (refreshError) throw refreshError;
+      /* A code typed on this ask still belongs to the account (B121). */
+      if (promo !== null) await spendOnce(promo);
       return 'signed-in';
     }
   }
 
-  if (promo !== null && !again) {
+  /*
+   * B121: asked on a repeat too. It used to be skipped when `again`, and the
+   * refusal swallowed below, so a typo on the second ask left a person on Free
+   * believing they had Full, with nothing said. A code this account already
+   * spent is the one thing that may pass, and `spendOnce` knows it.
+   */
+  if (promo !== null && !(again && (await planCameFromCode()))) {
     const { data: opens, error: askError } = await supabase.rpc('promo_code_opens', { code: promo });
     if (askError) throw askError;
     if (opens !== true) throw new Error(CODE_OPENS_NOTHING);
@@ -139,15 +147,40 @@ export async function openAccount(
   const { error: emailError } = await supabase.auth.updateUser({ email: email.trim() }, { emailRedirectTo: redirectTo });
   if (emailError) throw emailError;
 
-  if (promo !== null) {
-    await redeemPromoCode(promo).catch((e: unknown) => {
-      /* Spent on this account the first time round: not a failure. */
-      const raw = e instanceof Error ? e.message : String(e);
-      if (again && /already been used on this account|does not open anything/i.test(raw)) return;
-      throw e;
-    });
-  }
+  if (promo !== null) await spendOnce(promo);
   return 'sent';
+}
+
+/**
+ * Spend the code, where spending it a second time on the same account is not
+ * a failure: that is a person sending the link again (B121).
+ *
+ * The server says "already been used on this account" for that — unless the
+ * code's last use was this account's own, when it says "does not open
+ * anything" first (`0018`, `redeem_promo_code` checks the limit before the
+ * account). So that refusal passes only when this account's plan already
+ * came from a code; otherwise it is the typo it says it is.
+ */
+async function spendOnce(promo: string): Promise<void> {
+  try {
+    await redeemPromoCode(promo);
+  } catch (e) {
+    /* PostgREST errors are not always `Error`s: read the message either way. */
+    const raw = String((e as { message?: unknown } | null)?.message ?? e);
+    if (/already been used on this account/i.test(raw)) return;
+    if (/does not open anything/i.test(raw) && (await planCameFromCode())) return;
+    throw e;
+  }
+}
+
+/** Whether a promo code is already what this account's plan rests on. */
+async function planCameFromCode(): Promise<boolean> {
+  try {
+    const plan = await myPlan();
+    return plan.source === 'promo' && plan.plan !== 'free';
+  } catch {
+    return false;
+  }
 }
 
 /**
