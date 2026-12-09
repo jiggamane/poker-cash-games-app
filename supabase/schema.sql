@@ -6385,6 +6385,8 @@ revoke execute on function spend_host_night(uuid, uuid) from public, anon, authe
 -- 0032 — seats and periods: the 9 December audit's server fixes
 -- =============================================================================
 -- docs/audit-2026-12-09-joining.md, rows 3, 4, 5 and 6; docs/bugs.md B124–B127.
+-- APPLIED TO THE LIVE PROJECT 9 December 2026, the day it was written, and
+-- checked there: the probes, the grants, RLS, and the audit's period case.
 --
 --   1. A Regular's period for a plan started on the 29th–31st (B124).
 --   2. One code, two phones at once: both claims succeeded; and one person
