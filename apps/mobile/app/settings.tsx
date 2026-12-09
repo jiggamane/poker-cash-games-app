@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { router } from 'expo-router';
-import { Pressable, Share, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../src/components/Text';
 import { formatMoney } from '../src/lib/money';
 import { Icon } from '../src/components/Icon';
@@ -10,9 +10,7 @@ import { space, type } from '../src/design/tokens';
 import { currencyFor } from '../src/data/currencies';
 import { useSession } from '../src/lib/useSession';
 import { checkConnection, type ConnectionReport } from '../src/lib/connection';
-import { shareTokenFor, stopSharing } from '../src/lib/publish';
 import { pullBooks } from '../src/lib/pull';
-import { shareLinkFor } from '../src/lib/shareLink';
 import { explainServerError, supabase } from '../src/lib/supabase';
 import { sync } from '../src/lib/ledgerRepo';
 import { heldFor, syncStatus } from '../src/lib/sync';
@@ -59,7 +57,6 @@ export default function Settings() {
   const [fetched, setFetched] = useState<string | null>(null);
   /* Kept apart from `fetched`: one is about the server, this is about a file. */
   const [kept, setKept] = useState<string | null>(null);
-  const [sharing, setSharing] = useState(false);
 
   /* Another account's nights held on this phone (`queueOwner.ts`): undefined when none. */
   const [held, setHeld] = useState<{ email: string | null } | undefined>(undefined);
@@ -194,31 +191,6 @@ export default function Settings() {
       setFetched(explainServerError(e));
     } finally {
       setFetching(false);
-    }
-  }
-
-  async function share() {
-    if (night === null) return;
-    setSharing(true);
-    try {
-      const token = await shareTokenFor(night.sessionId);
-      // The code and the link together, same as an invite: the link is the
-      // convenience and the room is what makes it safe to send.
-      await Share.share({ message: shareLinkFor(token) });
-    } catch (e) {
-      setFetched(explainServerError(e));
-    } finally {
-      setSharing(false);
-    }
-  }
-
-  async function unshare() {
-    if (night === null) return;
-    try {
-      await stopSharing(night.sessionId);
-      setFetched('The link is rotated and every watcher is cut off. Anyone still holding a valid token keeps reading until it expires, within the hour.');
-    } catch (e) {
-      setFetched(explainServerError(e));
     }
   }
 
@@ -463,24 +435,10 @@ export default function Settings() {
             />
             <Action label="Connection" onPress={() => void probe()} />
             {/*
-             * The watcher's half. Sharing is NOT publishing — the night reached
-             * the server the moment it opened, through the queue — so this only
-             * ever hands over the link, and stopping rotates the token and
-             * revokes every grant at once.
-             *
-             * One honest gap, stated where a host will read it rather than
-             * buried: rotation is immediate, but a phone already holding a
-             * valid token keeps reading until it expires, within the hour.
+             * No "Share this night" here any more — owner, 9 December: only
+             * members see the action and the money, so there is no link for a
+             * non-member to watch through. 0033 closes the server side (B130).
              */}
-            {night !== null && (
-              <Action
-                label={sharing ? 'Sharing…' : 'Share this night'}
-                onPress={() => void share()}
-              />
-            )}
-            {night !== null && (
-              <Action label="Stop sharing" onPress={() => void unshare()} />
-            )}
             {fetched !== null && <Text style={[styles.note, { color: t.muted }]}>{fetched}</Text>}
             {/* Every verdict EXCEPT the one about this phone's sign-in: that
                 one is the status line at the top of this section now, and

@@ -223,6 +223,21 @@ Locked by   nothing — checkHolds has no unit test
 The line itself says "for {month}", a calendar month, where a Regular's
 period is their own month from the plan's start. Copy; not changed.
 
+### B130 — anyone holding a watch link saw the night's money
+
+```
+Seen        9 Dec, owner: "only members see action and money"
+Actual      Settings offered "Share this night"; the link let a phone with
+            no account and no seat read every buy-in and figure (0005)
+Fix         the row is gone from Settings; 0033 closes redeem_share_token
+            to the API and revokes every live grant, so links already
+            sent stop working at the watcher's next token refresh
+Locked by   supabase/test/20_no_watch_links.sql; state-check row 33
+```
+
+`/watch` itself is left in place: with no way in, an old link lands on X1b's
+refusal line. Deleting the screen is cleanup, not a fix.
+
 ### B129 — three small ways the sign-in and claim screens said something false
 
 ```
