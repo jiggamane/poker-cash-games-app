@@ -33,9 +33,8 @@ both running.
 ## Minor
 
 Fixed as B129: the `/auth-callback` timer, the name sheet's sign-out, the pasted
-code. Deduped: two routes firing `goSignedIn()` at once (B120). **Left open**,
-both minor and both server-side: the host-night race and refund-by-delete, and
-the pass / take-back crossing.
+code. Deduped: two routes firing `goSignedIn()` at once (B120). The host-night race, refund-by-delete and the pass / take-back crossing were
+left open, then fixed the same day as B131 (0034).
 
 - `/auth-callback` can say *This link doesn't work any more* for a working link on a slow connection (1.2 s timer vs a network `getUser`). `auth-callback.tsx:83`
 - `your-name.tsx`: if the name read fails on a signal drop, closing the sheet signs out an account that already has a name.
@@ -54,7 +53,10 @@ sentence. Deleting an account while holding a game is blocked. Watch links:
 revoking rotates the token and cuts every grant. No `session !== null` left.
 `verifyOtp` types are right for both flows.
 
-## Simultaneous entry — proposed fixes (not built)
+## Simultaneous entry — built as 0034 (B131), 9 December
+
+All three below are built as proposed, without the belt-and-braces unique
+period. The test runs each race on two real connections.
 
 Owner asked for suggestions, 9 December. Three ways two taps at the same moment
 can both get through, all in Postgres, all fixed by making the second tap wait
