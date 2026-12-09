@@ -77,7 +77,8 @@ templates are in; the field draws only once `CODE_IN_EMAIL`
 1. Paste `docs/email-templates/magic-link.html` into **Magic Link** and
    `change-email.html` into **Change Email Address** (subject: *Your Poker Club
    account*).
-2. Check **Authentication → Email → Email OTP Length** — the field takes 6–10.
+2. ~~Check Email OTP Length~~ — done 9 December: it was 8, set to **6**, and the
+   field takes exactly 6 (`CODE_MIN`/`CODE_MAX`). Templates pasted the same day.
 3. Send yourself one of each (sign in; open an account with a fresh address)
    and read the digits on a phone.
 4. Flip the switch, publish.
