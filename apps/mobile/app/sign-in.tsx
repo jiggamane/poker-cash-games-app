@@ -19,6 +19,7 @@ import { openAccount } from '../src/lib/plan';
 import { useSession } from '../src/lib/useSession';
 import { checkConfirmedElsewhere } from '../src/lib/confirmElsewhere';
 import { goSignedIn } from '../src/lib/useConfirmWatch';
+import { prepareSeatMove } from '../src/lib/identity';
 
 /**
  * SIGN IN, AND OPENING AN ACCOUNT — one sheet, three steps (owner, 30
@@ -133,9 +134,14 @@ export default function SignIn() {
     }
   }
 
+  /* B127: a ticket first, while this phone can still prove it is its anonymous
+     key — so a seat claimed signed out follows it into the account. */
   const sendLink = () =>
     attempt(
-      () => sendSignInLink(typed, redirect),
+      async () => {
+        await prepareSeatMove();
+        await sendSignInLink(typed, redirect);
+      },
       () => {
         setVia('link');
         setStage('sent');

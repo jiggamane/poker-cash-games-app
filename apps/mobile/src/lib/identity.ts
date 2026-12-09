@@ -97,3 +97,70 @@ export async function forgetClaimedSeat(playerId: string): Promise<void> {
   for (const user of Object.keys(all)) all[user] = (all[user] ?? []).filter((id) => id !== playerId);
   await AsyncStorage.setItem(SEATS_KEY, JSON.stringify(all));
 }
+
+/**
+ * B126: the server's answer, written over this phone's note for the account
+ * signed in — `my_seats()` (0032), which answers for the caller alone. Run on
+ * every pull, so a seat a host reset stops being "You" and a claim whose reply
+ * was lost is found. Returns the seats the server named that the note did not
+ * have, or null when the server could not say (no 0032, no signal): the note
+ * is then left as it was.
+ */
+export async function syncSeatsFromServer(): Promise<string[] | null> {
+  const user = await currentUserId();
+  if (user === null) return null;
+  const { data, error } = await supabase.rpc('my_seats');
+  if (error) return null;
+  const server = ((data ?? []) as Array<{ player_id: string }>).map((r) => r.player_id);
+  const before = await claimedSeats();
+  const all = await readAll();
+  all[user] = server;
+  await AsyncStorage.setItem(SEATS_KEY, JSON.stringify(all));
+  return server.filter((id) => !before.includes(id));
+}
+
+/*
+ * B127 — SIGNING IN NO LONGER LEAVES A SEAT BEHIND. A seat claimed while
+ * signed out belongs to this phone's anonymous key. Signing in to an EXISTING
+ * account installs a different user, and the seat stayed with a key nothing
+ * can sign in as again. So before the sign-in email goes out, while the phone
+ * can still prove it is that key, it asks for a ticket (0032
+ * `seat_move_ticket`); once the account has signed in, the ticket moves the
+ * seats over (`adopt_seats`). Kept on disk: the link can land after a restart.
+ */
+const MOVE_KEY = 'poker-club.seat-move';
+
+/** While still anonymous: ask for a ticket, if this key has anything to move. */
+export async function prepareSeatMove(): Promise<void> {
+  try {
+    const { data: held } = await supabase.auth.getSession();
+    if (held.session?.user.is_anonymous !== true) return;
+    const { data, error } = await supabase.rpc('seat_move_ticket');
+    if (error || typeof data !== 'string' || data === '') return;
+    await AsyncStorage.setItem(MOVE_KEY, JSON.stringify({ token: data, from: held.session.user.id }));
+  } catch {
+    // No ticket: the sign-in still goes ahead, as it did before 0032.
+  }
+}
+
+/** Once signed in as an account: spend the ticket, and note the seats it brought. */
+export async function finishSeatMove(): Promise<void> {
+  try {
+    const raw = await AsyncStorage.getItem(MOVE_KEY);
+    if (raw === null) return;
+    const { token, from } = JSON.parse(raw) as { token: string; from: string };
+    const { data: held } = await supabase.auth.getSession();
+    const user = held.session?.user;
+    if (user === undefined || user.is_anonymous === true) return; // not signed in yet: keep it
+    if (user.id === from) {
+      await AsyncStorage.removeItem(MOVE_KEY); // opened an account on the same key: nothing moves
+      return;
+    }
+    const { error } = await supabase.rpc('adopt_seats', { ticket: token });
+    if (error) return; // no signal: tried again at the next sign-in event or start
+    await AsyncStorage.removeItem(MOVE_KEY);
+    await syncSeatsFromServer();
+  } catch {
+    // Left for the next try.
+  }
+}

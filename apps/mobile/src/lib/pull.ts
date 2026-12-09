@@ -9,7 +9,7 @@ import type {
 import { isSupabaseConfigured, supabase } from './supabase';
 import { importNights, type ImportedNight } from './nightStore';
 import { importRoster } from './clubStore';
-import { claimedSeatAmong } from './identity';
+import { claimedSeatAmong, syncSeatsFromServer } from './identity';
 import { READS } from './pullReads';
 
 /**
@@ -60,6 +60,10 @@ export async function pullBooks(): Promise<PullResult> {
    * answer is worth something. Null for a host who never claimed an invite;
    * their own nights already carry the id they were recorded with.
    */
+  /* B126: the server's word on which seats are this account's, before any book
+     asks. Nothing changes when it cannot answer. */
+  await syncSeatsFromServer().catch(() => null);
+
   let added = 0;
   let players = 0;
   for (const book of books) {

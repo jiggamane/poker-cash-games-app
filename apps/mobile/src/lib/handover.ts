@@ -323,6 +323,16 @@ interface PassRow {
  *
  * Silent on failure. No signal is the ordinary case.
  */
+/** Whether this account's host night went on that game — 0021 `my_membership`. False when it cannot say. */
+async function spentOn(sessionId: string): Promise<boolean> {
+  try {
+    const rows = await rpc<Array<{ spent_on_this: boolean }>>('my_membership', { target_session: sessionId });
+    return (Array.isArray(rows) ? rows[0] : rows)?.spent_on_this === true;
+  } catch {
+    return false;
+  }
+}
+
 export async function checkHolds(): Promise<void> {
   const me = await signedIn();
   if (me === null) return;
@@ -348,10 +358,11 @@ export async function checkHolds(): Promise<void> {
             kind: p.mine_now ? 'received' : 'seen',
             fromName: p.from_name,
             at: p.passed_at,
-            /* The seam answers Full for everybody, so this is false until
-               membership ships — `membership.ts`. It is the receiving phone's
-               own membership that decides, and this phone is it. */
-            spentHostNight: false,
+            /* B128: asked, not assumed. This was hard-coded false from before
+               membership shipped (0021), so a Regular passed a game was never
+               told it used their night. The receiving phone's own membership
+               decides, and this phone is it. */
+            spentHostNight: p.kind === 'passed' && p.to_user === me.id && (await spentOn(p.session_id)),
           });
         } else if (p.kind === 'taken_back' && p.from_user === me.id) {
           if (!p.mine_now) await watchFromHere(p.session_id);

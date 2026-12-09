@@ -16,6 +16,7 @@ import {
   type InvitePreview,
 } from '../src/lib/invites';
 import { pullBooks } from '../src/lib/pull';
+import { syncSeatsFromServer } from '../src/lib/identity';
 import { explainServerError, isNoAnswer, isSupabaseConfigured } from '../src/lib/supabase';
 
 /**
@@ -54,6 +55,8 @@ export default function Claim() {
   const [claiming, setClaiming] = useState(false);
   /** What went wrong, for the one screen that is allowed to say. */
   const [trouble, setTrouble] = useState<string>(NO_ANSWER);
+  /* B126: a claim went out and no answer came back — it may have landed. */
+  const [claimSent, setClaimSent] = useState(false);
 
   const check = useCallback(async (raw: string) => {
     setStage('checking');
@@ -117,7 +120,18 @@ export default function Claim() {
        * `readClaimFailure` is where the reasoning lives.
        */
       const why = readClaimFailure(e);
+      /*
+       * B126. The first try went out and its answer was lost; this one is told
+       * the code is spent — very likely by that first try. The server says
+       * which seats are ours (0032 my_seats); one we did not know of is it.
+       */
+      if (why === 'dead' && claimSent && ((await syncSeatsFromServer().catch(() => null)) ?? []).length > 0) {
+        await pullBooks().catch(() => undefined);
+        router.replace('/');
+        return;
+      }
       if (why === 'unreachable') {
+        setClaimSent(true);
         setTrouble(isNoAnswer(e) ? NO_ANSWER : explainServerError(e));
         setStage('unreachable');
       } else {
@@ -140,7 +154,8 @@ export default function Claim() {
 
   if (stage === 'checking') return <Checking />;
   if (stage === 'unreachable') {
-    return <Unreachable trouble={trouble} onRetry={() => void check(code)} />;
+    /* After a claim that went unanswered, Try again is the claim again (B126). */
+    return <Unreachable trouble={trouble} onRetry={() => void (claimSent ? claim() : check(code))} />;
   }
   if (stage === 'member') return <AlreadyAMember group={preview?.groupName ?? null} />;
   if (stage === 'dead') return <Dead onType={() => setStage('typing')} />;
@@ -378,15 +393,18 @@ function Typing({
           style={box(1)}
           value={first}
           onChangeText={(v) => {
-            const next = clean(v).slice(0, 5) + rest;
+            /* B129: a whole code pasted here fills both halves. This box had
+               maxLength 5, which cut a pasted ten-character code in half. */
+            const typed = clean(v);
+            const next = typed.length > 5 ? typed.slice(0, 10) : typed + rest;
             setCode(next);
-            if (clean(v).length >= 5) second.current?.focus();
+            if (typed.length >= 5) second.current?.focus();
           }}
           onFocus={() => setFocus(1)}
           onBlur={() => setFocus(0)}
           autoCapitalize="characters"
           autoCorrect={false}
-          maxLength={5}
+          maxLength={11}
           autoFocus
           accessibilityLabel="First five characters"
         />

@@ -80,7 +80,14 @@ export default function AuthCallback() {
    * saying "that link did not sign you in" would be a lie about a link that is
    * working — the tokens are still being written to disk.
    */
-  const settled = useSettled(loading);
+  /*
+   * B129: a link that CARRIES a session is waited for longer. `setSession`
+   * makes a network round trip, and on a slow connection 1.2 s ran out while
+   * the tokens were still being installed — so a working link was told it did
+   * not work, and the person asked for another, which retires the first.
+   */
+  const carriesSession = url !== null && /access_token=/.test(url);
+  const settled = useSettled(loading, carriesSession ? 12000 : 1200);
 
   if (signedIn) return <Landing title="Signed in" line="Taking you back to the club." />;
 
@@ -126,13 +133,13 @@ function refusalIn(url: string): string | null {
 }
 
 /** True once the session read has finished and a beat has passed after it. */
-function useSettled(loading: boolean): boolean {
+function useSettled(loading: boolean, wait: number): boolean {
   const [settled, setSettled] = useState(false);
   useEffect(() => {
     if (loading) return;
-    const id = setTimeout(() => setSettled(true), 1200);
+    const id = setTimeout(() => setSettled(true), wait);
     return () => clearTimeout(id);
-  }, [loading]);
+  }, [loading, wait]);
   return settled;
 }
 

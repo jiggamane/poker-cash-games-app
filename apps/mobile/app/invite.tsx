@@ -90,6 +90,9 @@ export default function Invite() {
     try {
       await revokeInvite(playerId);
       const fresh = await createInvite(playerId);
+      /* B123: the reset released the seat (0030 release_seat). Left true, the
+         new code was drawn muted under "Claimed" and could not be shared. */
+      setClaimed(false);
       setCode(fresh);
       setStage('code');
     } catch (e) {

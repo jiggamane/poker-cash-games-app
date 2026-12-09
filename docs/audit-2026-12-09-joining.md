@@ -16,21 +16,26 @@ both running.
 |---|---|---|---|
 | 1 | **The 8 December confirmation fix has a gap.** supabase-js refreshes the anonymous token by itself (cold start, or near expiry). The refreshed user is already a person, so `checkConfirmedElsewhere` returns false, nothing goes to `/auth-callback`, the name is never asked, *Check your email* stays up, and *Send another link* is the silent no-op of B119 again. | `confirmElsewhere.ts:57`, `plan.ts` `again` | **fixed, B120** |
 | 2 | **A host who also sits in someone else's group skips the Open-game gate.** The phone remembers one claimed seat for all groups (`identity.ts` `CLAIMED_KEY`), so the host's own membership is not found and reads as Full/unknown. The server then refuses the night (`host_night_gate`), the queue stops at that refusal by design, and the night stays on the phone until the plan renews — then spends the new period's night on an old game. Also reachable starting offline. | `membershipStore.ts:76`, `identity.ts:24` | **fixed, B122** |
-| 3 | **Regular's billing period is wrong for plans started on the 29th–31st.** `age()` counts 0 months from 31 Jan to 28 Feb, so the computed period has already ended: either refused with a date in the past, or any number of nights allowed. Reviewer reproduced it on a scratch Postgres. | `0022_tier_names.sql:120` | by hand |
-| 4 | **One invite code, two phones at once: both succeed, the second takes the seat.** The live invite is read without a lock and the update has no `claimed_by_user_id is null` guard; nothing in the schema stops one user holding two seats in a book either. Needs near-simultaneous taps — a code posted in a group chat. | `0009_invite_privacy.sql:128,177` | by hand |
-| 5 | **Signing in to an existing account on a phone that claimed a seat orphans the seat.** The seat stays on the dead anonymous user id; only a host reset fixes it. Settings tells this person to sign in *to keep* their seat. Opening a new account is fine (same user id). | `supabase.ts` `sendSignInLink`, `accountLine.ts:94` | reviewer |
+| 3 | **Regular's billing period is wrong for plans started on the 29th–31st.** `age()` counts 0 months from 31 Jan to 28 Feb, so the computed period has already ended: either refused with a date in the past, or any number of nights allowed. Reviewer reproduced it on a scratch Postgres. | `0022_tier_names.sql:120` | **fixed, B124 — needs 0032 on the live project** |
+| 4 | **One invite code, two phones at once: both succeed, the second takes the seat.** The live invite is read without a lock and the update has no `claimed_by_user_id is null` guard; nothing in the schema stops one user holding two seats in a book either. Needs near-simultaneous taps — a code posted in a group chat. | `0009_invite_privacy.sql:128,177` | **fixed, B125 — needs 0032 live** |
+| 5 | **Signing in to an existing account on a phone that claimed a seat orphans the seat.** The seat stays on the dead anonymous user id; only a host reset fixes it. Settings tells this person to sign in *to keep* their seat. Opening a new account is fine (same user id). | `supabase.ts` `sendSignInLink`, `accountLine.ts:94` | **fixed, B127 — needs 0032 live** |
 
 ## Wrong text or a stuck screen
 
 | # | What | Where |
 |---|---|---|
-| 6 | Claim succeeded but the reply was lost (no signal) → *Try again* says *This invite can't be used*, and the phone never records the seat as yours. | `claim.tsx:112-143` |
+| 6 | Claim succeeded but the reply was lost (no signal) → *Try again* says *This invite can't be used*, and the phone never records the seat as yours. | `claim.tsx:112-143` — **fixed, B126, needs 0032 live** |
 | 7 | One claimed seat per phone (root of 2): a second group's claim overwrites the first; the old seat stays "You" after reset or sign-out. | `identity.ts:24` — **fixed, B122** |
 | 8 | Promo code on a repeat ask: a typo is swallowed (ends on Free, believes Full); and if redeeming fails after the email went out, the code is lost and an old error sits under *We sent a link*. | `plan.ts:126-148`, `sign-in.tsx:76` — **fixed, B121** |
-| 9 | Host resets a claimed seat → the new code is drawn greyed under *Claimed* and cannot be shared until the sheet is reopened. | `invite.tsx:87,194` |
-| 10 | The receiver of a passed game is never told it used their Regular host night (`spentHostNight: false` hard-coded; membership shipped since). | `handover.ts:349` |
+| 9 | Host resets a claimed seat → the new code is drawn greyed under *Claimed* and cannot be shared until the sheet is reopened. | `invite.tsx:87,194` — **fixed, B123** |
+| 10 | The receiver of a passed game is never told it used their Regular host night (`spentHostNight: false` hard-coded; membership shipped since). | `handover.ts:349` — **fixed, B128** |
 
 ## Minor
+
+Fixed as B129: the `/auth-callback` timer, the name sheet's sign-out, the pasted
+code. Deduped: two routes firing `goSignedIn()` at once (B120). **Left open**,
+both minor and both server-side: the host-night race and refund-by-delete, and
+the pass / take-back crossing.
 
 - `/auth-callback` can say *This link doesn't work any more* for a working link on a slow connection (1.2 s timer vs a network `getUser`). `auth-callback.tsx:83`
 - `your-name.tsx`: if the name read fails on a signal drop, closing the sheet signs out an account that already has a name.

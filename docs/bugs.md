@@ -139,6 +139,104 @@ one was not: the rule at the top of this file is the one that worked. See the
 `B77` note under **where the check went** below for the one thing the merge did
 have to adjudicate.*
 
+### B123 — after a host reset a claimed seat, the new code could not be shared
+
+```
+Seen        9 Dec audit (#9)
+Actual      Reset the code released the seat and made a new code, but the
+            sheet still held claimed=true: the code drawn muted under
+            "Claimed", Copy / Message / Share / QR disabled until reopened
+Fix         reset() sets claimed false. invite.tsx
+Locked by   nothing — check:ui renders this sheet but not after a reset
+```
+
+### B124 — a Regular plan started on the 29th–31st had a period that was already over
+
+```
+Seen        9 Dec audit (#3); reproduced on a scratch Postgres
+Actual      age() borrows days: 31 Jan 10:00 → 28 Feb 12:00 is "0 months",
+            so the period was [31 Jan, 28 Feb 10:00) — refused naming a date
+            in the past, or any number of nights allowed, for those hours
+Fix         0032 regular_period(): the estimate corrected both ways against
+            start + n months <= now < start + n+1; membership_of uses it
+Locked by   npm run db:verify — 19_seats_and_periods.sql (the audit's case,
+            and every start day of a year against a year of dates)
+```
+
+### B125 — one invite code claimed on two phones at once: both succeeded
+
+```
+Seen        9 Dec audit (#4)
+Actual      the live invite was read without a lock and the seat updated
+            with no "still empty" guard: the second claim overwrote the
+            first, both phones told they had it. Racing two codes could also
+            give one person two seats in a book.
+Fix         0032: the invite read FOR UPDATE, the seat row locked, the update
+            only on an empty seat; and a unique index, one seat per person
+            per book (none on the live project broke it, checked 9 Dec)
+Locked by   npm run db:verify — 19_seats_and_periods.sql (the index). The
+            race itself is not exercised: db:verify is one connection.
+```
+
+### B126 — a claim whose reply was lost told the person their invite was dead
+
+```
+Seen        9 Dec audit (#6)
+Actual      the claim landed, the answer did not (no signal); Try again
+            re-checked the code, now spent: "This invite can't be used",
+            and the phone never noted the seat as its own
+Fix         0032 my_seats() answers which seats are the caller's own. After
+            an unanswered claim, Try again claims again; if that says spent
+            and the server names a seat the phone did not know, it is this
+            one. Every pull also takes the server's list, so a seat a host
+            reset stops being "You". claim.tsx, identity.ts
+Locked by   npm run check — identity.test.ts (syncSeatsFromServer);
+            db:verify — 19_seats_and_periods.sql (my_seats)
+```
+
+### B127 — signing in to an existing account left a claimed seat behind
+
+```
+Seen        9 Dec audit (#5)
+Actual      a seat claimed signed out belongs to the phone's anonymous key;
+            signing in to an EXISTING account installs another user and the
+            seat stayed with a key nothing can sign in as. Only a host reset
+            fixed it — and Settings says "Sign in to keep your seat".
+Fix         0032: before the sign-in email goes out the phone takes a ticket
+            as its anonymous key (seat_move_ticket); once the account signs
+            in it spends it (adopt_seats): seats move except into a book the
+            account already sits in, and a game the key held goes too.
+            Opening a NEW account never needed this (same user id).
+Locked by   npm run check — identity.test.ts; db:verify — 19_seats_and_periods.sql
+```
+
+### B128 — a Regular passed a game was never told it used their host night
+
+```
+Seen        9 Dec audit (#10)
+Actual      checkHolds hard-coded spentHostNight false, from before
+            membership shipped, so PassCard's line could never show
+Fix         asked of my_membership(session) for a pass to this phone
+Locked by   nothing — checkHolds has no unit test
+```
+
+The line itself says "for {month}", a calendar month, where a Regular's
+period is their own month from the plan's start. Copy; not changed.
+
+### B129 — three small ways the sign-in and claim screens said something false
+
+```
+Seen        9 Dec audit (minor)
+Actual      /auth-callback said "This link doesn't work any more" 1.2 s in,
+            while a slow connection was still installing a working link's
+            session; your-name.tsx treated a failed name read as "no name",
+            so closing it signed out an account that had one; the first
+            invite-code box had maxLength 5, cutting a pasted code in half
+Fix         a link carrying tokens is waited for 12 s; a failed read is
+            "unknown", not "none"; the first box takes a whole code
+Locked by   nothing — screen behaviour, not seen on a phone
+```
+
 ### B122 — one claimed seat per phone, for every group and every account
 
 ```

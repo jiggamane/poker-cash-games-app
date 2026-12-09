@@ -3,6 +3,7 @@ import { AppState } from 'react-native';
 import { router } from 'expo-router';
 import type { Session } from '@supabase/supabase-js';
 import { becamePerson, checkConfirmedElsewhere } from './confirmElsewhere';
+import { finishSeatMove } from './identity';
 import { isSupabaseConfigured, supabase } from './supabase';
 
 /**
@@ -60,6 +61,11 @@ export function useConfirmWatch(): void {
      */
     let prev: Session | null = null;
     const { data: auth } = supabase.auth.onAuthStateChange((event, next) => {
+      /* B127: an account signed in on a phone that held seats as its anonymous
+         key — take them over. A no-op with no ticket waiting. Also on start. */
+      if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && next !== null && next.user.is_anonymous !== true) {
+        setTimeout(() => void finishSeatMove(), 0);
+      }
       if ((event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') && becamePerson(prev, next)) {
         /* Out of the auth callback: supabase-js holds a lock while it runs. */
         setTimeout(goSignedIn, 0);
