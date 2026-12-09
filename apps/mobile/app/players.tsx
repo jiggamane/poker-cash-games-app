@@ -9,7 +9,7 @@ import { Screen } from '../src/components/Screen';
 import { useTheme } from '../src/design/useTheme';
 import { control, radius, space, type } from '../src/design/tokens';
 import { addMember, reconcileSeats, useClub, type Member } from '../src/lib/clubStore';
-import { claimedSeat } from '../src/lib/identity';
+import { claimedSeatAmong } from '../src/lib/identity';
 import { canTakeGame, membershipOf, runsLine } from '../src/lib/membership';
 import { useMemberships } from '../src/lib/membershipStore';
 import { useNight } from '../src/lib/nightStore';
@@ -60,13 +60,13 @@ export default function Roster() {
   const [me, setMe] = useState<string | null>(null);
   useEffect(() => {
     let alive = true;
-    void claimedSeat().then((id) => {
+    void claimedSeatAmong(club?.members.map((m) => m.id) ?? []).then((id) => {
       if (alive) setMe(id ?? night?.meId ?? null);
     });
     return () => {
       alive = false;
     };
-  }, [night?.meId]);
+  }, [night?.meId, club]);
 
   /*
    * WHO HAS A CODE OUT, AND WHO HAS ARRIVED — B47.

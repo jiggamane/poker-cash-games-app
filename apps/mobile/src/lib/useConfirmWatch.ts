@@ -1,8 +1,10 @@
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
 import { router } from 'expo-router';
-import { checkConfirmedElsewhere } from './confirmElsewhere';
-import { isSupabaseConfigured } from './supabase';
+import type { Session } from '@supabase/supabase-js';
+import { becamePerson, checkConfirmedElsewhere } from './confirmElsewhere';
+import { finishSeatMove } from './identity';
+import { isSupabaseConfigured, supabase } from './supabase';
 
 /**
  * Where a confirmation found without its link goes: the same landing a link
@@ -11,7 +13,13 @@ import { isSupabaseConfigured } from './supabase';
  * after-sign-in path, not two. Sheets are dismissed first, so the landing is
  * not stacked over a *Check your email* that no longer applies.
  */
+let lastGo = 0;
+
 export function goSignedIn(): void {
+  /* Two routes can arrive at once (a refresh and a typed code); one landing. */
+  const now = Date.now();
+  if (now - lastGo < 3000) return;
+  lastGo = now;
   if (router.canDismiss()) router.dismissAll();
   router.replace('/auth-callback');
 }
@@ -36,18 +44,39 @@ export function useConfirmWatch(): void {
     const check = () => {
       if (timer !== null) clearTimeout(timer);
       timer = setTimeout(() => {
-        void checkConfirmedElsewhere().then((moved) => {
-          if (moved) goSignedIn();
-        });
+        void checkConfirmedElsewhere();
       }, AFTER_FOREGROUND_MS);
     };
     check();
     const sub = AppState.addEventListener('change', (s) => {
       if (s === 'active') check();
     });
+
+    /*
+     * B120 — THE ONE PLACE A WAITING PHONE IS MOVED ON. Whatever turned the
+     * anonymous user into the account — this hook's check, the sheet's poll,
+     * supabase-js refreshing on its own, a resend that found it confirmed —
+     * shows up here as a refresh or a user update. A link or a code arrives
+     * as SIGNED_IN, and those land on /auth-callback by their own route.
+     */
+    let prev: Session | null = null;
+    const { data: auth } = supabase.auth.onAuthStateChange((event, next) => {
+      /* B127: an account signed in on a phone that held seats as its anonymous
+         key — take them over. A no-op with no ticket waiting. Also on start. */
+      if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && next !== null && next.user.is_anonymous !== true) {
+        setTimeout(() => void finishSeatMove(), 0);
+      }
+      if ((event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') && becamePerson(prev, next)) {
+        /* Out of the auth callback: supabase-js holds a lock while it runs. */
+        setTimeout(goSignedIn, 0);
+      }
+      prev = next;
+    });
+
     return () => {
       if (timer !== null) clearTimeout(timer);
       sub.remove();
+      auth.subscription.unsubscribe();
     };
   }, []);
 }

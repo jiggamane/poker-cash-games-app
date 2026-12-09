@@ -26,6 +26,8 @@ import { myName, nameRefusal, setMyName } from '../src/lib/account';
 export default function YourName() {
   const t = useTheme();
   const [known, setKnown] = useState<string | null | undefined>(undefined);
+  /* B129: the read failed (no signal). Not knowing is not "no name". */
+  const [unread, setUnread] = useState(false);
   const [name, setName] = useState('');
   const [saving, setSaving] = useState(false);
   const [refusal, setRefusal] = useState<string | null>(null);
@@ -37,10 +39,13 @@ export default function YourName() {
         setKnown(n);
         if (n !== null) setName(n);
       })
-      .catch(() => setKnown(null));
+      .catch(() => setUnread(true));
   }, []);
 
-  const required = known === null;
+  /* Required only when the server SAID there is no name. A failed read used to
+     count as none, and closing the sheet then signed out an account that
+     already had one (B129). */
+  const required = known === null && !unread;
 
   function close() {
     if (required) {

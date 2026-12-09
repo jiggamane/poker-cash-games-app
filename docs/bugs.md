@@ -139,6 +139,160 @@ one was not: the rule at the top of this file is the one that worked. See the
 `B77` note under **where the check went** below for the one thing the merge did
 have to adjudicate.*
 
+### B123 — after a host reset a claimed seat, the new code could not be shared
+
+```
+Seen        9 Dec audit (#9)
+Actual      Reset the code released the seat and made a new code, but the
+            sheet still held claimed=true: the code drawn muted under
+            "Claimed", Copy / Message / Share / QR disabled until reopened
+Fix         reset() sets claimed false. invite.tsx
+Locked by   nothing — check:ui renders this sheet but not after a reset
+```
+
+### B124 — a Regular plan started on the 29th–31st had a period that was already over
+
+```
+Seen        9 Dec audit (#3); reproduced on a scratch Postgres
+Actual      age() borrows days: 31 Jan 10:00 → 28 Feb 12:00 is "0 months",
+            so the period was [31 Jan, 28 Feb 10:00) — refused naming a date
+            in the past, or any number of nights allowed, for those hours
+Fix         0032 regular_period(): the estimate corrected both ways against
+            start + n months <= now < start + n+1; membership_of uses it
+Locked by   npm run db:verify — 19_seats_and_periods.sql (the audit's case,
+            and every start day of a year against a year of dates)
+```
+
+### B125 — one invite code claimed on two phones at once: both succeeded
+
+```
+Seen        9 Dec audit (#4)
+Actual      the live invite was read without a lock and the seat updated
+            with no "still empty" guard: the second claim overwrote the
+            first, both phones told they had it. Racing two codes could also
+            give one person two seats in a book.
+Fix         0032: the invite read FOR UPDATE, the seat row locked, the update
+            only on an empty seat; and a unique index, one seat per person
+            per book (none on the live project broke it, checked 9 Dec)
+Locked by   npm run db:verify — 19_seats_and_periods.sql (the index). The
+            race itself is not exercised: db:verify is one connection.
+```
+
+### B126 — a claim whose reply was lost told the person their invite was dead
+
+```
+Seen        9 Dec audit (#6)
+Actual      the claim landed, the answer did not (no signal); Try again
+            re-checked the code, now spent: "This invite can't be used",
+            and the phone never noted the seat as its own
+Fix         0032 my_seats() answers which seats are the caller's own. After
+            an unanswered claim, Try again claims again; if that says spent
+            and the server names a seat the phone did not know, it is this
+            one. Every pull also takes the server's list, so a seat a host
+            reset stops being "You". claim.tsx, identity.ts
+Locked by   npm run check — identity.test.ts (syncSeatsFromServer);
+            db:verify — 19_seats_and_periods.sql (my_seats)
+```
+
+### B127 — signing in to an existing account left a claimed seat behind
+
+```
+Seen        9 Dec audit (#5)
+Actual      a seat claimed signed out belongs to the phone's anonymous key;
+            signing in to an EXISTING account installs another user and the
+            seat stayed with a key nothing can sign in as. Only a host reset
+            fixed it — and Settings says "Sign in to keep your seat".
+Fix         0032: before the sign-in email goes out the phone takes a ticket
+            as its anonymous key (seat_move_ticket); once the account signs
+            in it spends it (adopt_seats): seats move except into a book the
+            account already sits in, and a game the key held goes too.
+            Opening a NEW account never needed this (same user id).
+Locked by   npm run check — identity.test.ts; db:verify — 19_seats_and_periods.sql
+```
+
+### B128 — a Regular passed a game was never told it used their host night
+
+```
+Seen        9 Dec audit (#10)
+Actual      checkHolds hard-coded spentHostNight false, from before
+            membership shipped, so PassCard's line could never show
+Fix         asked of my_membership(session) for a pass to this phone
+Locked by   nothing — checkHolds has no unit test
+```
+
+The line itself says "for {month}", a calendar month, where a Regular's
+period is their own month from the plan's start. Copy; not changed.
+
+### B129 — three small ways the sign-in and claim screens said something false
+
+```
+Seen        9 Dec audit (minor)
+Actual      /auth-callback said "This link doesn't work any more" 1.2 s in,
+            while a slow connection was still installing a working link's
+            session; your-name.tsx treated a failed name read as "no name",
+            so closing it signed out an account that had one; the first
+            invite-code box had maxLength 5, cutting a pasted code in half
+Fix         a link carrying tokens is waited for 12 s; a failed read is
+            "unknown", not "none"; the first box takes a whole code
+Locked by   nothing — screen behaviour, not seen on a phone
+```
+
+### B122 — one claimed seat per phone, for every group and every account
+
+```
+Seen        9 Dec audit (#2 and #7)
+Expected    a phone knows its seat in each group, for the account signed in
+Actual      identity.ts kept ONE player id for the phone. A claim in a second
+            group overwrote the first (its "You" row gone), and
+            membershipStore looked the host's own plan up under the friend's
+            seat — so a host who also sat in a friend's group read as Full/
+            unknown, opened a night, the server refused it (host_night_gate)
+            and the night stayed on the phone. The note also outlived a
+            sign-out and a change of account.
+Fix         a list of seats per account (user id); every screen asks which
+            of ITS group's seats is one of them (claimedSeatAmong). The old
+            single note is read once into the account signed in.
+Locked by   npm run check — identity.test.ts
+```
+
+Still open beside it: with no answer from the server at all (offline at
+start), membership still says Full with `known: false` — deliberate since 26
+September (`membership.ts`), and the same refusal follows. Not changed here.
+
+### B120 — B118's fix missed the refresh supabase-js makes by itself
+
+```
+Seen        9 Dec audit (docs/audit-2026-12-09-joining.md, #1)
+Expected    a phone waiting on a new account moves on, however it learns
+Actual      autoRefreshToken renews the anonymous token at a cold start or
+            near expiry; the renewed user is already the account, so every
+            check that starts "is this phone anonymous?" says no — no name
+            asked, Check your email stays up, and Send another link is B119
+Cause       B118 caught the confirmation only when the app itself asked
+Fix         the transition is read off onAuthStateChange instead
+            (becamePerson): a refresh or user update that turns a waiting
+            phone into a person lands on /auth-callback, whoever caused it.
+            useConfirmWatch is the one place that moves the phone on.
+Locked by   npm run check — confirmElsewhere.test.ts (becamePerson)
+```
+
+### B121 — a promo code on a repeat ask was neither checked nor allowed to fail
+
+```
+Seen        9 Dec audit (#8)
+Expected    a typo'd code is refused; a code that failed to spend is retried
+Actual      on a repeat ask promo_code_opens was skipped and "does not open
+            anything" swallowed, so a typo ended on Free with nothing said;
+            and Send another link dropped the code, so a spend that failed
+            after the mail went out was never retried
+Cause       the swallow existed for one honest case — the code's last use
+            was this account's own, which the server reports as "does not
+            open anything" (0018 checks the limit before the account)
+Fix         that refusal passes only when my_plan() says the plan came from
+            a code; the resend carries the code. plan.ts spendOnce
+Locked by   npm run check — openAccount.test.ts
+```
+
 ### B118 — a new account confirmed in a browser, and the app never noticed
 
 ```

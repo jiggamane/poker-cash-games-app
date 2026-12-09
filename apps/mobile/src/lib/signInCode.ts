@@ -37,13 +37,13 @@
 export const CODE_IN_EMAIL = false;
 
 /**
- * How long a code is. Supabase's email OTP is 6 digits by default and the
- * dashboard can set 6 to 10 (Authentication → Email → Email OTP Length), so the
- * field accepts the range rather than assuming the default — an 8-digit project
- * with a 6-digit field is a field that can never be filled.
+ * How long a code is: SIX, exactly — owner, 9 December. The project was on 8
+ * (Supabase's newer default) and was set to 6 in the dashboard the same day:
+ * Authentication → Sign In / Providers → Email → Email OTP Length. If that
+ * number ever moves, these move with it, or the field cannot be filled.
  */
 export const CODE_MIN = 6;
-export const CODE_MAX = 10;
+export const CODE_MAX = 6;
 
 /**
  * What was typed, reduced to what can be sent: digits only, capped.

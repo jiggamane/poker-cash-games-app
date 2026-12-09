@@ -9,7 +9,7 @@ import type {
 import { isSupabaseConfigured, supabase } from './supabase';
 import { importNights, type ImportedNight } from './nightStore';
 import { importRoster } from './clubStore';
-import { claimedSeat } from './identity';
+import { claimedSeatAmong, syncSeatsFromServer } from './identity';
 import { READS } from './pullReads';
 
 /**
@@ -60,12 +60,14 @@ export async function pullBooks(): Promise<PullResult> {
    * answer is worth something. Null for a host who never claimed an invite;
    * their own nights already carry the id they were recorded with.
    */
-  const meId = await claimedSeat().catch(() => null);
+  /* B126: the server's word on which seats are this account's, before any book
+     asks. Nothing changes when it cannot answer. */
+  await syncSeatsFromServer().catch(() => null);
 
   let added = 0;
   let players = 0;
   for (const book of books) {
-    const result = await pullBook(book, meId);
+    const result = await pullBook(book);
     added += result.nights;
     players += result.players;
   }
@@ -74,7 +76,6 @@ export async function pullBooks(): Promise<PullResult> {
 
 async function pullBook(
   book: BookRow,
-  meId: string | null,
 ): Promise<{ nights: number; players: number }> {
   const bookId = book.id;
   const groupName = book.group_name;
@@ -85,6 +86,8 @@ async function pullBook(
   const people = await rows<PlayerRow>('player', (q) =>
     q.select(READS.player).eq('book_id', bookId),
   );
+  /* B122: this book's own seat, not the last seat this phone claimed anywhere. */
+  const meId = await claimedSeatAmong(people.map((p) => p.id)).catch(() => null);
   const chosen = await chosenNames(bookId);
   const roster = await importRoster({
     id: bookId,
@@ -315,7 +318,7 @@ export async function pullNight(
     ),
   ]);
 
-  const meId = await claimedSeat().catch(() => null);
+  const meId = await claimedSeatAmong(people.map((p) => p.id)).catch(() => null);
 
   return {
     bookId,

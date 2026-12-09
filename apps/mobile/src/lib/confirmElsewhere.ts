@@ -1,4 +1,4 @@
-import type { User } from '@supabase/supabase-js';
+import type { Session, User } from '@supabase/supabase-js';
 import { supabase } from './supabase';
 
 /**
@@ -38,6 +38,24 @@ export function confirmedOnServer(user: Pick<User, 'is_anonymous' | 'email'> | n
 }
 
 /**
+ * B120: did this auth event turn a phone that was WAITING on an account into
+ * that account?
+ *
+ * The one test every route through a confirmation shares. B118's check caught
+ * the case where the app asks; it missed the case where supabase-js asks by
+ * itself — `autoRefreshToken` renews the anonymous token at a cold start or
+ * near expiry, the renewed user is already a person, and from then on every
+ * check that starts with "is this phone anonymous?" says no. So the moment is
+ * read off the transition instead, whoever caused it.
+ *
+ * Pure: the previous session and the next one, nothing else.
+ */
+export function becamePerson(prev: Session | null, next: Session | null): boolean {
+  const waiting = prev?.user.is_anonymous === true && (prev.user.new_email ?? '') !== '';
+  return waiting && next !== null && next.user.is_anonymous !== true;
+}
+
+/**
  * Ask the server, and when the account is confirmed, take a token that says so.
  *
  * `getUser()` first — it reads the user without rotating anything, so it is
@@ -45,6 +63,10 @@ export function confirmedOnServer(user: Pick<User, 'is_anonymous' | 'email'> | n
  * token the phone holds still carries `is_anonymous: true`, and the row
  * policies read the token, not the user. The refresh fires
  * `onAuthStateChange`, so `useSession` becomes a person by itself.
+ *
+ * It does not navigate: the refresh fires `TOKEN_REFRESHED`, and
+ * `useConfirmWatch` moves the phone on every such transition (B120), so there
+ * is one place that does it whoever caused the refresh.
  *
  * Returns true only when this call moved the phone from waiting to signed in.
  * Any failure — no signal, an expired token — is "not yet", never an error: a

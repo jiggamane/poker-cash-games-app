@@ -12,7 +12,7 @@
 -- half-applied file shows up as missing rather than as applied.
 --
 -- Regenerate the file list with:  ls supabase/migrations/
--- Last checked against migrations 0001–0031.
+-- Last checked against migrations 0001–0032.
 -- =============================================================================
 
 with c as (
@@ -180,6 +180,14 @@ probe as (
      and not has_function_privilege('anon', 'membership_of(uuid,uuid)', 'execute')
      and not has_function_privilege('authenticated', 'membership_of(uuid,uuid)', 'execute')) as m31,
 
+    -- 0032 seats and periods: the period helper, one seat per person per book,
+    -- my_seats, and the ticket that moves a phone's seats into an account
+    (exists (select 1 from p where proname = 'regular_period')
+     and exists (select 1 from pg_indexes where schemaname = 'public'
+                                         and indexname = 'player_one_seat_per_person')
+     and exists (select 1 from p where proname = 'my_seats')
+     and exists (select 1 from p where proname = 'adopt_seats')) as m32,
+
     -- not a migration, but the app is broken without them
     (select count(*) from information_schema.tables
       where table_schema = 'public'
@@ -235,6 +243,7 @@ select v.n,
     (29, '0029 names: your name, and the admin''s seat', x.m29, 'run supabase/migrations/0029_names.sql'),
     (30, '0030 your own name on your seat; a named admin', x.m30, 'run supabase/migrations/0030_your_own_name.sql'),
     (31, '0031 0021''s internals closed to the API',  x.m31, 'run supabase/migrations/0031_close_membership_internals.sql'),
+    (32, '0032 seats and periods (audit, 9 December)', x.m32, 'run supabase/migrations/0032_seats_and_periods.sql'),
     (90, 'all fourteen tables present',                  x.tables_ok,     'a migration above is missing — fix those first'),
     (91, 'row-level security on every public table',  x.rls_ok,        'STOP. Some table is readable by anyone. Do not put real money in this project until it is fixed.'),
     (92, 'JWT hook executable by supabase_auth_admin', x.hook_grant_ok, 'run supabase/migrations/0005_watcher_access.sql'),

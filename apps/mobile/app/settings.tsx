@@ -23,7 +23,7 @@ import { useClub } from '../src/lib/clubStore';
 import { myPlan, planLine } from '../src/lib/plan';
 import { clearMemberships } from '../src/lib/membershipStore';
 import { myName } from '../src/lib/account';
-import { claimedSeat } from '../src/lib/identity';
+import { claimedSeatAmong } from '../src/lib/identity';
 import { handedInOn, useLate } from '../src/lib/handover';
 import { usePending } from '../src/lib/pending';
 
@@ -124,10 +124,10 @@ export default function Settings() {
      their own seat from "You". Null on the admin's phone, and on a watcher's. */
   const [mySeat, setMySeat] = useState<string | null>(null);
   useEffect(() => {
-    void claimedSeat()
+    void claimedSeatAmong(club?.members.map((m) => m.id) ?? [])
       .then(setMySeat)
       .catch(() => setMySeat(null));
-  }, [userId]);
+  }, [userId, club]);
   const mySeatRow =
     who.kind === 'anonymous' && mySeat !== null ? club?.members.find((m) => m.id === mySeat) : undefined;
   useEffect(() => {

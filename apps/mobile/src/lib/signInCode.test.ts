@@ -7,16 +7,16 @@ describe('normaliseCode', () => {
     expect(normaliseCode('123-456')).toBe('123456');
   });
 
-  it('caps at the longest code Supabase can issue', () => {
-    expect(normaliseCode('12345678901234')).toHaveLength(CODE_MAX);
+  it('caps at six, the length the project sends (9 December)', () => {
+    expect(CODE_MAX).toBe(6);
+    expect(normaliseCode('12345678')).toBe('123456');
   });
 });
 
 describe('codeIsComplete', () => {
-  it('wants six digits at least, and takes the longer codes a project can be set to', () => {
+  it('wants six digits', () => {
     expect(codeIsComplete('12345')).toBe(false);
     expect(codeIsComplete('123456')).toBe(true);
-    expect(codeIsComplete('12345678')).toBe(true);
   });
 });
 
