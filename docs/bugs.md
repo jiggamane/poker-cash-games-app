@@ -139,6 +139,28 @@ one was not: the rule at the top of this file is the one that worked. See the
 `B77` note under **where the check went** below for the one thing the merge did
 have to adjudicate.*
 
+### B122 — one claimed seat per phone, for every group and every account
+
+```
+Seen        9 Dec audit (#2 and #7)
+Expected    a phone knows its seat in each group, for the account signed in
+Actual      identity.ts kept ONE player id for the phone. A claim in a second
+            group overwrote the first (its "You" row gone), and
+            membershipStore looked the host's own plan up under the friend's
+            seat — so a host who also sat in a friend's group read as Full/
+            unknown, opened a night, the server refused it (host_night_gate)
+            and the night stayed on the phone. The note also outlived a
+            sign-out and a change of account.
+Fix         a list of seats per account (user id); every screen asks which
+            of ITS group's seats is one of them (claimedSeatAmong). The old
+            single note is read once into the account signed in.
+Locked by   npm run check — identity.test.ts
+```
+
+Still open beside it: with no answer from the server at all (offline at
+start), membership still says Full with `known: false` — deliberate since 26
+September (`membership.ts`), and the same refusal follows. Not changed here.
+
 ### B120 — B118's fix missed the refresh supabase-js makes by itself
 
 ```

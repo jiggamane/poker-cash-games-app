@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { supabase } from './supabase';
 
 /**
  * Which seat on this phone is the reader's own.
@@ -21,16 +22,78 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
  * name, not a screen showing something it should not.
  */
 
-const CLAIMED_KEY = 'poker-club.claimed-player';
+/*
+ * B122 — ONE NOTE PER ACCOUNT, MANY SEATS IN IT. This was a single value for
+ * the whole phone: claiming a seat in a second group overwrote the first, so
+ * the first group lost its "You", and `membershipStore` filed the phone's own
+ * plan under the wrong seat — which let a host who also sat in a friend's
+ * group open a night the server then refused, and that night stayed on the
+ * phone. It also outlived a sign-out and a switch of account.
+ *
+ * Now: the seats each account on this phone has claimed, keyed by the
+ * account's user id. A screen asks which of ITS group's seats is one of them.
+ */
+const SEATS_KEY = 'poker-club.claimed-seats';
+/** The single value this used to be, read once into the account signed in. */
+const LEGACY_KEY = 'poker-club.claimed-player';
+
+type Seats = Record<string, string[]>;
+
+async function currentUserId(): Promise<string | null> {
+  const { data } = await supabase.auth.getSession();
+  return data.session?.user.id ?? null;
+}
+
+async function readAll(): Promise<Seats> {
+  try {
+    const raw = await AsyncStorage.getItem(SEATS_KEY);
+    const parsed = raw === null ? {} : (JSON.parse(raw) as unknown);
+    return typeof parsed === 'object' && parsed !== null ? (parsed as Seats) : {};
+  } catch {
+    return {};
+  }
+}
 
 export async function rememberClaimedSeat(playerId: string): Promise<void> {
-  await AsyncStorage.setItem(CLAIMED_KEY, playerId);
+  const user = await currentUserId();
+  if (user === null) return;
+  const all = await readAll();
+  const mine = new Set(all[user] ?? []);
+  mine.add(playerId);
+  all[user] = [...mine];
+  await AsyncStorage.setItem(SEATS_KEY, JSON.stringify(all));
 }
 
-export async function claimedSeat(): Promise<string | null> {
-  return AsyncStorage.getItem(CLAIMED_KEY);
+/** Every seat the account signed in on this phone has claimed here. */
+export async function claimedSeats(): Promise<string[]> {
+  const user = await currentUserId();
+  if (user === null) return [];
+  const all = await readAll();
+  const legacy = await AsyncStorage.getItem(LEGACY_KEY).catch(() => null);
+  if (legacy !== null) {
+    /* The old note belonged to whoever was signed in when it was written,
+       which on every phone so far is still the user signed in now. */
+    all[user] = [...new Set([...(all[user] ?? []), legacy])];
+    await AsyncStorage.setItem(SEATS_KEY, JSON.stringify(all));
+    await AsyncStorage.removeItem(LEGACY_KEY);
+  }
+  return all[user] ?? [];
 }
 
-export async function forgetClaimedSeat(): Promise<void> {
-  await AsyncStorage.removeItem(CLAIMED_KEY);
+/** Which of these seats — one group's — is this account's own, if any. */
+export function ownSeatAmong(mine: readonly string[], ids: Iterable<string>): string | null {
+  for (const id of ids) if (mine.includes(id)) return id;
+  return null;
+}
+
+/** The same, read from the phone. */
+export async function claimedSeatAmong(ids: Iterable<string>): Promise<string | null> {
+  return ownSeatAmong(await claimedSeats(), ids);
+}
+
+/** Drop one seat from the note — a reset, or a seat moved to another account. */
+export async function forgetClaimedSeat(playerId: string): Promise<void> {
+  const all = await readAll();
+  for (const user of Object.keys(all)) all[user] = (all[user] ?? []).filter((id) => id !== playerId);
+  await AsyncStorage.setItem(SEATS_KEY, JSON.stringify(all));
 }

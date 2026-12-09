@@ -11,7 +11,7 @@ import { ToolsButton } from '../src/components/ToolsButton';
 import { setSessionView, useSessionView } from '../src/lib/sessionViewStore';
 import { moneyColor, useTheme } from '../src/design/useTheme';
 import { radius, space, tabular, type } from '../src/design/tokens';
-import { claimedSeat } from '../src/lib/identity';
+import { claimedSeats } from '../src/lib/identity';
 import { openShareLink } from '../src/lib/shareLink';
 import { isNoAnswer, watchedSessionId } from '../src/lib/supabase';
 import { hasEnded, useWatchedNight, type WatchedNight } from '../src/lib/watchNight';
@@ -50,7 +50,7 @@ export default function Watch() {
   const [resolving, setResolving] = useState(asked === undefined);
   /* No signal when the link was opened — not the link's fault (30 November). */
   const [offline, setOffline] = useState(false);
-  const [me, setMe] = useState<PlayerId | null>(null);
+  const [mySeats, setMe] = useState<string[]>([]);
 
   useEffect(() => {
     if (asked !== undefined) return;
@@ -86,8 +86,9 @@ export default function Watch() {
 
   useEffect(() => {
     let alive = true;
-    void claimedSeat().then((id) => {
-      if (alive) setMe(id);
+    /* B122: every seat this account claimed; the night picks out its own below. */
+    void claimedSeats().then((ids) => {
+      if (alive) setMe(ids);
     });
     return () => {
       alive = false;
@@ -107,6 +108,8 @@ export default function Watch() {
   if (offline && sessionId === null) return <Offline />;
   if (sessionId === null || night === null) return <Refused detail={error} />;
 
+  /* B122: this night's own seat among every seat this account claimed. */
+  const me = (night.players.find((p) => mySeats.includes(p.id))?.id ?? null) as PlayerId | null;
   return <Night night={night} me={me} />;
 }
 

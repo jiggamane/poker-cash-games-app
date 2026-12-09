@@ -9,7 +9,7 @@ import { useTheme } from '../src/design/useTheme';
 import { z } from '../src/design/scale';
 import { useClub, type Member } from '../src/lib/clubStore';
 import { passTo, PassBlockedError } from '../src/lib/handover';
-import { claimedSeat } from '../src/lib/identity';
+import { claimedSeatAmong } from '../src/lib/identity';
 import { gameFor, passLine, passTargets, type PassRow } from '../src/lib/membership';
 import { useMemberships } from '../src/lib/membershipStore';
 import { useNight } from '../src/lib/nightStore';
@@ -56,7 +56,7 @@ export default function PassGame() {
   const [me, setMe] = useState<string | null>(null);
   useEffect(() => {
     let alive = true;
-    void claimedSeat().then((id) => {
+    void claimedSeatAmong(club?.members.map((m) => m.id) ?? []).then((id) => {
       if (!alive) return;
       setMe(id ?? club?.members.find((m) => m.standing === 'admin')?.id ?? null);
     });

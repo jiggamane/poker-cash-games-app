@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { currentClub, onClubChange } from './clubStore';
-import { claimedSeat } from './identity';
+import { claimedSeatAmong } from './identity';
 import {
   forgetMemberships,
   fromRow,
@@ -76,7 +76,7 @@ export async function refreshMemberships(sessionId: string | null): Promise<void
   }
 
   const myPlayerId =
-    (await claimedSeat()) ?? club.members.find((m) => m.standing === 'admin')?.id ?? null;
+    (await claimedSeatAmong(club.members.map((m) => m.id))) ?? club.members.find((m) => m.standing === 'admin')?.id ?? null;
 
   const byPlayer = new Map<string, Membership>();
   const spentBy = new Set<string>();
