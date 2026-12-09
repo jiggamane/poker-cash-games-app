@@ -53,3 +53,34 @@ account. Passing to a Free, name-only or non-member seat is refused with a
 sentence. Deleting an account while holding a game is blocked. Watch links:
 revoking rotates the token and cuts every grant. No `session !== null` left.
 `verifyOtp` types are right for both flows.
+
+## Simultaneous entry — proposed fixes (not built)
+
+Owner asked for suggestions, 9 December. Three ways two taps at the same moment
+can both get through, all in Postgres, all fixed by making the second tap wait
+for the first:
+
+1. **One Regular opens two nights at once on two phones** — both pass the
+   host-night check before either has written its row, and each writes a row
+   for its own night, so two host nights land in one period
+   (`session_open_spends_host_night`, `0021_membership.sql`). The same gap is
+   there between opening a night and receiving a pass.
+   **Fix:** take a per-person lock before checking —
+   `perform pg_advisory_xact_lock(hashtextextended(user_id::text, 0))` at the
+   top of the trigger and of `pass_night` (for the receiver). The second phone
+   then reads the first one's row and gets the normal "host night used"
+   refusal. A lock that only lasts until the transaction ends, no schema change.
+   Belt and braces: store `period_start` on `host_night` and make
+   `(user_id, period_start)` unique, so the rule holds even against a path
+   that forgets the lock — costs a backfill.
+2. **Deleting a night gives the host night back** — `host_night.session_id`
+   is `on delete cascade`. **Fix:** make it `on delete set null` (and the
+   primary key a plain id), so the night stays spent.
+3. **A pass and a take-back crossing** — `pass_night` and `take_back_night`
+   both read the session's writer without locking it. **Fix:**
+   `select … from session where id = … for update` as the first read in
+   both, so whichever arrives second sees the first one's outcome and refuses
+   or does nothing.
+
+Each is a few lines in one migration, with a test in `db:verify` that runs the
+two calls from two connections (psql `\!` / dblink) to prove the second waits.

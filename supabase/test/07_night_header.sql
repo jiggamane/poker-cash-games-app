@@ -13,6 +13,10 @@
 \set ON_ERROR_STOP on
 \set QUIET on
 
+-- 0033 closed watch links (B130). This file holds the policies a live grant
+-- reads through, so it reopens the door for itself and shuts it at the end.
+grant execute on function redeem_share_token(text) to authenticated;
+
 create or replace function expect_eq(actual bigint, expected bigint, label text)
 returns void
 language plpgsql
@@ -218,6 +222,12 @@ select expect_eq(
   1, 'but the header is still there, with the rest of it');
 
 reset role;
+
+-- Shut the door again (0033): no grant left live, nobody can redeem.
+reset role;
+reset request.jwt.claims;
+update share_grant set revoked_at = now() where revoked_at is null;
+revoke execute on function redeem_share_token(text) from authenticated;
 
 \o
 

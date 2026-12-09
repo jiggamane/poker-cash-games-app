@@ -30,11 +30,11 @@
  */
 
 /**
- * Whether the mail this project sends carries a code. FALSE until a person has
- * pasted both templates into the dashboard and read the digits in a delivered
- * mail — see the head of this file. Flipping it without that is B88.
+ * Whether the mail this project sends carries a code. ON since 9 December: the
+ * owner pasted both templates, set Email OTP Length to 6, and switched it on.
+ * Turning it off again is the way back if the digits ever stop arriving (B88).
  */
-export const CODE_IN_EMAIL = false;
+export const CODE_IN_EMAIL = true;
 
 /**
  * How long a code is: SIX, exactly — owner, 9 December. The project was on 8

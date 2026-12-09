@@ -70,7 +70,9 @@ app not knowing it.
 **Steps 1 and 2 shipped on 8 December as B118 and B119** (`docs/bugs.md`).
 Not yet seen on a phone.
 
-**Step 3 is built and switched off.** The field, the verify call and both
+**Step 3 is ON — switched on 9 December on the owner's word** (OTP length 6,
+both templates pasted). Not yet published to phones (`npm run publish:go`).
+Was: built and switched off. The field, the verify call and both
 templates are in; the field draws only once `CODE_IN_EMAIL`
 (`apps/mobile/src/lib/signInCode.ts`) is `true`. To turn it on:
 
@@ -83,7 +85,7 @@ templates are in; the field draws only once `CODE_IN_EMAIL`
    and read the digits on a phone.
 4. Flip the switch, publish.
 
-Strings new on the sheet, pending sign-off: *Open it on this phone, or type the
+Strings new on the sheet, taken as signed off with the switch: *Open it on this phone, or type the
 code from it here.* · *Code from the email* · *Sign in* / *Signing in…*. The
 error lines are September's, kept. `check:ui` renders only the first stage of
 `/sign-in`, so the field is under no screen check.
