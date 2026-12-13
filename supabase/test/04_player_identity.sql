@@ -267,6 +267,8 @@ reset request.jwt.claims;
 set role authenticated;
 set request.jwt.claims = '{"sub":"d1000000-0000-0000-0000-000000000002","is_anonymous":true}';
 
+-- 0037: a claim spends a code the caller has just checked.
+select count(*) from preview_player_invite((select code from t3));
 select expect_rejected(
   $$select redeem_player_invite((select code from t3))$$,
   'one person holding two seats in one book');
@@ -277,6 +279,8 @@ reset request.jwt.claims;
 set role authenticated;
 set request.jwt.claims = '{"sub":"d1000000-0000-0000-0000-000000000003","is_anonymous":true}';
 
+-- 0037: a claim spends a code the caller has just checked.
+select count(*) from preview_player_invite((select code from t3));
 select expect_text(
   (select redeem_player_invite((select code from t3)))::text,
   'd3000000-0000-0000-0000-000000000002',
@@ -301,6 +305,8 @@ reset request.jwt.claims;
 set role authenticated;
 set request.jwt.claims = '{"sub":"d1000000-0000-0000-0000-000000000002","is_anonymous":true}';
 
+-- 0037: a claim spends a code the caller has just checked.
+select count(*) from preview_player_invite((select code from t4));
 select redeem_player_invite((select code from t4));
 
 select expect_eq((select count(*) from book), 2, 'one person, both groups readable');

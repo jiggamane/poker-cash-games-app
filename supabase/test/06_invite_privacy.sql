@@ -225,6 +225,8 @@ select expect_true(
 -- X2a previews before anything is spent. Zero rows was already the answer for
 -- all four; it now takes the same time to give it.
 
+-- 0037 locks checking after four misses; each group of four starts clean.
+reset role; delete from invite_tries; set role authenticated;  -- 0037: four tries
 select expect_eq((select count(*) from preview_player_invite('UNKNOWN222')), 0,
   'preview says nothing about an unknown code');
 select expect_eq((select count(*) from preview_player_invite('SPENT22222')), 0,
@@ -234,6 +236,7 @@ select expect_eq((select count(*) from preview_player_invite('REVOKED222')), 0,
 select expect_eq((select count(*) from preview_player_invite('EXPIRED222')), 0,
   'nor about an expired one');
 
+reset role; delete from invite_tries; set role authenticated;  -- 0037: four tries
 create temporary table preview_ms (cause text, took numeric);
 insert into preview_ms values
   ('unknown', ms_of($$select * from preview_player_invite('UNKNOWN222')$$)),
@@ -248,6 +251,7 @@ select expect_true(
   (select max(took) - min(took) from preview_ms) < 40,
   'and the four misses are indistinguishable by duration');
 
+reset role; delete from invite_tries; set role authenticated;  -- 0037: four tries
 -- A live code still answers, and answers quickly: the padding is on the miss
 -- only, so the one path a real person waits on is not slowed down.
 select expect_text(
@@ -318,6 +322,7 @@ values ('f4000000-0000-0000-0000-000000000005', 'f2000000-0000-0000-0000-0000000
 set request.jwt.claims = '{"sub":"f1000000-0000-0000-0000-000000000002"}';
 set role authenticated;
 
+select count(*) from preview_player_invite('SECOND2222');  -- 0037: checked first, as the app does
 select expect_true(
   message_of($$select redeem_player_invite('SECOND2222')$$) ilike '%already have a place%',
   'a member trying a second seat in their own book is told plainly');
@@ -458,6 +463,7 @@ insert into reissued select create_player_invite('f3000000-0000-0000-0000-000000
 -- Somebody who holds no seat in this book yet, since one person holds at most
 -- one — f1…002 already has the Spent seat.
 set request.jwt.claims = '{"sub":"f1000000-0000-0000-0000-000000000004"}';
+select count(*) from preview_player_invite((select code from reissued));  -- 0037
 select expect_text(
   redeem_player_invite((select code from reissued))::text,
   'f3000000-0000-0000-0000-000000000004',

@@ -12,6 +12,8 @@ import {
   type RoundingMode,
 } from '@poker-club/core';
 import { isSupabaseConfigured, supabase } from './supabase';
+import { recordAliases, serverIdOf, toServerIds } from './playerAlias';
+import { sameName } from './rosterMerge';
 import { isHostNightGate, isNoPlanForGroup } from './planWords';
 import { SqliteOutboxStore } from './outboxStore';
 import { leavesThePhone } from './queueable';
@@ -463,7 +465,8 @@ async function bindAdminSeat(groupName: string): Promise<void> {
   const seat = adminSeatOf(groupName);
   if (seat === null) return;
   try {
-    await supabase.rpc('bind_my_seat', { target_player_id: seat });
+    // B133: the seat as the book knows it.
+    await supabase.rpc('bind_my_seat', { target_player_id: await serverIdOf(seat) });
   } catch {
     // No 0029 on this project, or no signal: the next sync asks again.
   }
@@ -673,7 +676,10 @@ async function movedAway(sessionId: string): Promise<boolean> {
   return true;
 }
 
-async function deliver(item: OutboxItem, held: HoldRow | null): Promise<void> {
+async function deliver(queued: OutboxItem, held: HoldRow | null): Promise<void> {
+  /* B133: every id the book holds under another, swapped for the book's. */
+  const item: OutboxItem = { ...queued, payload: await toServerIds(queued.payload) };
+
   /*
    * The book a row belongs in. For a night this phone was PASSED, it is the one
    * the server named when the code was redeemed: this account hosts no book of
@@ -690,9 +696,24 @@ async function deliver(item: OutboxItem, held: HoldRow | null): Promise<void> {
     }
     case 'player.upsert': {
       const p = item.payload as PlayerPayload;
-      await write(playerRow(p, await bookFor(p.groupName)));
+      const bookId = await bookFor(p.groupName);
+      try {
+        await write(playerRow(p, bookId));
+      } catch (e) {
+        /*
+         * B133. The book has this name under another id — a roster re-typed on
+         * a fresh install. One name is one person in a book, so this phone's
+         * row IS that one: remember it, count the send as done, and let every
+         * row behind it go up under the book's id. Before this, the refusal
+         * halted the queue for good.
+         */
+        const theirs = isNameTaken(e) ? await bookRowNamed(bookId, p.player.name) : null;
+        if (theirs === null) throw e;
+        await recordAliases([{ local: (queued.payload as PlayerPayload).player.id, server: theirs }]);
+      }
       // A night this phone was passed is somebody else's group: no seat to bind.
-      if (held?.bookId == null && adminSeatOf(p.groupName) === p.player.id) {
+      const mine = adminSeatOf(p.groupName);
+      if (held?.bookId == null && mine !== null && (await serverIdOf(mine)) === (await serverIdOf(p.player.id))) {
         await bindAdminSeat(p.groupName);
       }
       return;
@@ -730,6 +751,18 @@ async function deliver(item: OutboxItem, held: HoldRow | null): Promise<void> {
       return p.paidAt === null ? remove(paymentDelete(p)) : write(paymentRow(p));
     }
   }
+}
+
+/** The book's refusal of a second row under a name it already holds. */
+export const isNameTaken = (e: unknown): boolean =>
+  /player_unique_name_per_book/.test(e instanceof Error ? e.message : String(e));
+
+/** The id of the book's row under this name, or null if it cannot be read. */
+async function bookRowNamed(bookId: string, name: string): Promise<string | null> {
+  const { data, error } = await supabase.from('player').select('id, display_name').eq('book_id', bookId);
+  if (error !== null || data === null) return null;
+  const hit = (data as Array<{ id: string; display_name: string }>).find((r) => sameName(r.display_name, name));
+  return hit?.id ?? null;
 }
 
 /** One row, upserted exactly as `syncRows` describes it. */

@@ -38,7 +38,7 @@
  * did not need; the cost of being wrong the other way is sending somebody to
  * ask for a replacement for a code that works.
  */
-export type ClaimFailure = 'unreachable' | 'already-a-member' | 'dead';
+export type ClaimFailure = 'unreachable' | 'already-a-member' | 'dead' | 'locked';
 
 /**
  * Read a refusal. A pure function of the message, so it is asserted without a
@@ -53,6 +53,10 @@ export function readClaimFailure(e: unknown): ClaimFailure {
   if (/this invite cannot be used/i.test(raw)) return 'dead';
 
   if (/already have a place in this book/i.test(raw)) return 'already-a-member';
+
+  // 0037: four wrong codes in a row pause checking for an hour. A fact about
+  // the caller, not about any code — so the screen may say it plainly.
+  if (isLockedOut(e)) return 'locked';
 
   return 'unreachable';
 }
@@ -81,4 +85,36 @@ export function isLive(expiresAt: string | null, now: number = Date.now()): bool
   if (expiresAt === null) return false;
   const at = Date.parse(expiresAt);
   return !Number.isNaN(at) && at > now;
+}
+
+/** 0037's refusal for a caller who has spent their four tries. */
+export function isLockedOut(e: unknown): boolean {
+  const raw = e instanceof Error ? e.message : String(e);
+  return /too many codes tried/i.test(raw);
+}
+
+/** How many wrong codes in a row pause checking — 0037's invite_try_limit(). */
+export const INVITE_TRY_LIMIT = 4;
+
+/** Where the caller stands against the limit, as `my_invite_tries()` says. */
+export interface InviteTries {
+  triesLeft: number;
+  /** When checking opens again; null when it is open now. */
+  lockedUntil: Date | null;
+}
+
+export const FRESH_TRIES: InviteTries = { triesLeft: INVITE_TRY_LIMIT, lockedUntil: null };
+
+/** Whether the lock still holds at `now`. */
+export const isLocked = (t: InviteTries, now: number = Date.now()): boolean =>
+  t.lockedUntil !== null && t.lockedUntil.getTime() > now;
+
+/**
+ * The line under a wrong code. ⚠ NOT DRAWN — the handoff has no tries state;
+ * flagged in docs/screens.md. Nothing before the first miss, so a person who
+ * types their code right never reads about a limit.
+ */
+export function triesLeftLine(t: InviteTries): string | null {
+  if (t.triesLeft >= INVITE_TRY_LIMIT || t.lockedUntil !== null) return null;
+  return t.triesLeft === 1 ? '1 try left.' : `${t.triesLeft} tries left.`;
 }

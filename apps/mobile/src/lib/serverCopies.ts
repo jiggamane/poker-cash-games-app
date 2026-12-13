@@ -1,5 +1,6 @@
 import { localStatusOf, readOpenCount, takeServerCopy } from './nightStore';
 import { pullBooks, pullNight } from './pull';
+import { rekeyHostSeat } from './clubStore';
 import type { ImportedNight } from './nightStore';
 
 /**
@@ -51,6 +52,8 @@ export async function takeSettledCopies(): Promise<void> {
 
 /** Run on open and on sign-in. Every failure is ordinary and waits for next time. */
 export async function bringServerCopies(now: number = Date.now()): Promise<void> {
+  /* The phone's own seat, given a real id before anything is sent — B132. */
+  await rekeyHostSeat().catch(() => undefined);
   await takeSettledCopies().catch(() => undefined);
   if (!shouldPull(now, lastPull, await readOpenCount())) return;
   lastPull = now;

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { isLive, readClaimFailure } from './inviteState';
+import {
+  FRESH_TRIES,
+  isLive,
+  isLocked,
+  readClaimFailure,
+  triesLeftLine,
+} from './inviteState';
 
 /**
  * The two rules the invite screens were getting wrong — B49 and B50.
@@ -86,5 +92,29 @@ describe('B50 · why a claim did not land', () => {
     expect(readClaimFailure(new Error('something nobody has seen yet'))).toBe('unreachable');
     expect(readClaimFailure('not even an error')).toBe('unreachable');
     expect(readClaimFailure(undefined)).toBe('unreachable');
+  });
+});
+
+describe('0037 · four tries at a code', () => {
+  it('reads the lock as its own failure, not a dead code', () => {
+    expect(readClaimFailure(new Error('Too many codes tried.'))).toBe('locked');
+    expect(readClaimFailure(new Error('This invite cannot be used.'))).toBe('dead');
+  });
+
+  it('says nothing about a limit before the first miss', () => {
+    expect(triesLeftLine(FRESH_TRIES)).toBeNull();
+  });
+
+  it('counts down after a miss, singular at one', () => {
+    expect(triesLeftLine({ triesLeft: 3, lockedUntil: null })).toBe('3 tries left.');
+    expect(triesLeftLine({ triesLeft: 1, lockedUntil: null })).toBe('1 try left.');
+  });
+
+  it('is locked until the hour is up, and not after', () => {
+    const until = new Date('2026-12-13T21:40:00Z');
+    const t = { triesLeft: 0, lockedUntil: until };
+    expect(isLocked(t, until.getTime() - 1)).toBe(true);
+    expect(isLocked(t, until.getTime())).toBe(false);
+    expect(triesLeftLine(t)).toBeNull();
   });
 });

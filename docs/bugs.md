@@ -133,7 +133,14 @@ Actual      hostSeat.ts HOST_ID = 'seed-marek' — the demo night's id, kept
             seeded the same id and called ITS OWNER "Andro" (meId seed-marek).
 Workaround  13 Dec: Kaklebi got Andro by hand (5ee7ffe4-…), claimed by the
             owner. A fix must map seed-marek to that row, not mint another.
-Locked by   nothing yet
+Fix         14 Dec, hostRekey.ts: signed in and between games, the phone asks
+            my_seats() and re-keys seed-marek to the account's claimed seat
+            in the club's book (5ee7ffe4 on the owner's phone); a member's
+            phone, whose seed-marek was itself under the seed's name, merges
+            it into the seat it claimed. A host with no seat there gets a
+            fresh uuid, queued and bound by bind_my_seat. Settled nights keep
+            their rows; only which seat is "you" moves
+Locked by   hostRekey.test.ts
 ```
 
 ### B133 — a re-typed roster jams the queue for good on `player_unique_name_per_book`
@@ -150,7 +157,14 @@ Actual      a fresh install re-typed the roster with new ids under the same
 Workaround  12 Dec: the old book was renamed "The Thursday game (Sept–Oct)"
             so the phone made a fresh "Kaklebi". The Aug–Oct nights are not
             linked to Kaklebi.
-Locked by   nothing yet
+Fix         13 Dec, playerAlias.ts: the phone keeps a map of its own id →
+            the book's id for the same name. Recorded when a pull finds the
+            book holding a name the roster has under another id, and when
+            player.upsert is refused on player_unique_name_per_book (the
+            book's row is looked up and the send counts as done). Every send
+            swaps ids to the book's; every pulled night swaps them back, so
+            the phone keeps its own ids and nothing local is rewritten.
+Locked by   playerAlias.test.ts, sync.nameConflict.test.ts
 ```
 
 ### B134 — a claimed member can open a night that lands in no group anybody can see
@@ -196,7 +210,11 @@ Seen        12 Dec, live
 Actual      invite.tsx Blocked hard-codes badge="Offline" for every reason
             (no server, signed out, player not on the server); the sub-line
             read "Someone" because nameOf looks only in tonight's night
-Locked by   nothing yet
+Fix         the pill and the "Adding by name still works offline" footnote
+            are drawn only when the request got no answer (isNoAnswer);
+            every other cause is the same frame with its reason and no pill.
+            The name falls back to the group's roster.
+Locked by   apps/mobile/src/lib/inviteBlocked.test.ts
 ```
 
 ### B136 — a night deleted on the server stays open on the phone for good

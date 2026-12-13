@@ -9,11 +9,21 @@ import { Screen } from '../src/components/Screen';
 import { useTheme } from '../src/design/useTheme';
 import { L, z } from '../src/design/scale';
 import {
+  inviteTries,
   previewInvite,
   readClaimFailure,
   redeemInvite,
   type InvitePreview,
 } from '../src/lib/invites';
+import {
+  FRESH_TRIES,
+  INVITE_TRY_LIMIT,
+  isLocked,
+  isLockedOut,
+  triesLeftLine,
+  type InviteTries,
+} from '../src/lib/inviteState';
+import { clockLabel } from '../src/lib/elapsed';
 import { pullBooks } from '../src/lib/pull';
 import { syncSeatsFromServer } from '../src/lib/identity';
 import { cleanInviteCode, INVITE_CODE_LENGTH, isWholeInviteCode } from '../src/lib/inviteCode';
@@ -41,6 +51,15 @@ import { explainServerError, isNoAnswer, isSupabaseConfigured } from '../src/lib
  *   2c Still checking      the server did not answer; the code is fine
  *   2c Already a member    a live code for a seat in a book you already sit in
  *
+ * And one the owner asked for, 13 December ("limit the number of code entry
+ * attempts to 4" — 0037), which no board draws:
+ *
+ *   Locked                 four wrong codes in a row; checking pauses an hour
+ *
+ * The count is the SERVER'S, per account, so reinstalling or calling the API
+ * directly does not reset it. After a miss, X2c and X2d say how many are left;
+ * before the first miss nothing mentions a limit at all.
+ *
  * THE PLAN BLOCK IS NOT BUILT. S85 draws Free / Regular / Full on X2b and marks
  * it "drawn, not scheduled": `01-product-logic.md` § 4 says build none of the
  * tier system, the § 4 seam holds, and X2b ships without it. Removing it leaves
@@ -57,6 +76,24 @@ export default function Claim() {
   const [trouble, setTrouble] = useState<string>(NO_ANSWER);
   /* B126: a claim went out and no answer came back — it may have landed. */
   const [claimSent, setClaimSent] = useState(false);
+  /* 0037: where this phone stands against the four tries. */
+  const [tries, setTries] = useState<InviteTries>(FRESH_TRIES);
+
+  /** Ask the server where we stand; a failed ask keeps what we had. */
+  const refreshTries = useCallback(async (): Promise<InviteTries | null> => {
+    const now = await inviteTries().catch(() => null);
+    if (now !== null) setTries(now);
+    return now;
+  }, []);
+
+  /* A phone already locked out lands on the lock, not on a field that will
+     refuse whatever is typed into it. */
+  useEffect(() => {
+    if (c !== undefined) return;
+    void refreshTries().then((now) => {
+      if (now !== null && isLocked(now)) setStage('locked');
+    });
+  }, [c, refreshTries]);
 
   const check = useCallback(async (raw: string) => {
     setStage('checking');
@@ -69,7 +106,9 @@ export default function Claim() {
     try {
       const [found] = await Promise.all([previewInvite(raw.trim()), floor]);
       if (found === null) {
-        setStage('dead');
+        /* A miss — and maybe the fourth (0037). */
+        const now = await refreshTries();
+        setStage(now !== null && isLocked(now) ? 'locked' : 'dead');
         return;
       }
       setPreview(found);
@@ -87,10 +126,15 @@ export default function Claim() {
        * throw is never evidence about the code.
        */
       await floor;
+      if (isLockedOut(e)) {
+        await refreshTries();
+        setStage('locked');
+        return;
+      }
       setTrouble(isNoAnswer(e) ? NO_ANSWER : explainServerError(e));
       setStage('unreachable');
     }
-  }, []);
+  }, [refreshTries]);
 
   useEffect(() => {
     if (c !== undefined) void check(c);
@@ -130,7 +174,10 @@ export default function Claim() {
         router.replace('/');
         return;
       }
-      if (why === 'unreachable') {
+      if (why === 'locked') {
+        await refreshTries();
+        setStage('locked');
+      } else if (why === 'unreachable') {
         setClaimSent(true);
         setTrouble(isNoAnswer(e) ? NO_ANSWER : explainServerError(e));
         setStage('unreachable');
@@ -158,14 +205,15 @@ export default function Claim() {
     return <Unreachable trouble={trouble} onRetry={() => void (claimSent ? claim() : check(code))} />;
   }
   if (stage === 'member') return <AlreadyAMember group={preview?.groupName ?? null} />;
-  if (stage === 'dead') return <Dead onType={() => setStage('typing')} />;
+  if (stage === 'locked') return <Locked tries={tries} onType={() => setStage('typing')} />;
+  if (stage === 'dead') return <Dead tries={tries} onType={() => setStage('typing')} />;
   if (stage === 'typing') {
-    return <Typing code={code} setCode={setCode} onCheck={() => void check(code)} />;
+    return <Typing code={code} setCode={setCode} tries={tries} onCheck={() => void check(code)} />;
   }
   return <Ready preview={preview!} busy={claiming} onClaim={() => void claim()} />;
 }
 
-type Stage = 'checking' | 'ready' | 'dead' | 'typing' | 'unreachable' | 'member';
+type Stage = 'checking' | 'ready' | 'dead' | 'typing' | 'unreachable' | 'member' | 'locked';
 
 /**
  * ⚠ COPY DRAWN, NOT SIGNED OFF. Both strings below are `handoff-invites-3`'s,
@@ -250,11 +298,48 @@ function AlreadyAMember({ group }: { group: string | null }) {
  * (`claim-dead`) gives it the ink top every standalone frame has, and it sits
  * at the top of the sheet like the others.
  */
-function Dead({ onType }: { onType: () => void }) {
+function Dead({ tries, onType }: { tries: InviteTries; onType: () => void }) {
+  const left = triesLeftLine(tries);
   return (
     <Standalone title="This invite can’t be used">
       <Body>Ask whoever invited you for a new code.</Body>
+      {/* 0037. Says how many are left and nothing about why this one missed. */}
+      {left !== null && <Body>{left}</Body>}
       <Button label="Type a code instead" variant="secondary" onPress={onType} />
+    </Standalone>
+  );
+}
+
+/**
+ * Locked · four wrong codes in a row (0037).
+ *
+ * ⚠ NOT DRAWN — no board has this state; the strings are flagged in
+ * `docs/screens.md`. Built as X2c's frame: a title, the reason, and the one
+ * secondary control, here held faint until the hour is up, then live. It names
+ * no code, group or host — the lock is a fact about this phone, not about
+ * anything it guessed.
+ */
+function Locked({ tries, onType }: { tries: InviteTries; onType: () => void }) {
+  const [, tick] = useState(0);
+  const until = tries.lockedUntil;
+  const locked = isLocked(tries);
+
+  /* Wake once, when the lock lifts, so the control comes alive on its own. */
+  useEffect(() => {
+    if (until === null || !locked) return;
+    const id = setTimeout(() => tick((n) => n + 1), until.getTime() - Date.now() + 250);
+    return () => clearTimeout(id);
+  }, [until, locked]);
+
+  return (
+    <Standalone title="Too many tries">
+      <Body>
+        {until === null
+          ? `${INVITE_TRY_LIMIT} codes in a row didn’t match, so checking is paused for an hour.`
+          : `${INVITE_TRY_LIMIT} codes in a row didn’t match, so checking is paused until ${clockLabel(until)}.`}
+      </Body>
+      <Body>Ask whoever invited you to read the code out again.</Body>
+      <Button label="Type a code instead" variant="secondary" onPress={onType} disabled={locked} />
     </Standalone>
   );
 }
@@ -354,12 +439,15 @@ function Ready({
 function Typing({
   code,
   setCode,
+  tries,
   onCheck,
 }: {
   code: string;
   setCode: (v: string) => void;
+  tries: InviteTries;
   onCheck: () => void;
 }) {
+  const left = triesLeftLine(tries);
   const t = useTheme();
   const [focused, setFocused] = useState(true);
 
@@ -399,6 +487,8 @@ function Typing({
       <Text style={[styles.footnote, { color: t.muted }]}>
         Letters and numbers. There is no I, L, O, U, 0 or 1 in a code.
       </Text>
+      {/* 0037: only after a miss. */}
+      {left !== null && <Text style={[styles.footnote, { color: t.text }]}>{left}</Text>}
     </Standalone>
   );
 }
