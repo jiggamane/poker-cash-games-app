@@ -245,7 +245,11 @@ Locked by   ui-journeys.mjs `statsHoldsItsHead` (each period, and `Since Sept
             which the browser build has no nights to perform
 ```
 
-### B137 — a member's phone keeps its stale copy of a night the server has settled, and could make a second group
+### B140 — a member's phone keeps its stale copy of a night the server has settled, and could make a second group
+
+*Merged as B137 on 13 December, after a B137 (My stats' headline) was already
+on `main`. Renumbered B140 by the rule at the top of this file: the first to
+merge keeps the number.*
 
 ```
 Seen        13 Dec, Vahicka's phone after B134's workaround: 12 Dec reads

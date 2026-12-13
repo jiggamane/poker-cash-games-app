@@ -119,7 +119,7 @@ const NIGHT: Record<string, string> = {
   readOpenCount: 'reads only',
   takeServerCopy:
     'nothing: it writes the server\'s own settled copy onto the phone, and forgets ' +
-    'a queue holding rows the server already has (B137, serverCopies.ts)',
+    'a queue holding rows the server already has (B140, serverCopies.ts)',
 };
 
 const CLUB: Record<string, string> = {

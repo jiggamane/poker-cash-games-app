@@ -159,7 +159,7 @@ function builder(table: string) {
         }
         default: {
           if (server.offline) throw new Error('Network request failed');
-          // B137's question — a claimed seat in another host's group of this
+          // B140's question — a claimed seat in another host's group of this
           // name. This phone is the host of every group here: none.
           if (table === 'player') return { data: [], error: null };
           const wanted = new Set(state.names ?? []);

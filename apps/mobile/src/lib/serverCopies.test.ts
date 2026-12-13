@@ -4,7 +4,7 @@ import { expoSqlite, reset } from './testSqlite';
 import type { ImportedNight } from './nightStore';
 
 /**
- * B137 — the server's settled copy of a night replacing the phone's stale one,
+ * B140 — the server's settled copy of a night replacing the phone's stale one,
  * against the real store and a real SQLite (`testSqlite.ts`).
  *
  * The night of 12 December was closed on the server from Vahicka's backup. His

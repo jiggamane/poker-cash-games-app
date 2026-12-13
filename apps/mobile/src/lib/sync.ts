@@ -799,7 +799,7 @@ async function remove(d: RowDelete): Promise<void> {
 
 /**
  * Raised when a write needs a group this account belongs to but does not host.
- * See `ensureBook` and `deliver` — B137.
+ * See `ensureBook` and `deliver` — B140.
  */
 export class MemberOfGroup extends Error {
   constructor(groupName: string) {
@@ -827,7 +827,7 @@ async function memberOfAnother(groupName: string, me: string): Promise<boolean> 
 
 /**
  * What a member's phone queued about a group it does not host, and is dropped
- * rather than sent — B137. The group's settings and roster are the host's: the
+ * rather than sent — B140. The group's settings and roster are the host's: the
  * server already holds them, and would refuse these for ever at the head of the
  * queue. A night's own writes are NOT here — `session.open` and everything
  * behind it stay queued and halt with the reason, because that is money.
@@ -874,7 +874,7 @@ async function ensureBook(groupName: string, previousName?: string): Promise<str
   }
 
   /*
-   * NOT A GROUP THIS ACCOUNT MAY MAKE — B137. A member's phone holds the
+   * NOT A GROUP THIS ACCOUNT MAY MAKE — B140. A member's phone holds the
    * group it joined under the group's own name, and finding no book of that
    * name HOSTED by this account is exactly what it should find. Creating one
    * would split the group in two on the server: every night recorded here

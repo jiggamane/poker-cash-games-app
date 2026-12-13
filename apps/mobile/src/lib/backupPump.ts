@@ -72,7 +72,7 @@ export function useBackupPump(): void {
       if (fresh) attempt = 0;
       cancel();
 
-      /* THE SERVER'S COPY FIRST, on an open or a sign-in — B137. A night the
+      /* THE SERVER'S COPY FIRST, on an open or a sign-in — B140. A night the
          server settled for this phone is swapped in before the queue runs, so
          the rows queued for its old copy are gone rather than sent; then every
          night the phone lacks is fetched, which nobody had to ask for. */
