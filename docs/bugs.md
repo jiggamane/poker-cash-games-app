@@ -181,6 +181,52 @@ Actual      invite.tsx Blocked hard-codes badge="Offline" for every reason
 Locked by   nothing yet
 ```
 
+### B136 — My stats' headline read `−$12,5…` for a $12,500 month
+
+```
+Seen        13 Dec, owner's phone, My stats · Month, one night of −$12,500
+Actual      stats.tsx HEAD_FITS = 100_000 ("six glyphs comfortably" at 34)
+            — `−$12,500` is eight, and at the reader's text size it ran out
+            of the card beside `1 game · 10 h` and ellipsised.
+Fix         13 Dec: the headline is 30, not 34, and from $10,000 it reads
+            `k`/`M` (`−$12.5k`); Avg / night and the chart readout the same.
+Locked by   npm run check — statsHeadline.contract.test.ts (the played
+            night never puts a five-figure month on My stats, so no screen
+            pass can see this one)
+```
+
+### B137 — the app's own words ellipsised on /settled: `held by th…`, `on the…`
+
+```
+Seen        13 Dec, owner's phone, Sat 12 Dec · Final, detailed
+Actual      DeductionsBlock's holder for a piggy bank was the sentence `held
+            by the group`, and the rounding row's value (`on the nets`) gave
+            by ellipsis. Every pass in check:ui was about money and let
+            words ellipsise, so neither was ever measured.
+Fix         13 Dec: the holder is the name(s) of whoever holds the money, for
+            every kind, or nothing; TermBar's value wraps to its own line
+            rather than ellipsising.
+Locked by   ui-journeys.mjs `words-cut-off` — any ellipsised line wider than
+            its box, at 100% and 120% text, on every stop of the night
+```
+
+### B138 — My stats: the chart lost its title on a tap, and the period title went two lines
+
+```
+Seen        13 Dec, owner's phone, My stats
+Actual      NightsChart faded the caption out as the readout came in, and the
+            readout sat in the head's flow, so the bars moved when it arrived.
+            The period title (`DECEMBER` / `2026` / `SINCE DEC 2026`) was
+            unscaledLabel at 11 while the tabs beside it grew with the text
+            uncapped, so the two read at different sizes and the title wrapped.
+Fix         13 Dec: the caption stays; the readout is absolute over the head's
+            right end at a fixed head height. Title and tabs both 11.5, both
+            capped at 1.15; the title is one line and never gives.
+Locked by   ui-journeys.mjs `statsHoldsItsHead` (each period, and `Since Sept
+            2026`, at 100% and 120%); nightsChart.contract.test.ts for the tap,
+            which the browser build has no nights to perform
+```
+
 
 *The faults found testing on 21 August belong here — they were reported in
 conversation and have not been written down. Say what they were and they go in.*

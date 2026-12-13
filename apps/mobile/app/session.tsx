@@ -652,9 +652,9 @@ function PressableOrPlain({
  * meta line: "You’re recording · started 20:05", "Watching · Lena is
  * recording", "Watching · passed to Lena at 23:10". The first word is what
  * tells the three phones apart, so it is 600 in the text colour and never
- * truncates; nor does the time. A long name gives, with an ellipsis, and the
- * line never wraps — at 360 it has 272 points and "Watching · passed to
- * Aleksandra at 23:10" measures about 244.
+ * truncates; nor does the time. A long name gives, with an ellipsis. The
+ * recording line WRAPS at large text rather than ellipsising — 13 December,
+ * B137: at 120% it needs 285 of 241 points and the time was the half cut.
  */
 function RoleLine({
   recording,
@@ -674,7 +674,10 @@ function RoleLine({
   const t = useTheme();
   if (recording) {
     return (
-      <Text style={[styles.role, styles.roleLine, { color: t.onTopMuted }]} numberOfLines={1}>
+      /* No numberOfLines: at 120% text `You’re recording · started 21:30` is
+         285 points in 241 and the ellipsis took the time (B137). It wraps
+         under itself rather than lose the half that is the fact. */
+      <Text style={[styles.role, styles.roleLine, { color: t.onTopMuted }]}>
         <Text style={[styles.roleLead, { color: t.onTop }]}>You’re recording</Text>
         {` · ${empty ? 'opened' : 'started'} ${clockLabel(startedAt)}`}
       </Text>

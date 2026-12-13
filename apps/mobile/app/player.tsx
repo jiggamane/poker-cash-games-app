@@ -480,7 +480,6 @@ export default function PlayerCard() {
                         r.struck && styles.struck,
                         { color: r.struck ? t.muted : t.text },
                       ]}
-                      numberOfLines={1}
                     >
                       {r.title}
                     </Text>
@@ -995,7 +994,9 @@ const styles = StyleSheet.create({
   // B99: grows with the reader's text rather than clipping the minutes.
   time: { minWidth: z(40), flexShrink: 0, fontSize: z(12.5), fontWeight: '600', fontVariant: ['tabular-nums'] },
   entryText: { flex: 1, minWidth: 0 },
-  entryHead: { flexDirection: 'row', alignItems: 'center', gap: z(7) },
+  /* WRAPS, so a mark beside the title drops under it rather than squeezing
+     the title to `Reb…` — B137, at 120% text `Rebuy` had 45 of its 66. */
+  entryHead: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: z(7) },
   struck: { textDecorationLine: 'line-through' },
   entryType: { fontSize: z(15.5), fontWeight: '600', lineHeight: z(18.6), flexShrink: 1 },
   mark: { paddingVertical: z(3), paddingHorizontal: z(7), borderRadius: 999 },

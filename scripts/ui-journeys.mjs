@@ -569,6 +569,47 @@ const CHECK = `
     }
   })();
 
+
+  /*
+   * AND NO WORDS ARE CUT OFF EITHER — B137.
+   *
+   * Every pass above is about money, because a truncated number is a lie, and
+   * so they all let words ellipsise. On 13 December the owner's phone showed
+   * what that let through on one screen: 'Group piggy bank  held by th…' and
+   * 'Rounding · nearest $10  on the…'. Neither is a name that happened to be
+   * long; both are the app's own words, written to be read, and half of each
+   * was gone. The night played here has short names on purpose (Petr, Ivo,
+   * Lena), so anything this finds is the app's text, not a person's.
+   *
+   * It asks one thing: is a line that ellipsises ('numberOfLines', which is
+   * 'text-overflow: ellipsis' on the web) wider than its box. A line that
+   * wraps is fine — it grows, and scrollWidth stays inside clientWidth.
+   */
+  for (const el of document.querySelectorAll('div, span, p, h1, h2, h3, a, button')) {
+    const own = [...el.childNodes]
+      .filter((n) => n.nodeType === 3)
+      .map((n) => n.textContent.trim())
+      .join(' ')
+      .trim();
+    if (own === '' || !/[A-Za-z]/.test(own)) continue;
+    const st = getComputedStyle(el);
+    if (st.textOverflow !== 'ellipsis') continue;
+    if (st.visibility === 'hidden' || st.opacity === '0' || st.display === 'none') continue;
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) continue;
+    if (r.bottom < 0 || r.top > window.innerHeight) continue;
+    if (el.scrollWidth > el.clientWidth + 1) {
+      /* Where it is, so a finding names its component and not only its words. */
+      const near = el.closest('[data-testid]');
+      out.push({
+        check: 'words-cut-off',
+        what: own.slice(0, 40),
+        detail: px(el.scrollWidth) + ' in ' + px(el.clientWidth) +
+          (near === null ? '' : ' in [' + near.getAttribute('data-testid') + ']'),
+      });
+    }
+  }
+
   return out;
 })()
 `;
@@ -1665,12 +1706,19 @@ async function playANight(name, rebuys) {
    * on E6 says who is holding it, and nobody would notice until the night the
    * collector was asked for it.
    */
+  /*
+   * ⚠ AND IT IS NAMED BY NAME ONLY — 13 December, the owner, on a phone (B137).
+   * Until then this asserted the sentence `held by the group` was on screen;
+   * that sentence is what was cut off on the phone, and the owner's rule is
+   * the holder's name and the rule's reason, nothing else. A float with a
+   * collector names them (`deduction-holder`); one held by nobody in
+   * particular has an empty holder, and no sentence stands in for it.
+   */
   await holds(
-    'and the float says who is holding it',
-    /* The holder is the second line of its own row since 2 September, so it no
-       longer trails a middot after the rule's name — it stands alone under it. */
-    (await page.getByText(/^held by /).count()) > 0,
-    'the block took money off the table and named nobody as holding it',
+    'and the float is named by a name, never a sentence',
+    (await page.getByText(/^held by /).count()) === 0 &&
+      (await page.getByTestId('deduction-holder').count()) > 0,
+    'the deductions block drew a holder sentence, or no holder slot at all',
   );
 
   /*
@@ -1860,6 +1908,7 @@ async function playANight(name, rebuys) {
   if (new URL(page.url()).pathname === '/') {
     await tap('My stats');
     await stop('my stats');
+    await statsHoldsItsHead();
     await holdsTheDemoOut('my stats', 'stats-night');
     await tap('See all');
     await stop('sessions');
@@ -1893,6 +1942,80 @@ async function playANight(name, rebuys) {
  * row under it: if the backdrop is ever removed the tap falls through to the
  * list, and the assertion below catches the menu staying up either way.
  */
+/**
+ * MY STATS, WITH THE NIGHT JUST PLAYED ON IT — B138.
+ *
+ * Two things the owner found on a phone on 13 December, and neither is a
+ * figure cut off, so `stop()` cannot see them:
+ *
+ *   - the period title (DECEMBER / 2026 / SINCE DEC 2026) went to two lines
+ *     beside tabs that had grown with the text while it had not;
+ *   - tapping a bar took the chart's caption away and moved the bars.
+ *
+ * Each period at 100% and at STRAIN: the title is one line, whole, and clear
+ * of the tabs. Then a bar is tapped: the caption is still there and the plot
+ * has not moved.
+ */
+async function statsHoldsItsHead() {
+  const titleState = () =>
+    page.evaluate(`(() => {
+      const el = document.querySelector('[data-testid="period-title"]');
+      if (el === null) return null;
+      const cs = getComputedStyle(el);
+      const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.25;
+      const r = el.getBoundingClientRect();
+      const tabs = [...document.querySelectorAll('[role="tab"]')].map((t) => t.getBoundingClientRect());
+      const left = Math.min(...tabs.map((t) => t.left));
+      const tabTop = Math.min(...tabs.map((t) => t.top));
+      return {
+        text: el.textContent,
+        lines: Math.round(r.height / lh),
+        cut: el.scrollWidth > el.clientWidth + 1,
+        overlaps: r.right > left + 1 && Math.abs(tabTop - r.top) < 20,
+      };
+    })()`);
+  for (const tab of ['Month', 'Year', 'All time']) {
+    await page.getByRole('tab', { name: tab }).click();
+    await page.waitForTimeout(300);
+    for (const f of [1, STRAIN]) {
+      if (f !== 1) await page.evaluate(strain(f));
+      await page.waitForTimeout(150);
+      const s = await titleState();
+      await holds(
+        `my stats · ${tab} at ${Math.round(f * 100)}%: the period title is one whole line`,
+        s !== null && s.lines === 1 && !s.cut && !s.overlaps,
+        JSON.stringify(s),
+      );
+      if (f !== 1) await page.evaluate(unstrain);
+    }
+  }
+
+  /*
+   * THE LONGEST TITLE THERE IS, in the real box. The browser build has no
+   * history, so `All time` reads `All time` here and never `Since Sept 2026`
+   * — fifteen glyphs, `Sept` being what en-GB's short September is. Written
+   * into the element itself, so it is measured at its own style and cap.
+   */
+  for (const f of [1, STRAIN]) {
+    if (f !== 1) await page.evaluate(strain(f));
+    await page.evaluate(`(() => { const el = document.querySelector('[data-testid="period-title"]'); if (el) el.textContent = 'Since Sept 2026'; })()`);
+    await page.waitForTimeout(150);
+    const s = await titleState();
+    await holds(
+      `my stats · 'Since Sept 2026' at ${Math.round(f * 100)}%: one whole line, clear of the tabs`,
+      s !== null && s.lines === 1 && !s.cut && !s.overlaps,
+      JSON.stringify(s),
+    );
+    if (f !== 1) await page.evaluate(unstrain);
+  }
+  /* Put the real one back by switching period, so the stops after this one
+     measure what the app drew. */
+  await page.getByRole('tab', { name: 'Month' }).click();
+  await page.waitForTimeout(300);
+  /* The tapped-bar state is held in source — nightsChart.contract.test.ts —
+     because this build has no nights to draw a bar for. */
+}
+
 async function dismissesItsMenu(where, testId, path) {
   const control = page.locator(`[data-testid="${testId}"]`).first();
   if ((await control.count()) === 0) {

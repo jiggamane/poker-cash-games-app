@@ -522,14 +522,16 @@ export function DeductionsBlock({ outcomes, total }: { outcomes: RuleOutcome[]; 
         {outcomes.map((o) => (
           <View key={o.ruleId} style={styles.blockRow}>
             <Glyph destination={o.destination} theme={t} />
-            <Text style={[styles.blockName, { color: t.text }]} numberOfLines={1}>
+            {/* Neither the reason nor the names ellipsise — B137. They wrap,
+                and the row grows; `Lena, Andro` cut to `Lena, An…` names
+                somebody who was not there. */}
+            <Text style={[styles.blockName, { color: t.text }]}>
               {o.name}
             </Text>
             <Text
               style={[styles.blockHolder, { color: t.muted }]}
-              numberOfLines={1}
               /* For ui-journeys: the names a bill row carries, since the verb went (owner, 23 November). */
-              testID={o.destination === 'bill' ? 'bill-fronters' : undefined}
+              testID={o.destination === 'bill' ? 'bill-fronters' : 'deduction-holder'}
             >
               {holder(o)}
             </Text>
@@ -636,30 +638,25 @@ function Glyph({ destination, theme: t }: { destination: RuleDestination; theme:
 }
 
 /**
- * `Lena, Andro`, `held by the group`.
+ * `Lena, Andro` — who has the money, by name, and nothing else.
  *
- * A BILL NAMES THE PEOPLE, because somebody is owed for it and this row is
- * where that is said. Every other kind names nobody in particular: the take
- * goes to a collector holding it on the room's behalf.
+ * ⚠ EVERY KIND NAMES ITS PEOPLE NOW, AND NO KIND EXPLAINS ITSELF — the owner,
+ * 13 December, on a phone: `Group piggy bank  held by th…` was an explanation
+ * where a name belonged, and it was cut off besides. The line is the rule's
+ * reason (its name, on the left) and the person holding the money (here):
+ * a bill's fronters, a piggy bank's or a fee's collector. Where nobody holds
+ * it the line is empty rather than a sentence saying so — the reason and the
+ * figure are the whole row then.
  *
- * ⚠ THE NAMES AND NOTHING ELSE — the owner, 23 November, on the full board
- * (`settled-grouped`, "a shorter format"): `Lena and Andro fronted` became
- * `Lena, Andro`. The line sits in the muted ink beside the bill's own name, so
- * the verb was saying what the place already does. More than two run on with
- * commas and the line ellipsises like every other holder.
- *
- * ⚠ THE HANDOFF WRITES `jar collects` AND THIS DOES NOT. `Piggy bank, never
- * Kitty` has been the app's rule since the money rules were written and
- * `destinationWord` in core owns the spelling; `jar` would be a fourth word for
- * the same envelope, on one screen. `held by the group` is the sentence this
- * app already ships for the same fact. Recorded in `docs/screens.md`.
+ * The 23 November rule still stands underneath it: `Lena and Andro fronted`
+ * became `Lena, Andro`, because the muted ink beside the name already says
+ * what the verb did. This extends the same shortening to the other kinds.
  */
 function holder(o: RuleOutcome): string {
-  if (o.destination !== 'bill') return 'held by the group';
-
-  const names = o.paidTo.filter((c) => c.amount !== 0).map((c) => c.name);
-  if (names.length === 0) return 'nobody fronted it';
-  return names.join(', ');
+  return o.paidTo
+    .filter((c) => c.amount !== 0 && c.name !== '')
+    .map((c) => c.name)
+    .join(', ');
 }
 
 /** Which mark a term is, and null where the handoff drew none. */
@@ -820,7 +817,7 @@ const styles = StyleSheet.create({
   blockLines: { gap: z(6), marginHorizontal: z(2) },
   blockRow: { flexDirection: 'row', alignItems: 'center', gap: z(8) },
   blockName: { fontSize: z(12.5), fontWeight: '400', flexShrink: 1 },
-  /* The holder takes what is left and gives first: `Lena, Andro` ellipsises. */
+  /* The holder takes what is left and gives first, by wrapping (B137). */
   blockHolder: { flex: 1, minWidth: 0, fontSize: z(12.5), fontWeight: '400' },
   blockAmount: { flexShrink: 0, fontFamily: 'head', fontSize: z(12.5), fontWeight: '700' },
   noGlyph: { width: z(14) },
