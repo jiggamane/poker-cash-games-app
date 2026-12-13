@@ -279,6 +279,22 @@ Locked by   serverCopies.test.ts, sync.memberGroup.test.ts,
             pull.settledOnly.test.ts
 ```
 
+### B141 — the demo night's cast is on every phone's roster
+
+```
+Seen        12 Dec, Vahicka's phone: Players listed Dana, Lena, Tomáš, Ivo,
+            Petr and Radka, none of them in the group
+Actual      loadClubs seeds the club from tonight's night the first time,
+            and on a fresh install tonight is the sample night — so its six
+            seed-* people became the roster. They never reach the server
+            (not uuids) and a pull only adds, so nothing ever took them off
+Fix         phones seed only the host's own row; on launch a seed-* member
+            other than the host's is removed unless a real night (not the
+            sample) has them. The browser preview keeps its cast: it is the
+            demo, and check:ui seats them. clubStore.ts, demoCast.ts
+Locked by   demoCast.test.ts
+```
+
 
 *The faults found testing on 21 August belong here — they were reported in
 conversation and have not been written down. Say what they were and they go in.*

@@ -10,7 +10,7 @@ import {
   openNotices,
   type Notice,
 } from './hold';
-import { applyLateChange, markHold, replaceNight } from './nightStore';
+import { applyLateChange, localStatusOf, markHold, replaceNight } from './nightStore';
 import { pullNight } from './pull';
 import { isSupabaseConfigured, supabase } from './supabase';
 import { drain, handIn, outbox } from './sync';
@@ -333,6 +333,41 @@ async function spentOn(sessionId: string): Promise<boolean> {
   }
 }
 
+/**
+ * WATCHING A GAME FROM YOUR SEAT — owner, 13 December: "live watching should be
+ * available only to those in play (or game admins)".
+ *
+ * Which games those are is the server's answer, not this phone's: since 0035 a
+ * night not yet settled is readable only by the host, whoever records it,
+ * either side of a hand-off, and a member in play at it. So every unsettled
+ * night this account can read is one it may watch, and each one it does not
+ * record is brought here exactly as a phone that passed a night reads it —
+ * `replaceNight(…, 'away')`. That makes it read-only on every screen
+ * (`NightIsAwayError`), puts "Watching · Andro is recording" on its role line,
+ * and hands it to the loop in `checkHolds`, which refreshes it until it
+ * settles.
+ *
+ * Never over anything this phone recorded: a night it writes (`yours`), holds
+ * here, or still has changes queued for is left exactly as it is.
+ */
+export async function watchLiveNights(): Promise<number> {
+  if (!isSupabaseConfigured) return 0;
+  const { data, error } = await supabase.from('session').select('id').neq('status', 'settled');
+  if (error) throw new Error(error.message);
+  let brought = 0;
+  for (const { id } of (data ?? []) as Array<{ id: string }>) {
+    if ((await holdOf(id)) !== null) continue;
+    const role = await refreshRole(id);
+    if (role === null || role.yours) continue;
+    if ((await outbox.countFor(id)) > 0) continue;
+    const got = await pullNight(id);
+    if (got === null) continue;
+    await replaceNight(got.night, 'away', got.bookId);
+    brought += 1;
+  }
+  return brought;
+}
+
 export async function checkHolds(): Promise<void> {
   const me = await signedIn();
   if (me === null) return;
@@ -393,7 +428,15 @@ export async function checkHolds(): Promise<void> {
     // No signal. The holds below still get their look.
   }
 
+  /* A game this account is in play at, recorded on another phone — brought
+     here to watch. It arrives held away, so the loop below keeps it fresh. */
+  await watchLiveNights().catch(() => undefined);
+
   for (const h of await holds()) {
+    /* A watched night that has settled is finished: the copy here is the
+       server's settled one, and asking again every fifteen seconds for ever
+       would grow with every game this phone ever watched. */
+    if (h.hold === 'away' && (await localStatusOf(h.sessionId)) === 'settled') continue;
     try {
       const role = await refreshRole(h.sessionId);
       // The server cannot see it for this account: say nothing, change nothing.
