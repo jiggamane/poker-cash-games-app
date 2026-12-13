@@ -174,7 +174,7 @@ select expect_text(
 
 select expect_eq(
   (select count(*) from (
-     select id, group_name, currency_code, default_buyin, stakes, rounding_mode from book
+     select id, group_name, currency_code, default_buyin, stakes, rounding_mode, host_user_id from book
    ) x),
   1, 'a claimed player sees exactly one book — their own');
 
