@@ -2921,6 +2921,16 @@ The sync error, wherever a failed sync is shown:
    group for. The real answer is O1 not offering it there; until a board says
    how, this is what Settings shows.
 
+## Restore from a backup, into the group (13 December, B143)
+
+**Restore from a backup, into the group.** A host pasting a member's backup
+gets the night in the group (B143). The count line is unchanged (*"1 night
+restored."*). One new sentence, ⚠ **COPY NOT DRAWN**, after it when a night
+for a hosted group could not go in: *"{n} could not go into {group}: a night
+has to be finished and add up first."* It names the two common refusals; the
+other two (a night naming somebody it does not list, two players under one
+name) fall under it too. No board draws Restore at all.
+
 What is **not** here and is waiting on a board: Settings → Admin (grant, make a
 code, list them — the SQL editor does it until then), a place to redeem a code
 once signed in, and the app lock the owner asked for (Face ID / fingerprint /

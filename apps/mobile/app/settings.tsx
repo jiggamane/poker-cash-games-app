@@ -17,6 +17,7 @@ import { heldFor, syncStatus } from '../src/lib/sync';
 import { accountLine, type BackupState } from '../src/lib/accountLine';
 import * as Clipboard from 'expo-clipboard';
 import { readBackup, restoreBackup, useNight } from '../src/lib/nightStore';
+import { moveIntoHostedGroups } from '../src/lib/restoreIntoGroup';
 import { useClub } from '../src/lib/clubStore';
 import { myPlan, planLine } from '../src/lib/plan';
 import { clearMemberships } from '../src/lib/membershipStore';
@@ -229,13 +230,27 @@ export default function Settings() {
    */
   async function restore() {
     try {
-      const added = await restoreBackup(await Clipboard.getStringAsync());
+      const text = await Clipboard.getStringAsync();
+      /*
+       * B143 — A NIGHT FOR A GROUP YOU HOST GOES INTO THE GROUP, not only onto
+       * this phone: a member's backup (B134) is re-keyed onto the group's
+       * people and queued as yours. Offline or signed out, it moves nothing and
+       * the plain restore below still runs.
+       */
+      const moved = await moveIntoHostedGroups(text).catch(() => null);
+      const added = await restoreBackup(text);
+      const total = added === null ? null : added + (moved?.moved ?? 0);
+      const refused = moved?.refused ?? [];
       setKept(
-        added === null
+        (total === null
           ? 'That is not a backup from this app.'
-          : added === 0
+          : total === 0
             ? 'Nothing new. Every night in it is already on this phone.'
-            : `${added} ${added === 1 ? 'night' : 'nights'} restored.`,
+            : `${total} ${total === 1 ? 'night' : 'nights'} restored.`) +
+          /* ⚠ COPY NOT DRAWN, listed in `docs/screens.md` (B143). */
+          (refused.length === 0
+            ? ''
+            : ` ${refused.length} could not go into ${refused[0]!.groupName}: a night has to be finished and add up first.`),
       );
     } catch {
       setKept('Could not read the clipboard.');

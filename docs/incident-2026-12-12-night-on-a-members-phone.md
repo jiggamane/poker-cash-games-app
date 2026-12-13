@@ -70,3 +70,18 @@ At the owner's word, the book `3ce758b3-…`, renamed "The Thursday game
 rules. It held no nights by then. The owner's account now hosts one book,
 Kaklebi: 9 players, 1 night, settled. B133's line about the Aug–Oct nights
 not being linked to Kaklebi is moot: those nights are gone.
+
+## 13 December — the path, built
+
+The hand import above is now the app's own: the host pastes the member's
+`poker-club.backup` into Settings → **Restore from a backup**, and a night for
+a group the host hosts goes into it — re-keyed by name onto the book's people,
+settled with `closeOf`, queued and sent by the host's phone (B143,
+`apps/mobile/src/lib/intoGroup.ts`). It keeps the session and entry ids, so
+pasting the 12 December backup again changes nothing: the server already has
+that session and it is skipped. O1 on a member's phone now points at passing
+instead of opening (B134).
+
+Checked on the live project the same day: **the owner's account hosts one book,
+Kaklebi; no other book exists**, so nothing from Vahicka's phone ever made a
+second group and there is nothing to merge or close.

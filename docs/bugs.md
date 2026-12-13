@@ -203,6 +203,39 @@ Locked by   hostedBy.test.ts (a hosted-elsewhere club reads as not host and
             supabase/test/05_member_read.sql (a member can read host_user_id)
 ```
 
+### B143 — a night recorded on the wrong phone has no way into the group
+
+```
+Seen        12–13 Dec, live: the only route for Vahicka's night into Kaklebi
+            was a script run by hand against the live project
+Actual      Restore from a backup put a backup's nights on the phone and
+            nowhere else, under the ids of the phone that wrote it. On the
+            host's phone that is a second copy of the night under the
+            member's ids, which the host's queue never sends (restore does
+            not queue); on any other phone the server refuses it in the
+            host's book (session_host_insert). Nothing in the app could move
+            a night from one phone into a group
+Expected    the host pastes the member's backup into Restore and the night is
+            in the group, as if the host had recorded it
+Fix         intoGroup.ts: a backup night for a group this account HOSTS,
+            which neither the server nor this phone has, is re-keyed onto the
+            book's people by sameName (somebody who played and is not in the
+            book is added under a fresh id; a name that never played is left
+            out), settled with closeOf, put on the phone and queued — the
+            session, the new people, the seats, every entry at its own id and
+            seq, the counts, the close. The host's own queue sends it, as the
+            host, through the ordinary row builders, so the server's checks
+            are the ones every night meets. No rules, no renames: those are
+            the group's. Refused, and said: a night still open, one that does
+            not add up, one naming somebody it does not list, two players
+            under one name. restoreIntoGroup.ts wires it into Settings →
+            Restore from a backup, ahead of the plain restore
+Locked by   intoGroup.test.ts — 12 December's shape: seed-marek, a re-typed
+            id, a demo name, a counting night; no old id survives; entry ids
+            and seqs kept; same transfers by name; op order and ids
+Status      fixed. ⚠ The refusal sentence is not drawn (docs/screens.md)
+```
+
 ### B135 — the invite sheet says OFFLINE on wifi
 
 ```
