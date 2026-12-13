@@ -2485,7 +2485,7 @@ export async function localStatusOf(sessionId: string): Promise<Night['status'] 
 
 /**
  * REPLACE this phone's unsettled copy of a night with the server's SETTLED one
- * — B137, and only for the nights `serverCopies.ts` names.
+ * — B140, and only for the nights `serverCopies.ts` names.
  *
  * The other exception to "a pull never overwrites", beside `replaceNight`. The
  * night was closed on the server from this phone's own backup, so the copy here

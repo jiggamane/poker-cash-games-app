@@ -3,7 +3,7 @@ import type { Money } from '@poker-club/core';
 import { expoSqlite, reset } from './testSqlite';
 
 /**
- * B137 — a member's phone must never make a second copy of the group it joined.
+ * B140 — a member's phone must never make a second copy of the group it joined.
  *
  * On 12 December Vahicka's phone queued the group "Kaklebi" for creation under
  * his own account. The group is Andro's; he holds a claimed seat in it. Only a
