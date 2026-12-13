@@ -30,7 +30,7 @@ export function potScreen(h) {
     const r = m.kind === 'raise';
     lead = label ?? (r ? 'You can raise to' : 'You can bet');
     big = usd(m.max.to);
-    sub = !r ? 'the size of the pot' : m.call === 0 ? `raise ${usd(m.max.by)}` : `call ${usd(m.call)}, then raise ${usd(m.max.by)} more`;
+    sub = !r ? 'the size of the pot' : m.call === 0 ? `raise ${usd(m.max.by)}` : `call ${usd(m.call)} + raise ${usd(m.max.by)}`;
   };
   if (!typing) {
     if (ok) answer(n); else { lead = 'You can bet'; big = '—'; sub = 'Start with the pot.'; }
@@ -38,17 +38,17 @@ export function potScreen(h) {
     const m = E.next(typing.digits === '' ? h.middle : typed, h.acts, 0);
     if (m.problem === null) answer(m); else { lead = 'You can bet'; big = '—'; sub = 'Start with the pot.'; }
   } else if (typing.field === 'sb' || (typing.field === 'bb' && (typed === 0 || typed < typing.sb))) {
-    lead = 'You can raise to'; big = '—'; sub = typing.field === 'sb' ? 'Type the small blind, then the big blind.' : 'Now the big blind.';
+    lead = 'You can raise to'; big = '—'; sub = '';
   } else if (typing.field === 'bb') {
-    answer(E.next(h.middle, [{ kind: 'sb', to: typing.sb, had: 0 }, { kind: 'bb', to: typed, had: 0 }], 0), 'With these blinds, you can raise to');
+    answer(E.next(h.middle, [{ kind: 'sb', to: typing.sb, had: 0 }, { kind: 'bb', to: typed, had: 0 }], 0), 'You could raise to');
   } else if (typed === 0) {
-    lead = `If ${who} ${raise ? 'raises' : 'bets'}…`; big = '—'; sub = 'Pick a size or type the amount.';
+    lead = 'You could raise to'; big = '—'; sub = '';
   } else if (over) {
-    lead = `${who} cannot ${raise ? 'raise to' : 'bet'} ${usd(typed)}`; big = '—'; sub = `The most ${who} can ${raise ? 'raise to' : 'bet'} is ${usd(n.max.to)}.`;
+    lead = 'Too much'; big = '—'; sub = `${who}: at most ${usd(n.max.to)}`;
   } else if (under) {
-    lead = `${who} cannot raise to ${usd(typed)}`; big = '—'; sub = `A raise is more than the bet of ${usd(t.facing)}.`;
+    lead = 'Too little'; big = '—'; sub = `more than ${usd(t.facing)}`;
   } else {
-    answer(E.next(h.middle, [...h.acts, { kind: raise ? 'raise' : 'bet', to: typed, had: 0 }], 0), `If ${who} ${raise ? 'raises to' : 'bets'} ${usd(typed)}, you can raise to`);
+    answer(E.next(h.middle, [...h.acts, { kind: raise ? 'raise' : 'bet', to: typed, had: 0 }], 0), 'You could raise to');
   }
   const hero = `<div class="thero pl-hero${typing ? ' preview' : ''}"><div class="pl-hl">${lead}</div>
     <div class="big" data-max>${big}</div><div class="pl-sub">${sub}</div></div>`;
