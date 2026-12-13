@@ -1,0 +1,60 @@
+import { describe, expect, it } from 'vitest';
+import { hostLine, mayStartHere, readsAsHost, type HostFacts } from './hostedBy';
+
+/**
+ * B134 — a claimed member's phone offered *Start a session* in the host's
+ * group. These are the 12 December phone's facts, as its roster held them.
+ */
+const vahickasKaklebi: HostFacts = {
+  hostedElsewhere: true,
+  hostName: 'Andro',
+  // The pull brings the host's roster in as name_only: nobody is admin.
+  members: [
+    { id: 'p-andro', name: 'Andro', standing: 'name_only' },
+    { id: 'p-vahicka', name: 'Vahicka', standing: 'name_only' },
+  ],
+};
+
+const ownGroup: HostFacts = {
+  hostedElsewhere: false,
+  hostName: null,
+  members: [
+    { id: 'seed-marek', name: 'Andro', standing: 'admin' },
+    { id: 'p-2', name: 'Lena', standing: 'name_only' },
+  ],
+};
+
+describe('who hosts the group on this phone — B134', () => {
+  it('a member of a group hosted by another account is not its host, whatever the roster says', () => {
+    expect(readsAsHost(vahickasKaklebi, 'p-vahicka')).toBe(false);
+    expect(readsAsHost(vahickasKaklebi, undefined)).toBe(false);
+    // Even when the phone's own seeded seat is marked admin (B132).
+    const seeded = {
+      ...vahickasKaklebi,
+      members: [...vahickasKaklebi.members, { id: 'seed-marek', name: 'Andro', standing: 'admin' }],
+    };
+    expect(readsAsHost(seeded, 'seed-marek')).toBe(false);
+  });
+
+  it('cannot open a night in that group', () => {
+    expect(mayStartHere(vahickasKaklebi)).toBe(false);
+  });
+
+  it('names the host from the server, not from its own roster (home-member)', () => {
+    expect(hostLine(vahickasKaklebi, 'seed-marek')).toBe('Hosted by Andro');
+    expect(hostLine({ ...vahickasKaklebi, hostName: null }, undefined)).toBe('Hosted by —');
+  });
+
+  it('leaves the host of their own group exactly as before', () => {
+    expect(readsAsHost(ownGroup, 'seed-marek')).toBe(true);
+    expect(readsAsHost(ownGroup, undefined)).toBe(true);
+    expect(mayStartHere(ownGroup)).toBe(true);
+    expect(hostLine(ownGroup, 'seed-marek')).toBe('Your group');
+    expect(mayStartHere(null)).toBe(true);
+  });
+
+  it('keeps the roster rule where the server has said nothing', () => {
+    expect(readsAsHost(ownGroup, 'p-2')).toBe(false);
+    expect(hostLine(ownGroup, 'p-2')).toBe('Hosted by Andro');
+  });
+});

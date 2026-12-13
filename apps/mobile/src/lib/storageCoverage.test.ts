@@ -147,6 +147,7 @@ const CLUB: Record<string, string> = {
   switchClub: 'nothing: which group is on screen',
   loadClubs: 'reads only',
   importRoster: 'nothing: this is the pull writing what the server already has',
+  setClubHost: 'nothing: this is the pull writing whose group the server says it is (B134)',
   applySeatName:
     'nothing: the server already has it — rename_my_seat (R1) or use_admin_name ' +
     '(R3) accepted the name before this writes it here (0030)',

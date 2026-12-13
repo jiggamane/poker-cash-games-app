@@ -17,7 +17,9 @@ import { READS } from './pullReads';
  */
 describe('what the pull reads', () => {
   it('takes the group as it is SET UP, not only what it is called', () => {
-    expect(READS.book).toBe('id, group_name, currency_code, default_buyin, stakes, rounding_mode');
+    expect(READS.book).toBe(
+      'id, group_name, currency_code, default_buyin, stakes, rounding_mode, host_user_id',
+    );
   });
 
   it('takes everything a night is opened with, how it ended, and which table it was', () => {

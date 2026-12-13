@@ -1,5 +1,6 @@
 import { useClub } from './clubStore';
 import { useNight } from './nightStore';
+import { readsAsHost } from './hostedBy';
 
 /**
  * Whether the phone reading this screen runs the group.
@@ -34,7 +35,7 @@ export function useIsAdmin(): boolean {
      about who the admin is. */
   if (night?.hold === 'here') return true;
 
-  const admin = club?.members.find((m) => m.standing === 'admin');
-  const meId = night?.meId;
-  return admin === undefined || meId === undefined || admin.id === meId;
+  /* And a group another account hosts is not this phone's to run, whatever
+     its roster says — B134, `hostedBy.ts`. */
+  return readsAsHost(club, night?.meId);
 }

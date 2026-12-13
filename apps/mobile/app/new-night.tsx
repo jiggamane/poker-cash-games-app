@@ -56,6 +56,7 @@ import {
   type Inherited,
   type PlayHistory,
 } from '../src/lib/clubStore';
+import { mayStartHere } from '../src/lib/hostedBy';
 import { draftRule, startNight, tableNameProblem, useOpenGames } from '../src/lib/nightStore';
 
 /**
@@ -165,6 +166,18 @@ export default function NewNight() {
   /** The rule being edited, and whether Save adds it or replaces it. */
   const [draft, setDraft] = useState<{ rule: MoneyRule; isNew: boolean } | null>(null);
 
+  /*
+   * NOT IN A GROUP ANOTHER ACCOUNT HOSTS — B134. Home offers no start card
+   * there (the board's `home-member`); this is the floor under it, for a phone
+   * that reaches the sheet anyway. A night opened here could reach no group
+   * anybody can see: the host opens it and passes it. No words are drawn for
+   * refusing, so the sheet closes rather than say something invented.
+   */
+  const allowed = mayStartHere(club);
+  useEffect(() => {
+    if (!allowed) router.back();
+  }, [allowed]);
+
   useEffect(() => {
     if (club === null) return;
     void inheritedFor(club).then(setInherited).catch(() => {});
@@ -183,7 +196,7 @@ export default function NewNight() {
     else go(parent, -1);
   };
 
-  if (club === null || inherited === null) return <Sheet title="New session">{null}</Sheet>;
+  if (club === null || inherited === null || !allowed) return <Sheet title="New session">{null}</Sheet>;
 
   const currency = currencyFor(club.currency);
   const liveRules = rules ?? inherited.rules;
@@ -273,7 +286,7 @@ export default function NewNight() {
         : `Open the table · ${seats.length} seated`;
 
   async function openTable() {
-    if (seats.length === 0 || busy || club === null || inherited === null) return;
+    if (seats.length === 0 || busy || club === null || inherited === null || !mayStartHere(club)) return;
     setBusy(true);
     try {
       await startNight({
