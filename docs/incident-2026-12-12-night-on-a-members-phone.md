@@ -1,0 +1,48 @@
+# 12–13 December: the first real night, recorded on a member's phone
+
+What happened, what was done on the live project, and what is still open.
+B132–B135 in `docs/bugs.md` are the faults; this is the record of the repair.
+
+## What happened
+
+- The host's phone had been reinstalled (TestFlight). It held no nights, its
+  roster was re-typed with new ids, and its queue had been jammed since 27 Oct
+  on `player_unique_name_per_book` (B133).
+- 12 Dec, 11:2x UTC: the old book `3ce758b3-…` was renamed
+  **"The Thursday game (Sept–Oct)"** so the phone could make a fresh book,
+  **Kaklebi** (`f99d4b26-…`). It did; 8 players arrived. Nothing was deleted.
+- Vahicka claimed his seat by code (13:28). Instead of the host opening the
+  night and passing it, **he opened it on his own phone** (B134). It never left
+  his phone: his queue is refused at `book_insert_needs_name`.
+- The night: 45 entries, $39,000 in and $39,000 counted, ended 23:19:33 UTC.
+
+## What was written to the live project, 13 Dec
+
+From his `poker-club.backup` (not committed: it is the group's money), with the
+app's own code — `closeOf()` from `apps/mobile/src/lib/closing.ts`, `timingOf()`
+from `seatClock.ts` — bundled with esbuild and run once:
+
+- `player` **Andro** `5ee7ffe4-ba98-47ae-9dea-e7975666915c` in Kaklebi,
+  claimed by the host (B132: the host's own id is `seed-marek` on every phone).
+- `session` `1d3e06c7-…` with the **same id and the same 45 entry ids** his
+  phone holds, so it can never arrive twice; six seats; six counts.
+- `settlement`, frozen: five transfers, identical to his Settle up screen —
+  Andro → Levani 12,500 · Shono → Vahicka 5,890 · Shono → Levani 3,030 ·
+  Shono → Oto 280 · Rati → Oto 1,400; total off table 3,710 (piggy 2,310 +
+  food 1,400); `verifyNight` ok, 303 checks. No payments recorded.
+- Ids mapped: `seed-marek` → Andro above; his five other players already had
+  Kaklebi's ids (he pulled the roster when he claimed). Radka, a demo name not
+  at the table, was left out. Rules have non-uuid ids (`kitchen`, `kitty`) and
+  live only in `rules_snapshot`, as his queue could never have sent them.
+- Every row shape was first run inside a transaction that raised and rolled
+  back. That caught two server rules a hand import would have broken:
+  `session_writer_guard` (no writer on insert) and
+  `ledger_entry.created_by_user_id` (defaults to `auth.uid()`; set to the host).
+
+## Still open
+
+- His phone shows the night as counting with 62 waiting. Harmless — nothing in
+  it can send — and it needs the B134 fix to clear.
+- The Aug–Oct nights sit in the renamed book, not linked to Kaklebi (B133).
+- Until B132 is fixed, a night recorded on the host's phone with the host
+  seated may not send the host's own rows.
