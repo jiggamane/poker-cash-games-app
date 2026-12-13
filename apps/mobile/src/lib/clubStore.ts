@@ -112,6 +112,14 @@ export interface Club {
    */
   tableRules: TableRules;
   members: Member[];
+  /**
+   * The server said another account hosts this group's book — B134,
+   * `hostedBy.ts`. Stamped by every pull; false on a club that has never met
+   * the server, which is every group the reader made.
+   */
+  hostedElsewhere: boolean;
+  /** That host's name as the group knows them, when the server said. */
+  hostName: string | null;
 }
 
 /** What the app falls back to when a club has said nothing. */
@@ -231,6 +239,10 @@ const getDb = (): Promise<SQLite.SQLiteDatabase> =>
       // A seat its player renamed (0030): the name the admin gave it, which
       // comes back when they leave. Null while the seat carries the admin's.
       ['club_member', 'admin_name TEXT'],
+      // Whose group this is on the server — B134. 1 when another account
+      // hosts the book, with that host's name beside it.
+      ['club', 'hosted_elsewhere INTEGER NOT NULL DEFAULT 0'],
+      ['club', 'host_name TEXT'],
     ] as const) {
       try {
         await db.execAsync(`ALTER TABLE ${table} ADD COLUMN ${column};`);
@@ -339,6 +351,8 @@ interface ClubRow {
   book_id: string | null;
   rounding_mode: RoundingMode | null;
   stakes_json: string | null;
+  hosted_elsewhere?: number | null;
+  host_name?: string | null;
 }
 
 interface MemberRow {
@@ -411,6 +425,8 @@ export async function loadClubs(seed?: {
       roundingMode: c.rounding_mode ?? null,
       stakes: readStakes(c.stakes_json ?? null),
       tableRules: readTableRules(c.table_rules_json ?? null),
+      hostedElsewhere: c.hosted_elsewhere === 1,
+      hostName: c.host_name ?? null,
       members: members
         .filter((m) => m.club_id === c.id)
         .map((m) => ({
@@ -1201,6 +1217,30 @@ export async function importRoster(book: {
   // just been stamped, and every screen below Home reads this state.
   await loadClubs();
   return { clubId, added: added.length };
+}
+
+/**
+ * Say whose group a club is on the server — B134, `hostedBy.ts`.
+ *
+ * Written on every pull, both ways: a group handed to this account, or a club
+ * matched to the wrong book once, is put right by the next one. The host's
+ * name is kept when the server could not say it this time.
+ */
+export async function setClubHost(
+  clubId: string,
+  hostedElsewhere: boolean,
+  hostName: string | null,
+): Promise<void> {
+  const db = await getDb();
+  await db.runAsync(
+    `UPDATE club SET hosted_elsewhere = ?, host_name = CASE WHEN ? = 0 THEN NULL ELSE COALESCE(?, host_name) END
+      WHERE id = ?`,
+    hostedElsewhere ? 1 : 0,
+    hostedElsewhere ? 1 : 0,
+    hostName,
+    clubId,
+  );
+  await loadClubs();
 }
 
 // ---------------------------------------------------------------------------

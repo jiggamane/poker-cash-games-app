@@ -8,7 +8,7 @@ import type {
 } from '@poker-club/core';
 import { isSupabaseConfigured, supabase } from './supabase';
 import { importNights, type ImportedNight } from './nightStore';
-import { importRoster } from './clubStore';
+import { importRoster, setClubHost } from './clubStore';
 import { claimedSeatAmong, syncSeatsFromServer } from './identity';
 import { READS } from './pullReads';
 import { toLocalIds } from './playerAlias';
@@ -73,10 +73,21 @@ export async function pullBooks(options: { settledOnly?: boolean } = {}): Promis
      asks. Nothing changes when it cannot answer. */
   await syncSeatsFromServer().catch(() => null);
 
+  /* B134: whose group each book is. The account's own id against the book's
+     host, and — only when some book is another account's — the host's name
+     as that group knows them, off the seats the server lists for this
+     account. A name that cannot be read is no reason to stop the pull. */
+  const me = auth.session.user.id;
+  const hostNames =
+    books.some((b) => b.host_user_id !== me) ? await hostNamesByBook().catch(() => new Map()) : new Map();
+
   let added = 0;
   let players = 0;
   for (const book of books) {
-    const result = await pullBook(book, options.settledOnly === true);
+    const result = await pullBook(book, options.settledOnly === true, {
+      elsewhere: book.host_user_id !== me,
+      name: hostNames.get(book.id) ?? null,
+    });
     added += result.nights;
     players += result.players;
   }
@@ -86,6 +97,7 @@ export async function pullBooks(options: { settledOnly?: boolean } = {}): Promis
 async function pullBook(
   book: BookRow,
   settledOnly = false,
+  host: { elsewhere: boolean; name: string | null } = { elsewhere: false, name: null },
 ): Promise<{ nights: number; players: number }> {
   const bookId = book.id;
   const groupName = book.group_name;
@@ -120,6 +132,7 @@ async function pullBook(
       adminName: chosen === null ? undefined : (chosen.get(p.id) ?? null),
     })),
   });
+  await setClubHost(roster.clubId, host.elsewhere, host.name);
 
   const sessions = await rows<SessionRow>('session', (q) =>
     q
@@ -436,9 +449,27 @@ async function rows<T>(
   return (data ?? []) as T[];
 }
 
+/**
+ * The host's name for each book this account holds a seat in under another
+ * host — `account_deletion_plan().seats`, the one read the server already
+ * offers a member for it (`name_in_book`: the host's seat, else their
+ * profile name). B134.
+ */
+async function hostNamesByBook(): Promise<Map<string, string>> {
+  const { data, error } = await supabase.rpc('account_deletion_plan');
+  if (error) throw new Error(error.message);
+  const seats = ((data ?? {}) as { seats?: Array<{ book_id: string; host_name: string | null }> })
+    .seats ?? [];
+  return new Map(
+    seats.flatMap((s) => (s.host_name == null ? [] : [[s.book_id, s.host_name] as const])),
+  );
+}
+
 interface BookRow {
   id: string;
   group_name: string;
+  /** Whose group it is — B134. */
+  host_user_id: string;
   currency_code: string | null;
   default_buyin: number | null;
   stakes: string | null;

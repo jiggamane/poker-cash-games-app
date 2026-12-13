@@ -19,8 +19,11 @@ export const READS = {
    * what they were played under is what a reinstalled phone used to get: every
    * figure correct, and the group's currency, buy-in, blinds and rounding
    * silently at the app's defaults — which looks right and is not.
+   *
+   * `host_user_id` is whose group it is: a member's phone must not offer to
+   * open a night in a group another account hosts (B134, `hostedBy.ts`).
    */
-  book: 'id, group_name, currency_code, default_buyin, stakes, rounding_mode',
+  book: 'id, group_name, currency_code, default_buyin, stakes, rounding_mode, host_user_id',
   /**
    * `rounding_mode` is how the night settles, not how it is displayed.
    * `table_name` is the only thing telling two nights of one group apart.

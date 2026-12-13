@@ -3788,7 +3788,46 @@ screens follow, with the length read from `src/lib/inviteCode.ts`:
   reset sheet's two lines read *"A new four-character code takes its place…"*.
 
 The trade is written in 0036's header: four characters can be guessed, given
-time; nothing yet caps attempts per account.
+time — `0037_four_tries.sql` now caps attempts at four per account (below).
+
+## A member's home in the host's group — B134 (13 December)
+
+On 12 December Vahicka, who had claimed a seat in Kaklebi, saw *Start a
+session* on his home and opened the night there; it reached nobody. Home
+decided "member" from the roster, and a claimed phone's roster never says it.
+The club now carries the server's fact (`book.host_user_id` against the
+account, stamped by every pull — `src/lib/hostedBy.ts`), and with it home is
+the approved board **`home-member`**: *Hosted by Andro*, no start card, and a
+running night as *Tonight · you're in for …*. The game reaches a member by
+being passed (game-admin cut, *Who can take a game*).
+
+Decided against the docs, and open:
+
+- ⚠ **The cut and the server disagree on who may open a night.** The game-admin
+  cut's table says a Full member can *take* a game, "open one, or be passed
+  one". The server lets only the book's host open a session in it
+  (`session_host_insert`, `is_book_host`), and the owner's expectation on
+  13 December is that the host opens and passes. The app follows the server
+  and the owner: no start card in a group another account hosts, on any tier.
+  If a Full member is ever to open the host's night, that is a server change
+  first.
+- ⚠ **No words are drawn for refusing O1** in a group another account hosts.
+  Home's start card is the only way to O1 and it is gone; a phone that reaches
+  `/new-night` anyway gets the sheet closed, saying nothing, rather than an
+  invented sentence.
+- ⚠ **No line is drawn telling a member that the host opens the night and
+  passes it.** `home-member` draws none, so none is shown. If the owner wants
+  one under the header with no game running, it needs writing.
+- **A member's own group** is made the way any group is: Settings → Your groups →
+  New group. Its home is that member's, with its start card. Nothing on the
+  host's group's home offers it, and no board draws it there.
+- ⚠ **The host's name** comes from the server (`account_deletion_plan().seats`,
+  `name_in_book`: the host's seat, else their profile name). Without it the
+  eyebrow reads *Hosted by —*, as it always could; no string is drawn for a
+  host whose name is not known.
+- Not yet seen on a phone. Vahicka's phone takes it at its next pull (on open,
+  at most every ten minutes); until that pull the card can still show, and
+  B140 is the floor under it on the server.
 
 ## Four tries at a code (owner, 13 December)
 

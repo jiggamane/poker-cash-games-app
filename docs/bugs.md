@@ -182,7 +182,25 @@ Workaround  13 Dec: the night was written into Kaklebi from his backup with
             five transfers, verifyNight 303/303 — see
             docs/incident-2026-12-12-night-on-a-members-phone.md. His phone
             still holds it as "counting" with 62 waiting, which cannot send.
-Locked by   nothing yet
+Why         13 Dec: home offered *Start a session* because it decided
+            "member" from the roster alone (standing 'admin' against meId),
+            and a claimed phone's roster says nothing true about that: the
+            pull brings the host's people in as name_only (no admin, so the
+            reader "is the host"), and B132's seeded seat makes the member
+            his own admin. useIsAdmin and O1 asked the same question.
+Fix         the club carries the server's fact: READS.book takes
+            host_user_id, every pull stamps hosted_elsewhere (and the host's
+            name, from account_deletion_plan().seats) on the club
+            (setClubHost). hostedBy.ts answers from it first: home shows the
+            approved board home-member (Hosted by Andro, no start card),
+            useIsAdmin says no, and /new-night closes itself as a floor.
+            The night reaches a member by being passed. Copy not drawn for
+            refusing, and the cut-vs-server question on who may open: see
+            docs/screens.md, "A member's home in the host's group"
+Locked by   hostedBy.test.ts (a hosted-elsewhere club reads as not host and
+            cannot start, whatever its roster says), pull.hostedBy.test.ts
+            (the pull stamps it, with the host's name), pull.test.ts and
+            supabase/test/05_member_read.sql (a member can read host_user_id)
 ```
 
 ### B135 — the invite sheet says OFFLINE on wifi
