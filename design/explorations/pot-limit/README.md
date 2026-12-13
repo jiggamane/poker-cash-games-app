@@ -29,27 +29,30 @@ npm ci   # once: esbuild comes from the root lockfile
 node design/explorations/pot-limit/build.mjs
 ```
 
+## Second take, the same day
+
+The owner on the first board: *"too technical and too complicated … There can
+be one or multiple players with their actions before the situation that we're
+putting in. And this needs to be available for entry quite easily."* The board
+was redrawn around that sentence, and the first take is in git history
+(`8786cc2`).
+
 ## What the draft decides
 
-- **The answer is on the ink**: the most the next player can bet or raise to,
-  the largest thing on the screen, moving with every action.
-- **The hand is the input**: the pot before the action, typed once, then
-  actions as rows with the running pot.
-- **Call is one tap**; raise is one tap at Min, ½ pot or Pot, or Other for a
-  typed amount held to the least and the most.
-- **No seats and no folds.** A player is known by what they have in this
-  round; the app asks only when somebody could act again.
-- **Next round, Undo, New hand.**
-- **The rule under the hand**: the sum in the rule's order, then only the
-  sentences this hand uses. Read on 13 December in Robert's Rules of Poker,
-  the TDA rules and the BARGE rulebook § 1.3.
+- **Three things on the screen**: the answer (*You can raise to*), the pot,
+  and the players who acted before you, numbered in order.
+- **Adding a player**: Call is one tap; Raise or Bet is a tap and then a
+  shortcut (2×, 3×, Pot) or a typed amount. The × takes the last one off.
+- **The reason is two lines** of small text under the players: the rule in a
+  sentence, and the sum with this hand's numbers.
+- **"Do you already have chips in this round?"** appears only when an earlier
+  bet or a blind could be yours.
+- Gone from the first take: the action log's running pot, Min, Next round,
+  the numbered steps.
 
 ## Open, for the owner
 
-1. Where it lives (drawn as a fourth Poker tools tile, drawing borrowed).
-2. The small blind before the flop: as it lies (3½×) or as a full blind (4×).
-3. Chips for "already has in", or seats.
-4. Which sizes are shortcuts.
-5. Part-pot rounding: down to a unit, or to the smallest chip.
-6. Stacks and all-ins are not modelled.
-7. **Every string is new** and listed under its phone.
+1. The name: *Pot bet*, *Pot limit* or *Pot calculator*.
+2. The small blind before the flop: as posted (3½×) or as a full blind (4×).
+3. **Every string is new.**
+4. Stacks, all-ins and the smallest raise are not in it.
