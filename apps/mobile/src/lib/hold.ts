@@ -1,6 +1,7 @@
 import type * as SQLite from 'expo-sqlite';
 import { database } from './db';
 import { RENAME_GROUP_HOLDS, RETIRED_CLUB_NAMES } from './clubName';
+import { forgetRetiredNights } from './retiredNights';
 
 /**
  * Where a night is being written — this phone, or another one.
@@ -93,6 +94,8 @@ const getDb = (): Promise<SQLite.SQLiteDatabase> =>
     /* A held night of a club still named out of an old seed follows the club
        onto its name, or `heldBookFor` stops finding it. See `clubName.ts`. */
     await db.runAsync(RENAME_GROUP_HOLDS, ...RETIRED_CLUB_NAMES);
+    // Nights deleted on the server. B136, `retiredNights.ts`.
+    await forgetRetiredNights(db, 'hold');
   });
 
 export async function holdOf(sessionId: string): Promise<HoldRow | null> {

@@ -46,3 +46,19 @@ from `seatClock.ts` — bundled with esbuild and run once:
 - The Aug–Oct nights sit in the renamed book, not linked to Kaklebi (B133).
 - Until B132 is fixed, a night recorded on the host's phone with the host
   seated may not send the host's own rows.
+
+## 13 December — the August nights removed
+
+The owner asked for every open night except 12 December's to go. Deleted on the
+live project, in one transaction with `ledger_entry_no_delete` disabled inside
+it and re-enabled before it committed (checked: `tgenabled = O`):
+
+| Session | Started | What it held |
+|---|---|---|
+| `5aa32983-…` | 29 Aug 10:24 | 7 buy-ins, 2 rebuys, 1 spend, all in two minutes — a test |
+| `71886a3a-…` | 29 Aug 12:24 | 34 rebuys to 23:10, $41,500 in, 4 cash-outs, never counted. The owner chose to delete it with the rest |
+| `e30b2991-…` | 31 Aug | 3 seated, nothing recorded |
+
+Seats, entries and everything else keyed by the session went with them by
+cascade. The server now holds one session, 12 December's, settled. The phone
+side is B136: `retiredNights.ts` forgets those three ids on launch.
