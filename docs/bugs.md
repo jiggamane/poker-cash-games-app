@@ -133,7 +133,14 @@ Actual      hostSeat.ts HOST_ID = 'seed-marek' — the demo night's id, kept
             seeded the same id and called ITS OWNER "Andro" (meId seed-marek).
 Workaround  13 Dec: Kaklebi got Andro by hand (5ee7ffe4-…), claimed by the
             owner. A fix must map seed-marek to that row, not mint another.
-Locked by   nothing yet
+Fix         14 Dec, hostRekey.ts: signed in and between games, the phone asks
+            my_seats() and re-keys seed-marek to the account's claimed seat
+            in the club's book (5ee7ffe4 on the owner's phone); a member's
+            phone, whose seed-marek was itself under the seed's name, merges
+            it into the seat it claimed. A host with no seat there gets a
+            fresh uuid, queued and bound by bind_my_seat. Settled nights keep
+            their rows; only which seat is "you" moves
+Locked by   hostRekey.test.ts
 ```
 
 ### B133 — a re-typed roster jams the queue for good on `player_unique_name_per_book`

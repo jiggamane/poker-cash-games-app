@@ -13,13 +13,14 @@ import {
 } from '@poker-club/core';
 import { HOST_ID, NAME_THE_HOST, RETIRED_HOST_NAMES } from './hostSeat';
 import { DROP_DEMO_CAST, DROP_DEMO_CAST_ARGS, isDemoCast } from './demoCast';
+import { planRekey, rekeyStatements, SEED_SEAT_IN_PLAY } from './hostRekey';
 import { CLUB_NAME, isRetiredClubName } from './clubName';
 import { seatStatuses, type SeatStatus } from './invites';
-import { dropPlayerFromPlay, renamePlayerInPlay, setMeSeat } from './nightStore';
+import { dropPlayerFromPlay, openNight, renamePlayerInPlay, setMeSeat } from './nightStore';
 import { leavesThePhone } from './queueable';
 import { clubForBook, rosterAdditions, sameName, type RosterPerson } from './rosterMerge';
 import { PROMOTE_CLAIMED, SET_INVITED } from './seatReconcile';
-import { isSupabaseConfigured } from './supabase';
+import { isSupabaseConfigured, supabase } from './supabase';
 import { EMPTY_TABLE_RULES, readTableRules, type TableRules } from '@poker-club/core';
 import {
   drain,
@@ -574,6 +575,56 @@ export async function renameClub(clubId: string, name: string): Promise<void> {
   await db.runAsync(`UPDATE club SET name = ? WHERE id = ?`, name.trim(), clubId);
   await loadClubs();
   await queueSettings(clubId, was);
+}
+
+/**
+ * Give the phone's own seat a real id — B132, `hostRekey.ts`. Signed in and
+ * between games; every failure waits for the next look. Returns how many
+ * clubs moved.
+ */
+export async function rekeyHostSeat(): Promise<number> {
+  if (!isSupabaseConfigured) return 0;
+  const db = await getDb();
+  if ((await db.getFirstAsync(SEED_SEAT_IN_PLAY, HOST_ID, HOST_ID, HOST_ID)) !== null) return 0;
+
+  const { data: auth } = await supabase.auth.getSession();
+  const me = auth.session?.user.id;
+  if (me === undefined) return 0;
+
+  const { data: seatRows, error } = await supabase.rpc('my_seats');
+  if (error) return 0;
+  const seats = (seatRows ?? []) as Array<{ book_id: string; player_id: string }>;
+  const { data: own } = await supabase.from('book').select('id').eq('host_user_id', me);
+  const hosted = new Set(((own ?? []) as Array<{ id: string }>).map((b) => b.id));
+
+  let moved = 0;
+  for (const club of state.clubs) {
+    const plan = planRekey(
+      { id: club.id, name: club.name, bookId: club.bookId, memberIds: club.members.map((m) => m.id) },
+      seats,
+      hosted,
+    );
+    if (plan.kind === 'wait') continue;
+    const target = plan.kind === 'adopt' ? plan.target : randomUUID();
+    const merge = plan.kind === 'adopt' && plan.merge;
+    const name = club.members.find((m) => m.id === HOST_ID)?.name ?? '';
+    await db.withTransactionAsync(async () => {
+      for (const st of rekeyStatements(club.id, club.name, target, merge)) {
+        await db.runAsync(st.sql, ...st.args);
+      }
+    });
+    // A seat the server has never seen goes up; one it already has does not.
+    if (plan.kind === 'mint' && name !== '') {
+      await queueRosterPlayer(club.id, club.name, { id: target, name });
+    }
+    moved += 1;
+  }
+
+  if (moved > 0) {
+    await loadClubs();
+    await openNight();
+  }
+  return moved;
 }
 
 /**

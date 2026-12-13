@@ -140,6 +140,9 @@ const CLUB: Record<string, string> = {
   setPaysKitty: 'player.terms',
   removeMember: 'player.terms — removed_at, never a delete',
   rosterIdFor: 'player.upsert, through addMember when the name is new',
+  rekeyHostSeat:
+    'player.upsert through queueRosterPlayer when the seat is new; nothing when it ' +
+    'adopts a seat the server already holds (B132, hostRekey.ts)',
 
   makeAdmin:
     'nothing: standing is per club and per phone. The server has no notion of ' +
