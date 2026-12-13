@@ -2921,6 +2921,31 @@ The sync error, wherever a failed sync is shown:
    group for. The real answer is O1 not offering it there; until a board says
    how, this is what Settings shows.
 
+## A member's O1, and a night moved into the group (13 December, B134, B143)
+
+**O1 on a member's phone.** When the server says this account holds a claimed
+seat in a group of this name hosted by somebody else, `/new-night` opens on a
+`member` face instead of O1: title **Open a game**, line *"Only {host} can
+pass a game."*, one button **Not now**. ⚠ **STATE NOT DRAWN.** No cut draws a
+member tapping *Start a session* in the host's group. Every word is borrowed,
+none invented: the title and *Not now* are game-admin state 13's, the line is
+state 19's band on GR4 (*"Only Marek can pass a game. This list is for knowing
+who could take one."* — its second sentence is about GR4 and is left off).
+**Missing, and flagged rather than written:** the sentence a member actually
+needs next — that the host opens the game and passes it to them from Table
+admin, and that it arrives on their phone as a card. Also undecided: whether
+home's *Start a session* card should change on a member's phone at all (it is
+untouched), and what O1 says offline, where it cannot ask (it opens as before;
+B140 keeps the night on the phone).
+
+**Restore from a backup, into the group.** A host pasting a member's backup
+gets the night in the group (B143). The count line is unchanged (*"1 night
+restored."*). One new sentence, ⚠ **COPY NOT DRAWN**, after it when a night
+for a hosted group could not go in: *"{n} could not go into {group}: a night
+has to be finished and add up first."* It names the two common refusals; the
+other two (a night naming somebody it does not list, two players under one
+name) fall under it too. No board draws Restore at all.
+
 What is **not** here and is waiting on a board: Settings → Admin (grant, make a
 code, list them — the SQL editor does it until then), a place to redeem a code
 once signed in, and the app lock the owner asked for (Face ID / fingerprint /

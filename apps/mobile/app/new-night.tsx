@@ -34,6 +34,7 @@ import { Icon } from '../src/components/Icon';
 import { RuleFields, ruleProblem } from '../src/components/RuleFields';
 import { RuleList } from '../src/components/RuleList';
 import { Sheet } from '../src/components/Sheet';
+import { hostOfMemberGroup } from '../src/lib/sync';
 import { useTheme } from '../src/design/useTheme';
 import { cappedFigure, moneyMaxFontScale, radius, space, type } from '../src/design/tokens';
 import {
@@ -87,12 +88,14 @@ import { draftRule, startNight, tableNameProblem, useOpenGames } from '../src/li
  * written until the table opens, and the club's own setting is untouched by
  * all of it.
  */
-type Step = 'gate' | 'game' | 'details' | 'players' | 'rule' | 'currency';
+type Step = 'member' | 'gate' | 'game' | 'details' | 'players' | 'rule' | 'currency';
 
 /** Where the close and a completed step return to. The flow is one level deep. */
 const PARENT: Record<Step, Step | null> = {
   /* The membership gate (13, 15) stands in O1's slot; its close is O1's. */
   gate: null,
+  /* B134: a member of the host's group is pointed at the pass flow; its close is O1's. */
+  member: null,
   game: null,
   details: 'game',
   players: 'game',
@@ -164,6 +167,33 @@ export default function NewNight() {
   const direction = useRef<1 | -1>(1);
   /** The rule being edited, and whether Save adds it or replaces it. */
   const [draft, setDraft] = useState<{ rule: MoneyRule; isNew: boolean } | null>(null);
+
+  /*
+   * B134 — A MEMBER OF SOMEBODY ELSE'S GROUP DOES NOT OPEN ITS NIGHTS. On 12
+   * December a member did, on his own phone, and the night could reach no book
+   * anybody could see: only the host writes a night into a group
+   * (`session_host_insert`). The designed route is the host opening it and
+   * passing it from Table admin (`design/handoff-game-admin/` § 1), so that is
+   * where this points. Asked of the server because only the server knows whose
+   * group it is; unanswered — offline, signed out — the sheet is as it was and
+   * the queue still refuses to make a second group (B140).
+   */
+  const [host, setHost] = useState<string | null>(null);
+  useEffect(() => {
+    if (club === null) return;
+    let live = true;
+    void hostOfMemberGroup(club.name).then((h) => {
+      const name = h === '' ? (club.members.find((m) => m.standing === 'admin')?.name ?? '') : h;
+      // No name to say, no state to draw: the line is the whole of it.
+      if (!live || h === null || name === '') return;
+      setHost(name);
+      // Only from the sheet's first face: never out from under an edit.
+      setStep((s) => (s === 'game' || s === 'gate' ? 'member' : s));
+    });
+    return () => {
+      live = false;
+    };
+  }, [club]);
 
   useEffect(() => {
     if (club === null) return;
@@ -418,7 +448,7 @@ export default function NewNight() {
   // -------------------------------------------------------------------------
 
   const title =
-    step === 'gate'
+    step === 'gate' || step === 'member'
       ? 'Open a game'
       : step === 'game'
       ? 'New session'
@@ -435,7 +465,9 @@ export default function NewNight() {
   const problem = draft === null ? null : ruleProblem(draft.rule, money(0));
 
   const footer =
-    step === 'gate' ? (
+    step === 'member' ? (
+      <Button label="Not now" variant="secondary" onPress={() => router.back()} />
+    ) : step === 'gate' ? (
       /*
        * WHAT THE PRIMARY WOULD DO IS NOT BUILT — buying a plan is Stage 4 of
        * `docs/accounts-roadmap.md`. It is drawn as the board draws it before a
@@ -527,6 +559,19 @@ export default function NewNight() {
     <Sheet
       title={title}
       {...(step === 'game' || step === 'details' ? { sub: club.name } : {})}
+      {...(step === 'member'
+        ? {
+            /*
+             * ⚠ STATE NOT DRAWN — `docs/screens.md`, B134. Every word here is
+             * drawn elsewhere: the title and *Not now* are state 13's, the line
+             * is state 19's band. The sentence a member needs next — ask the
+             * host to pass it to you — is not written anywhere, so it is not
+             * here.
+             */
+            sub: `Only ${host ?? ''} can pass a game.`,
+            sentence: true,
+          }
+        : {})}
       {...(step === 'gate'
         ? {
             sub:

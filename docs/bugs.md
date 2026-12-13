@@ -168,7 +168,51 @@ Workaround  13 Dec: the night was written into Kaklebi from his backup with
             five transfers, verifyNight 303/303 — see
             docs/incident-2026-12-12-night-on-a-members-phone.md. His phone
             still holds it as "counting" with 62 waiting, which cannot send.
-Locked by   nothing yet
+Fix         13 Dec, two halves. The queue half is B140: ensureBook refuses
+            to make a group the account holds a claimed seat in under another
+            host. The screen half: O1 on a member's phone asks the server
+            whose group it is (sync.ts hostOfMemberGroup) and, for a member,
+            replaces the sheet with "Open a game" / "Only {host} can pass a
+            game." / Not now — the designed route is the host opening the
+            night and passing it (handoff-game-admin § 1). Offline or signed
+            out it cannot ask and opens as before; B140 then keeps the night
+            on the phone, and B143 is the way it gets into the group.
+            ⚠ The state is not drawn; every word is borrowed (docs/screens.md)
+Locked by   nothing yet for the screen — it needs a server answer check:ui
+            does not have. The queue half: sync.memberGroup.test.ts
+```
+
+### B143 — a night recorded on the wrong phone has no way into the group
+
+```
+Seen        12–13 Dec, live: the only route for Vahicka's night into Kaklebi
+            was a script run by hand against the live project
+Actual      Restore from a backup put a backup's nights on the phone and
+            nowhere else, under the ids of the phone that wrote it. On the
+            host's phone that is a second copy of the night under the
+            member's ids, which the host's queue never sends (restore does
+            not queue); on any other phone the server refuses it in the
+            host's book (session_host_insert). Nothing in the app could move
+            a night from one phone into a group
+Expected    the host pastes the member's backup into Restore and the night is
+            in the group, as if the host had recorded it
+Fix         intoGroup.ts: a backup night for a group this account HOSTS,
+            which neither the server nor this phone has, is re-keyed onto the
+            book's people by sameName (somebody who played and is not in the
+            book is added under a fresh id; a name that never played is left
+            out), settled with closeOf, put on the phone and queued — the
+            session, the new people, the seats, every entry at its own id and
+            seq, the counts, the close. The host's own queue sends it, as the
+            host, through the ordinary row builders, so the server's checks
+            are the ones every night meets. No rules, no renames: those are
+            the group's. Refused, and said: a night still open, one that does
+            not add up, one naming somebody it does not list, two players
+            under one name. restoreIntoGroup.ts wires it into Settings →
+            Restore from a backup, ahead of the plain restore
+Locked by   intoGroup.test.ts — 12 December's shape: seed-marek, a re-typed
+            id, a demo name, a counting night; no old id survives; entry ids
+            and seqs kept; same transfers by name; op order and ids
+Status      fixed. ⚠ The refusal sentence is not drawn (docs/screens.md)
 ```
 
 ### B135 — the invite sheet says OFFLINE on wifi

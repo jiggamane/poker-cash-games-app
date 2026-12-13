@@ -826,6 +826,46 @@ async function memberOfAnother(groupName: string, me: string): Promise<boolean> 
 }
 
 /**
+ * B134 — WHO RUNS THIS GROUP, when it is not this account.
+ *
+ * The name of the host of a book called `groupName` in which this account holds
+ * a claimed seat, or null: signed out, offline, this account's own group, or a
+ * group it has never joined. O1 reads it to point a member at the pass flow
+ * instead of opening a night the server will never take into the group.
+ *
+ * Null on any failure, unlike `memberOfAnother`: a sheet that cannot ask falls
+ * back to what it did before, and the queue still refuses to make a second
+ * group (B140) — the night stays on the phone, which is where it is anyway.
+ */
+export async function hostOfMemberGroup(groupName: string): Promise<string | null> {
+  try {
+    const { data: auth } = await supabase.auth.getSession();
+    const me = auth.session?.user.id;
+    if (me === undefined) return null;
+    const { data, error } = await supabase
+      .from('player')
+      .select('book!inner(id, group_name, host_user_id)')
+      .eq('claimed_by_user_id', me)
+      .eq('book.group_name', groupName)
+      .neq('book.host_user_id', me)
+      .limit(1);
+    if (error || data === null || data.length === 0) return null;
+    const book = (data[0] as { book: { id: string; host_user_id: string } | Array<{ id: string; host_user_id: string }> }).book;
+    const b = Array.isArray(book) ? book[0] : book;
+    if (b === undefined) return null;
+    const { data: host } = await supabase
+      .from('player')
+      .select('display_name')
+      .eq('book_id', b.id)
+      .eq('claimed_by_user_id', b.host_user_id)
+      .limit(1);
+    return (host?.[0]?.display_name as string | undefined) ?? '';
+  } catch {
+    return null;
+  }
+}
+
+/**
  * What a member's phone queued about a group it does not host, and is dropped
  * rather than sent — B140. The group's settings and roster are the host's: the
  * server already holds them, and would refuse these for ever at the head of the
