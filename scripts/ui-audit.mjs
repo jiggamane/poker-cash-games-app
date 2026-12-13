@@ -1385,19 +1385,26 @@ const SHEET = `({ insetTop, insetBottom, gap, floor, keypad }) => {
   // overflows, so no check above could see it. A line of text inside the panel
   // starts at least 8 in from either side of it; 8 is under every gutter the
   // app draws and over the zero this fault produces.
+  // The words themselves are measured, not the element: a sheet's subtitle is
+  // a full-width Text with its own padding, and its box touches both sides
+  // while its words sit 20 in.
   const GUTTER = 8;
-  for (const el of panel.querySelectorAll('*')) {
-    const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim() !== '');
-    if (!own) continue;
-    const s = getComputedStyle(el);
-    if (s.visibility === 'hidden' || s.opacity === '0' || s.display === 'none') continue;
-    const r = el.getBoundingClientRect();
-    if (r.width === 0 || r.height === 0 || r.bottom < b.top || r.top > b.bottom) continue;
-    if (r.left < b.left + GUTTER || r.right > b.right - GUTTER) {
+  const walk = document.createTreeWalker(panel, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n !== null; n = walk.nextNode()) {
+    if (n.textContent.trim() === '') continue;
+    const s = getComputedStyle(n.parentElement);
+    if (s.visibility === 'hidden' || s.opacity === '0') continue;
+    const range = document.createRange();
+    range.selectNodeContents(n);
+    const hit = [...range.getClientRects()].find(
+      (r) => r.width > 0 && r.bottom > b.top && r.top < b.bottom &&
+        (r.left < b.left + GUTTER || r.right > b.right - GUTTER),
+    );
+    if (hit !== undefined) {
       findings.push({
         check: 'sheet-text-against-the-edge',
-        detail: px(r.left - b.left) + ' from the left, ' + px(b.right - r.right) + ' from the right — "' +
-          el.textContent.trim().slice(0, 40) + '"',
+        detail: px(hit.left - b.left) + ' from the left, ' + px(b.right - hit.right) + ' from the right — "' +
+          n.textContent.trim().slice(0, 40) + '"',
       });
       break;
     }
