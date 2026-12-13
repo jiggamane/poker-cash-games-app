@@ -27,6 +27,7 @@ import {
 import { formatMoney } from './money';
 import { CLAIM_LIVE_NIGHTS } from './hostSeat';
 import { RENAME_GROUP_NIGHTS, RETIRED_CLUB_NAMES } from './clubName';
+import { forgetRetiredNights } from './retiredNights';
 import { outbox, recordEntry } from './ledgerRepo';
 import {
   drain,
@@ -224,6 +225,10 @@ const getDb = (): Promise<SQLite.SQLiteDatabase> =>
        name — here, before anything reads a night, so no screen meets the old
        one. The second launch matches nothing. See `clubName.ts`. */
     await db.runAsync(RENAME_GROUP_NIGHTS, ...RETIRED_CLUB_NAMES);
+
+    /* Nights the owner deleted from the server, gone from home too. Their
+       queue goes in the outbox's own schema step. B136, `retiredNights.ts`. */
+    await db.withTransactionAsync(() => forgetRetiredNights(db, 'night'));
   });
 
 export interface Night {

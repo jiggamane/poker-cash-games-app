@@ -181,6 +181,25 @@ Actual      invite.tsx Blocked hard-codes badge="Offline" for every reason
 Locked by   nothing yet
 ```
 
+### B136 — a night deleted on the server stays open on the phone for good
+
+```
+Seen        13 Dec, owner's phone: three "Tonight" cards on home — the 29 Aug
+            test (7 seated, two minutes of entries), the 29 Aug evening game
+            (never counted) and the 31 Aug table (3 seated, nothing recorded)
+Actual      the owner had all three deleted from the server on 13 Dec
+            (docs/incident-2026-12-12-night-on-a-members-phone.md). Pulling
+            only ever adds (importNights skips what the phone has), and the
+            app has no way to remove a night, so the cards stay
+Why not     "gone from the server, so forget it" is not safe: the phone keeps
+  generic   no mark of which nights reached the server, and a night restored
+            from a backup is never queued — it is on no server either
+Fix         retiredNights.ts: exactly those three ids, forgotten once on
+            launch from every table that holds a night, the queue included.
+            A generic remove action needs a string the handoff does not have
+Locked by   retiredNights.test.ts
+```
+
 
 *The faults found testing on 21 August belong here — they were reported in
 conversation and have not been written down. Say what they were and they go in.*

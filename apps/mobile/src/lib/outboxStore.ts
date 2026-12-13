@@ -1,5 +1,6 @@
 import type * as SQLite from 'expo-sqlite';
 import { database } from './db';
+import { forgetRetiredNights } from './retiredNights';
 import type { EntryId, LedgerEntry, OutboxItem, OutboxStore } from '@poker-club/core';
 
 /**
@@ -54,6 +55,9 @@ const getDb = (): Promise<SQLite.SQLiteDatabase> =>
     // Entries queued by an older build, carried over rather than dropped:
     // they are money the server has not seen yet.
     await migrateLegacyOutbox(db);
+
+    // Nights deleted on the server, and what was queued for them. B136.
+    await forgetRetiredNights(db, 'outbox');
   });
 
 /**
