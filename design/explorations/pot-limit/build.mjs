@@ -20,7 +20,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const DONE = bar('Done'), DONE_BLOCKED = bar('Done', { blocked: true });
 const fill = (s) => s.replace('%DONE_BLOCKED%', DONE_BLOCKED).replace('%DONE%', DONE);
-const SUB = 'the most you can bet in pot limit';
+const SUB = 'the most you can bet, pot limit';
 const restart = `<span data-restart aria-label="New hand">${topButton('restart')}</span>`;
 
 /* ── a hand, played by taps ───────────────────────────────────────────── */
@@ -29,7 +29,7 @@ const keys = (s) => [...String(s)].map((k) => ({ k }));
 const play = (...evs) => evs.flat(Infinity).reduce(step, START);
 const phone = (h) => {
   const s = potScreen(h);
-  return push({ title: 'Pot bet', sub: SUB, subRight: topButton('restart'), extra: s.hero, body: s.body, bar: fill(s.foot) });
+  return push({ title: 'Pot bet calculator', sub: SUB, subRight: topButton('restart'), extra: s.hero, body: s.body, bar: fill(s.foot) });
 };
 const pot = (n) => [keys(n), { done: true }];
 const act = (a) => ({ act: a });
@@ -40,7 +40,9 @@ const SCREENS = [
   { id: 'bet', name: '2 · Nobody has acted', h: play(pot(100)), note: 'The answer is the pot. If someone acted before you, add them: Bet. Before the flop: Blinds.' },
   { id: 'one', name: '3 · One player bet', h: play(pot(100), bet(50)), note: 'Player 1 bet 50, so you can raise to 250. To add another player before you: Call is one tap, Raise asks how much.' },
   { id: 'two', name: '4 · A bet and a call', h: play(pot(100), bet(50), act('call')), note: 'One tap added Player 2. The answer moved to 300. The × takes the last player off.' },
-  { id: 'typing', name: '5 · Adding a raise', h: play(pot(100), bet(50), act('call'), act('other')), note: 'Three shortcuts, one tap each: 2×, 3×, Pot. Or type the amount.' },
+  { id: 'typing', name: '5 · Adding a raise', h: play(pot(100), bet(50), act('call'), act('other')), note: 'Raise opens the keypad for Player 3. Three shortcuts, one tap each: 2×, 3×, Pot. The top waits.' },
+  { id: 'typing-live', name: '5a · The answer moves as you type', h: play(pot(100), bet(50), act('call'), act('other'), keys(120)), note: 'Each digit moves the big number. Whose amount it is, is said once, above the keypad.' },
+  { id: 'typing-over', name: '5b · More than Player 3 may raise', h: play(pot(100), bet(50), act('call'), act('other'), keys(400)), note: 'No number, three words why, and Done is faint.' },
   { id: 'three', name: '6 · Bet, call, raise', h: play(pot(100), bet(50), act('call'), { to: 150 }), note: 'Three players before you. When one of the earlier bets could be yours, the screen asks.' },
   { id: 'mine', name: '7 · It was your bet', h: play(pot(100), bet(50), act('call'), { to: 150 }, { had: 50 }), note: 'You bet the 50, so your call is 100 and your pot bet is 600.' },
   { id: 'blinds', name: '8 · Before the flop', h: play({ done: true }, act('blinds'), keys(1), { done: true }, keys(2), { done: true }), note: 'Blinds takes two amounts. First to act can raise to 7.' },
@@ -48,7 +50,7 @@ const SCREENS = [
 for (const s of SCREENS) s.html = phone(s.h);
 
 const tools = push({ title: 'Poker tools', sub: 'nothing here touches the ledger', body: `<div class="tiles">${
-  [tile('Calculator', 'hand and pot odds', 'calculator', 'tools'), tile('Rulings', 'look up a ruling', 'rulings', 'tools'), tile('Boosters', 'bomb pots and more', 'boosters', 'tools'), tile('Pot bet', 'pot limit sizes', 'session', 'tools')].join('')}</div>` });
+  [tile('Calculator', 'hand and pot odds', 'calculator', 'tools'), tile('Rulings', 'look up a ruling', 'rulings', 'tools'), tile('Boosters', 'bomb pots and more', 'boosters', 'tools'), tile('Pot bet', 'calculator', 'session', 'tools')].join('')}</div>` });
 
 const DECIDED = [
   ['Three things on the screen', 'The answer at the top. The pot. The players who acted before you, in order.'],
@@ -57,7 +59,7 @@ const DECIDED = [
   ['The rule', 'No bet yet: the most is the pot. Facing a bet: you call, then raise by everything in the pot including your call. Same in Robert’s Rules of Poker, the TDA rules and the BARGE rulebook.'],
 ];
 const OPEN = [
-  ['Name', '“Pot bet” on the tile and the title. Or “Pot limit”, or “Pot calculator”?'],
+  ['The tile', 'The screen is “Pot bet calculator” (owner, 13 December). The tile reads “Pot bet” over “calculator”, because a half-width tile cuts the full name, as it cut “Poker calculator”.'],
   ['Small blind', 'Counted as posted (first raise to 3½ big blinds). Many cash games count it as a full big blind (4). One sentence says so; a switch is the alternative.'],
   ['All the words are new', 'None is from a handoff: You can raise to, Before you, Did anyone act before you?, Add Player 2, before you, Do you already have chips in this round?'],
   ['Not in it', 'Stacks and all-ins. The smallest raise allowed.'],
@@ -66,7 +68,7 @@ const list = (items) => `<div class="pg-rules">${items.map(([b, t]) => `<div><b>
 const cell = (s) => `<figure class="cell" id="s-${s.id}"><div class="pg-ph">${s.html}</div>
   <figcaption><b>${esc(s.name)}</b>${s.note ? `<span class="pg-nt">${esc(s.note)}</span>` : ''}${(s.flags ?? []).map((f) => `<span class="pg-flag">${esc(f)}</span>`).join('')}</figcaption></figure>`;
 
-const live = push({ title: 'Pot bet', sub: SUB, subRight: restart, extra: '<div data-hero></div>', body: '', bar: '<div data-foot></div>' }).replace('<div class="fb">', '<div class="fb lv">');
+const live = push({ title: 'Pot bet calculator', sub: SUB, subRight: restart, extra: '<div data-hero></div>', body: '', bar: '<div data-foot></div>' }).replace('<div class="fb">', '<div class="fb lv">');
 const drawSource = readFileSync(join(here, 'draw.mjs'), 'utf8').replace(/^export /gm, '');
 
 const page = `<title>Pot bet calculator</title>
@@ -109,6 +111,7 @@ ${CSS}
 .fb .pl-hero{padding-top:8px}
 .fb .pl-hl{font-size:14px;color:rgba(255,255,255,.8);font-weight:600}
 .fb .pl-hero .big{font-size:56px;margin-top:2px}
+.fb .pl-hero.preview .pl-hl{color:#fff;text-wrap:balance}
 .fb .pl-sub{font-size:13.5px;color:rgba(255,255,255,.8);margin-top:6px}
 .fb .pl-pot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:12px;padding-bottom:12px}
 .fb .pl-pot b{display:block;font:700 16px/1.2 var(--body)}
@@ -148,11 +151,11 @@ ${CSS}
 <div class="pg-wrap">
 <header>
   <div class="pg-eyebrow">Design exploration · 13 December 2026 · second take · not a handoff</div>
-  <h1>Pot bet: how much can I bet?</h1>
+  <h1>Pot bet calculator</h1>
   <p>Type the pot. Add the players who acted before you. The big number is the most you can bet. <b>No app screen exists yet.</b></p>
 </header>
 <nav class="pg-strip" aria-label="Board">
-  <b>Pot bet</b><a href="#try">Try it</a><a href="#states">Step by step</a><a href="#decided">Decided</a><a href="#open">Open</a>
+  <b>Pot bet calculator</b><a href="#try">Try it</a><a href="#states">Step by step</a><a href="#decided">Decided</a><a href="#open">Open</a>
   <span class="pg-mode" role="group" aria-label="Phone theme"><button type="button" data-ph="light" aria-pressed="true">Light</button><button type="button" data-ph="dark" aria-pressed="false">Dark</button></span>
 </nav>
 

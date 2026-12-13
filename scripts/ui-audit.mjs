@@ -1377,6 +1377,39 @@ const SHEET = `({ insetTop, insetBottom, gap, floor, keypad }) => {
     }
   }
 
+  // ---- no words against the side of the sheet ----------------------------
+  //
+  // B142. /delete-account's body had no side padding, so every line of it ran
+  // from x = 0 — on a phone the first letter sat on the glass's curve, under a
+  // title and a button that both had their 20. Nothing clips and nothing
+  // overflows, so no check above could see it. A line of text inside the panel
+  // starts at least 8 in from either side of it; 8 is under every gutter the
+  // app draws and over the zero this fault produces.
+  // The words themselves are measured, not the element: a sheet's subtitle is
+  // a full-width Text with its own padding, and its box touches both sides
+  // while its words sit 20 in.
+  const GUTTER = 8;
+  const walk = document.createTreeWalker(panel, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n !== null; n = walk.nextNode()) {
+    if (n.textContent.trim() === '') continue;
+    const s = getComputedStyle(n.parentElement);
+    if (s.visibility === 'hidden' || s.opacity === '0') continue;
+    const range = document.createRange();
+    range.selectNodeContents(n);
+    const hit = [...range.getClientRects()].find(
+      (r) => r.width > 0 && r.bottom > b.top && r.top < b.bottom &&
+        (r.left < b.left + GUTTER || r.right > b.right - GUTTER),
+    );
+    if (hit !== undefined) {
+      findings.push({
+        check: 'sheet-text-against-the-edge',
+        detail: px(hit.left - b.left) + ' from the left, ' + px(b.right - hit.right) + ' from the right — "' +
+          n.textContent.trim().slice(0, 40) + '"',
+      });
+      break;
+    }
+  }
+
   // ---- at the cap, the body scrolls --------------------------------------
   //
   // "A sheet never scrolls as a whole; only the body scrolls." A capped panel
