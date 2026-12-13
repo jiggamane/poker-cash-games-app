@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from './Text';
 import { type Money } from '@poker-club/core';
-import { formatSigned } from '../lib/money';
+import { formatSigned, formatSignedToFit } from '../lib/money';
 import { largestResult, plotBar } from '../lib/nightsChart';
 import { useTheme } from '../design/useTheme';
 import { T, z } from '../design/scale';
@@ -27,7 +27,7 @@ import { Card } from './Card';
  *
  * ONE STATE, ONE TIMER, counting from the LAST tap:
  *
- *     0ms          everything arrives; the caption cross-fades to the figure
+ *     0ms          everything arrives; the figure fades in beside the caption
  *                  over 120ms. No movement, no scale, no bounce.
  *     0 → 2750ms   the hold. Every new tap resets it; tapping a different bar
  *                  swaps the figure in place and moves the highlight, with
@@ -94,7 +94,7 @@ export function NightsChart({
   nights,
   cleared,
 }: {
-  /** `LAST 8 NIGHTS`. Replaced by the figure while a night is being read. */
+  /** `LAST 8 NIGHTS`. Stays while a night is read; the figure sits beside it. */
   caption: string;
   /** Oldest first — the order the columns are drawn in. */
   nights: readonly ChartNight[];
@@ -167,11 +167,17 @@ export function NightsChart({
   return (
     <Card pad style={styles.card}>
       <View style={styles.head}>
-        {/* THE TWO CROSS-FADE IN PLACE. Both are always laid out — the caption
-            holds the row's height and the figure is absolute over its right
-            end — so nothing moves when they swap. */}
+        {/* The caption holds the row and is always there; the figure is
+            absolute over the row's right end (it was not, until 13 December,
+            whatever this comment said), so nothing moves when it arrives. */}
         <Animated.Text
-          style={[T.lookLabel, { color: t.muted, opacity: fade.interpolate(FLIP) }]}
+          /* THE CAPTION STAYS — owner, 13 December, on a phone: the readout
+             replacing it left the card with no title while a night was read.
+             The figure arrives beside it, at the right, and the caption keeps
+             saying what the bars are. */
+          testID="chart-caption"
+          style={[T.lookLabel, styles.caption, { color: t.muted }]}
+          numberOfLines={1}
           {...unscaledLabel}
         >
           {caption.toUpperCase()}
@@ -186,12 +192,14 @@ export function NightsChart({
             ]}
             {...cappedFigure}
           >
-            {formatSigned(shown.net)}
+            {/* `k` from $10,000, as the card above it reads (B137). The bar's
+                accessibility label below keeps the exact figure. */}
+            {formatSignedToFit(shown.net, 10_000)}
           </Animated.Text>
         )}
       </View>
 
-      <View style={styles.plot}>
+      <View style={styles.plot} testID="chart-plot">
         {/* THE LINE IS ZERO AND IT RUNS THE CARD'S WIDTH, however few nights
             there are — the columns are left-aligned at an eighth each. */}
         <View style={[styles.line, { backgroundColor: t.hairline }]} />
@@ -295,20 +303,35 @@ function figureColour(net: Money, t: ReturnType<typeof useTheme>): string {
   return net > 0 ? t.win : t.red;
 }
 
-/** The caption is opaque when the figure is not, and the other way round. */
-const FLIP = { inputRange: [0, 1], outputRange: [1, 0] };
 
 const styles = StyleSheet.create({
   /* The kit's `card pad`, at `padding: 14px 14px 10px`. */
   card: { paddingTop: z(14), paddingHorizontal: z(14), paddingBottom: z(10) },
+  /*
+   * A FIXED HEIGHT, AND THE READOUT OUT OF THE FLOW — 13 December. The figure
+   * used to sit in the row and grew it when it arrived, which moved the bars
+   * down under the reader's finger. Now the head is the same height with a
+   * figure or without, and the figure is laid over its right end.
+   */
   head: {
     flexDirection: 'row',
-    alignItems: 'baseline',
-    gap: z(8),
-    paddingBottom: z(10),
-    minHeight: z(22),
+    alignItems: 'center',
+    height: z(22),
+    marginBottom: z(10),
   },
-  readout: { marginLeft: 'auto', fontFamily: 'head', fontSize: z(14), fontWeight: '700' },
+  /* Leaves room at the right for the widest readout, `−$999.9k`. */
+  caption: { flexShrink: 1, paddingRight: z(96) },
+  readout: {
+    position: 'absolute',
+    right: 0,
+    top: 0,
+    bottom: 0,
+    textAlignVertical: 'center',
+    lineHeight: z(22),
+    fontFamily: 'head',
+    fontSize: z(14),
+    fontWeight: '700',
+  },
 
   /* Eight columns across the card at a fixed width, left-aligned: one night
      takes an eighth, as the board's `CW = W / 8`. */

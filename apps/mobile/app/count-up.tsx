@@ -563,7 +563,7 @@ function BalanceBlock({ balance }: { balance: BalanceCheck }) {
           <View style={[styles.disc, { backgroundColor: t.liveDot }]}>
             <Icon name="check" color={t.top} size={z(16)} />
           </View>
-          <Text style={[styles.shutVerdict, { color: t.liveDot }]} numberOfLines={1}>
+          <Text style={[styles.shutVerdict, { color: t.liveDot }]}>
             Balanced
           </Text>
           <Text style={[styles.shutFigure, { color: t.onTop }]} numberOfLines={1} {...cappedFigure}>
@@ -1075,9 +1075,11 @@ const styles = StyleSheet.create({
    */
   block: { paddingTop: z(12), paddingHorizontal: z(2), paddingBottom: z(2) },
   /* `✓ Balanced  $5,000 in play` — option A: a 26 disc, 10 between. */
-  shutLine: { flexDirection: 'row', alignItems: 'center', gap: z(10) },
+  /* WRAPS at large text: `Balanced` needed 138 of 98 points at 120% and lost
+     its last letters (B138). The figure and `in play` drop under it instead. */
+  shutLine: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: z(10) },
   disc: { width: z(26), height: z(26), borderRadius: z(13), alignItems: 'center', justifyContent: 'center' },
-  shutVerdict: { flex: 1, fontFamily: 'head', fontSize: z(22), fontWeight: '800', lineHeight: z(24) },
+  shutVerdict: { flexGrow: 1, flexShrink: 0, fontFamily: 'head', fontSize: z(22), fontWeight: '800', lineHeight: z(24) },
   shutFigure: {
     flexShrink: 0,
     fontFamily: 'head',

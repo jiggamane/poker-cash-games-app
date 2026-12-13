@@ -2465,6 +2465,10 @@ Eight players have to fit without scrolling — the handoff's own budget is *"wi
   the block's holder column. `Piggy bank, never Kitty` has been the rule since
   the money rules were written, `destinationWord` owns the spelling, and `jar`
   would be a fourth word for the same envelope on one screen.
+  **Superseded 13 December, owner on a phone (B138):** the holder column is
+  names only, for every kind — the bill's fronters, the piggy bank's or fee's
+  collector — and empty where nobody holds it. No sentence in it at all; the
+  rule's name on the left is the reason.
 * **The block's first column is the rule's own name**, not a category. This
   app's rules are named by the group — `Kitchen & drinks`, `Group piggy bank` —
   where the handoff's night has generic Food / Drinks / Piggy. The name is

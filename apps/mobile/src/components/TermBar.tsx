@@ -84,8 +84,10 @@ const styles = StyleSheet.create({
   /* The kit's `.row`: 44 at least, `8 0`, the label and value 10 apart. */
   row: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
-    gap: z(10),
+    columnGap: z(10),
+    rowGap: z(2),
     minHeight: z(44),
     paddingVertical: z(8),
   },
@@ -99,11 +101,19 @@ const styles = StyleSheet.create({
    * `ui-journeys.mjs` holds the rounding label whole at 360. The value is a
    * restatement (the step is in the label) or a date at its longest, "Sat 19
    * Sept", and shrinking first is what keeps `Ended · 03:12` whole.
+   *
+   * ⚠ AND IT GIVES BY WRAPPING, NOT BY ELLIPSISING — 13 December (B138). At
+   * the owner's text size the value read `on the…`, which is three words of
+   * a four-word value and says nothing. The row wraps now: when the two do
+   * not fit on one line the value drops to its own line, right-aligned under
+   * the label, whole. `ui-journeys.mjs`'s text pass goes red on an ellipsis
+   * here again.
    */
   label: { fontSize: z(15.5), fontWeight: '600', lineHeight: z(18.6), flexShrink: 0 },
   value: {
     marginLeft: 'auto',
-    flexShrink: 1,
+    flexShrink: 0,
+    maxWidth: '100%',
     fontSize: z(13.5),
     fontWeight: '400',
     textAlign: 'right',

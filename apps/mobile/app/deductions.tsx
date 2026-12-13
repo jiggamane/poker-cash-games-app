@@ -506,6 +506,7 @@ export default function Deductions() {
         <Card>
           <CardRow
             name="Change a rule and look again"
+            wrapName
             lead={<Icon name="restart" color={t.muted} size={z(17)} />}
             last
             accessibilityLabel="Change a rule and look again"

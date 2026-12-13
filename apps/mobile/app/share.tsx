@@ -23,7 +23,7 @@ import { Sheet } from '../src/components/Sheet';
 import { amountOf, typedFigureSize, useTypedAmount } from '../src/components/typedAmount';
 import { moneyColor, useTheme } from '../src/design/useTheme';
 import { L, z } from '../src/design/scale';
-import { cappedFigure } from '../src/design/tokens';
+import { cappedFigure, unscaledLabel } from '../src/design/tokens';
 import { nameOf, setManualCharge, settlementInput, useNight } from '../src/lib/nightStore';
 import { timingOf } from '../src/lib/seatClock';
 import { useIsAdmin } from '../src/lib/whoIsReading';
@@ -371,7 +371,10 @@ function SharePreset({
       <Text {...cappedFigure} numberOfLines={1} style={[styles.presetValue, { color: on ? t.onFill : t.text }]}>
         {label}
       </Text>
-      <Text numberOfLines={1} style={[styles.presetCaption, { color: on ? t.onFill : t.text }]}>
+      {/* Furniture in a 48-point button, so it does not grow: `BY THE RULE`
+          needed 92 of 85 points at 120% text (B138). The value above it is
+          what scales, to its cap. */}
+      <Text numberOfLines={1} {...unscaledLabel} style={[styles.presetCaption, { color: on ? t.onFill : t.text }]}>
         {caption}
       </Text>
     </Pressable>

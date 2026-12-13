@@ -74,7 +74,14 @@ export function CardRow({
   onPress,
   accessibilityLabel,
   wrapMeta = false,
+  wrapName = false,
 }: {
+  /**
+   * The name wraps instead of truncating — for a row whose name is a sentence
+   * the app wrote (`Change a rule and look again`), not a person's name. B138:
+   * at 320 wide and 120% text that one lost its last word.
+   */
+  wrapName?: boolean;
   /** The small line wraps instead of truncating (a description rather than a fact). */
   wrapMeta?: boolean;
   name: ReactNode;
@@ -94,7 +101,7 @@ export function CardRow({
     <>
       {lead}
       <View style={styles.words}>
-        <Text style={[styles.name, { color: dim ? t.dim : t.text }]} numberOfLines={1}>
+        <Text style={[styles.name, { color: dim ? t.dim : t.text }]} numberOfLines={wrapName ? undefined : 1}>
           {name}
         </Text>
         {meta !== undefined && (

@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../src/components/Text';
 import { type Money } from '@poker-club/core';
-import { formatSigned, formatSignedToFit } from '../src/lib/money';
+import { formatSignedToFit } from '../src/lib/money';
 import { Dropdown, MENU_DIM, type DropdownItem } from '../src/components/Dropdown';
 import { duration, GameRow } from '../src/components/GameRow';
 import { ChartPlaceholder, NightsChart } from '../src/components/NightsChart';
@@ -285,7 +285,12 @@ function FigureCard({
     <View testID="period-card">
       <Card pad style={styles.card}>
         <View style={styles.cardTop}>
-          <Text style={[styles.eyebrow, { color: t.muted }]} {...unscaledLabel}>
+          <Text
+            testID="period-title"
+            style={[styles.eyebrow, { color: t.muted }]}
+            numberOfLines={1}
+            {...periodCap}
+          >
             {period === 'all' ? since : periodTitle(period, now)}
           </Text>
           <View style={styles.tabs}>
@@ -302,6 +307,8 @@ function FigureCard({
                 >
                   <Text
                     style={[on ? styles.tabOn : styles.tabOff, { color: on ? t.text : t.muted }]}
+                    numberOfLines={1}
+                    {...periodCap}
                   >
                     {p.label}
                   </Text>
@@ -346,7 +353,7 @@ function FigureCard({
               style={[styles.pairValue, tabular, { color: signed(t, stats.average) }]}
               {...cappedFigure}
             >
-              {formatSigned(stats.average as Money)}
+              {formatSignedToFit(stats.average as Money, HEAD_FITS)}
             </Text>
           </View>
         </View>
@@ -381,15 +388,19 @@ const styles = StyleSheet.create({
   /* The kit's `card pad` at `padding: 16px`. */
   card: { padding: z(16) },
   cardTop: { flexDirection: 'row', alignItems: 'flex-start', gap: z(10) },
+  /* 13 December (B139): 11.5 like the tabs beside it, at the tabs' cap, and
+     one line that never gives — `DECEMBER`, `2026` and `SINCE DEC 2026` are
+     one title in three states, and read as one. The tracking is 0.08em, not
+     0.12, which is what buys `SINCE DEC 2026` its room at 320. */
   eyebrow: {
-    fontSize: z(11),
-    lineHeight: z(13),
+    fontSize: z(11.5),
+    lineHeight: z(14),
     fontWeight: '700',
-    letterSpacing: z(1.32),
+    letterSpacing: z(0.92),
     textTransform: 'uppercase',
-    flexShrink: 1,
+    flexShrink: 0,
   },
-  tabs: { flexDirection: 'row', alignItems: 'baseline', gap: z(12), marginLeft: 'auto' },
+  tabs: { flexDirection: 'row', alignItems: 'baseline', gap: z(10), marginLeft: 'auto', flexShrink: 1 },
   tab: { paddingBottom: z(3), borderBottomWidth: 1.5, borderBottomColor: 'transparent' },
   tabOff: { fontSize: z(11.5), fontWeight: '500' },
   tabOn: { fontSize: z(11.5), fontWeight: '700' },
@@ -398,10 +409,10 @@ const styles = StyleSheet.create({
   /* `.fig` at 34: 700, the figure face, -.03em. */
   figure: {
     fontFamily: 'head',
-    fontSize: z(34),
+    fontSize: z(30),
     fontWeight: '700',
-    letterSpacing: z(-1.02),
-    lineHeight: z(36),
+    letterSpacing: z(-0.9),
+    lineHeight: z(32),
     flexShrink: 1,
   },
   cardMeta: { marginLeft: 'auto', flexShrink: 0, fontFamily: 'head', fontSize: z(12), fontWeight: '400' },
@@ -425,17 +436,31 @@ const styles = StyleSheet.create({
 });
 
 /*
- * WHERE THE HEADLINE RUNS OUT OF ROOM.
+ * WHERE THE HEADLINE RUNS OUT OF ROOM — and it is five figures, not six.
  *
- * 34/800 is the widest type on this screen, inside a card 20 in from each edge
- * with 22 of padding — about 264 points on a 360 phone, less what `6 games ·
- * 25 h` takes on the same line. That holds six glyphs comfortably, and this
- * total only ever grows: it is every night in the period added together.
+ * ⚠ THIS SAID 100,000 UNTIL 13 DECEMBER, measured as "six glyphs comfortably"
+ * at 34 points. It was measured wrong: `−$12,500` is eight glyphs, and on the
+ * owner's phone, a month with one losing night of $12,500 read `−$12,5…` —
+ * a different amount, the one thing a figure must never do (B137). Owner, the
+ * same day: the figure is smaller (30) and anything from $10,000 is `k`/`M` —
+ * `−$12.5k`, five glyphs, which no text setting pushes out of the card. The
+ * average under it reads the same way, for the same box.
  *
  * The exact figure is never lost. Every night that makes it up is a row on
  * Sessions with its own result printed in full.
  */
-const HEAD_FITS = 100_000;
+const HEAD_FITS = 10_000;
+
+/**
+ * THE PERIOD TITLE AND ITS TABS SHARE ONE CAP — B139.
+ *
+ * The title was `unscaledLabel` (never grows) and the tabs grew with the
+ * reader's text without limit, so on the owner's phone `MONTH YEAR ALL TIME`
+ * stood half again the height of `DECEMBER` beside it, and `SINCE DEC 2026`
+ * was squeezed onto two lines. One line holds both, so both stop at 1.15 —
+ * the largest at which the longest title and all three tabs fit at 320.
+ */
+const periodCap = { maxFontSizeMultiplier: 1.15, dataSet: { fontcap: '1.15' } } as const;
 
 /**
  * Open one night of the reader's own.
