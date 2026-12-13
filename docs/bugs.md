@@ -157,7 +157,14 @@ Actual      a fresh install re-typed the roster with new ids under the same
 Workaround  12 Dec: the old book was renamed "The Thursday game (Sept–Oct)"
             so the phone made a fresh "Kaklebi". The Aug–Oct nights are not
             linked to Kaklebi.
-Locked by   nothing yet
+Fix         13 Dec, playerAlias.ts: the phone keeps a map of its own id →
+            the book's id for the same name. Recorded when a pull finds the
+            book holding a name the roster has under another id, and when
+            player.upsert is refused on player_unique_name_per_book (the
+            book's row is looked up and the send counts as done). Every send
+            swaps ids to the book's; every pulled night swaps them back, so
+            the phone keeps its own ids and nothing local is rewritten.
+Locked by   playerAlias.test.ts, sync.nameConflict.test.ts
 ```
 
 ### B134 — a claimed member can open a night that lands in no group anybody can see

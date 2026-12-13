@@ -19,6 +19,7 @@ import { seatStatuses, type SeatStatus } from './invites';
 import { dropPlayerFromPlay, openNight, renamePlayerInPlay, setMeSeat } from './nightStore';
 import { leavesThePhone } from './queueable';
 import { clubForBook, rosterAdditions, sameName, type RosterPerson } from './rosterMerge';
+import { aliasesFor, recordAliases } from './playerAlias';
 import { PROMOTE_CLAIMED, SET_INVITED } from './seatReconcile';
 import { isSupabaseConfigured, supabase } from './supabase';
 import { EMPTY_TABLE_RULES, readTableRules, type TableRules } from '@poker-club/core';
@@ -1128,6 +1129,10 @@ export async function importRoster(book: {
     `SELECT id, name FROM club_member WHERE club_id = ?`,
     clubId,
   );
+
+  // B133: somebody this phone holds under its own id, and the book under
+  // another, is one person — remembered, so sends and reads agree on them.
+  await recordAliases(aliasesFor(known, book.players));
 
   // Removed people are in `known` on purpose: somebody the admin took off the
   // roster must not come back every time the book is read.

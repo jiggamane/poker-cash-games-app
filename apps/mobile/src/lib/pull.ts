@@ -11,6 +11,7 @@ import { importNights, type ImportedNight } from './nightStore';
 import { importRoster } from './clubStore';
 import { claimedSeatAmong, syncSeatsFromServer } from './identity';
 import { READS } from './pullReads';
+import { toLocalIds } from './playerAlias';
 
 /**
  * Reading a book back off the server.
@@ -173,7 +174,8 @@ async function pullBook(
     }),
   );
 
-  return { nights: await importNights(nights), players: roster.added };
+  // B133: the book's ids for a person this phone holds under its own, swapped home.
+  return { nights: await importNights(await toLocalIds(nights)), players: roster.added };
 }
 
 /** Everything read for a book, which one night is cut out of. */
@@ -334,7 +336,7 @@ export async function pullNight(
   return {
     bookId,
     clubId,
-    night: toImported(s, {
+    night: await toLocalIds(toImported(s, {
       groupName: book.group_name,
       people,
       seats,
@@ -344,7 +346,7 @@ export async function pullNight(
       payments,
       currentRules,
       meId,
-    }),
+    })),
   };
 }
 
