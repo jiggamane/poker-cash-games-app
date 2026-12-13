@@ -16,6 +16,7 @@ import { createInvite, inviteLinkFor, revokeInvite, seatStatuses } from '../src/
 import { nameOf, useNight } from '../src/lib/nightStore';
 import { explainServerError, isSupabaseConfigured } from '../src/lib/supabase';
 import { useSession } from '../src/lib/useSession';
+import { INVITE_CODE_LENGTH } from '../src/lib/inviteCode';
 
 /**
  * C3 — inviting a player. Rev 15, `14-invite-and-watcher.md`.
@@ -335,7 +336,7 @@ function Qr({
         <QrCode value={inviteLinkFor(code)} />
 
         {/*
-         * The ten characters repeat underneath, and they are not decoration: a
+         * The code repeats underneath, and they are not decoration: a
          * QR with no typable fallback is a dead end the moment a camera will
          * not read it, and cameras vary more than anybody designing for one
          * expects.
@@ -410,7 +411,7 @@ function Reset({
               stays on {name}’s name in this book — those belong to the seat, not to the phone.
             </Text>
             <Text style={[styles.note, { color: t.muted }]}>
-              A new ten-character code takes its place. Whoever opens it takes the seat.
+              A new four-character code takes its place. Whoever opens it takes the seat.
             </Text>
           </>
         ) : (
@@ -420,7 +421,7 @@ function Reset({
               be undone.
             </Text>
             <Text style={[styles.note, { color: t.muted }]}>
-              A new ten-character code takes its place, bound to {name} in the same way.
+              A new four-character code takes its place, bound to {name} in the same way.
             </Text>
           </>
         )}
@@ -486,33 +487,34 @@ function Blocked({
 }
 
 /**
- * The code as tiles: each character on its own raised tile, the two groups of
- * five apart with a dash between, which is how it gets read down a phone.
+ * The code as tiles: each character on its own raised tile.
  *
- * THE BOARD DRAWS SIX ("K7M-4XP", two groups of three) and the server issues
- * ten. The length is the server's and a security decision (`new_invite_code`,
- * 0007; 0009's anti-enumeration rests on it), not this screen's, so the tiles
- * draw whatever the code is — ten, in the board's card style. The tiles share
- * the card's width rather than taking the board's 32 points each, which ten of
- * would not fit.
+ * FOUR, IN ONE GROUP — owner, 13 December (0036). The board draws six as two
+ * groups of three, and the server issued ten as two groups of five; four is
+ * read down a phone in one breath and needs no dash. A code issued before the
+ * change is still ten and still works, so a longer one keeps its two groups.
+ * Four tiles get more room than the board's 32 points, which was sized for six.
  */
 function CodeTiles({ code, muted }: { code: string | null; muted: boolean }) {
   const t = useTheme();
-  const chars = code === null ? Array.from({ length: 10 }, () => '·') : [...code];
-  const half = Math.ceil(chars.length / 2);
+  const chars = code === null ? Array.from({ length: INVITE_CODE_LENGTH }, () => '·') : [...code];
+  const short = chars.length <= INVITE_CODE_LENGTH;
+  const half = short ? chars.length : Math.ceil(chars.length / 2);
   const tile = (c: string, i: number) => (
-    <View key={i} style={[styles.tile, { backgroundColor: t.raised }]}>
-      <Text style={[styles.tileText, { color: muted || code === null ? t.muted : t.text }]}>{c}</Text>
+    <View key={i} style={[styles.tile, short && styles.tileWide, { backgroundColor: t.raised }]}>
+      <Text style={[styles.tileText, short && styles.tileTextWide, { color: muted || code === null ? t.muted : t.text }]}>
+        {c}
+      </Text>
     </View>
   );
   return (
     <View
-      style={styles.tiles}
+      style={[styles.tiles, short && styles.tilesWide]}
       accessible
       accessibilityLabel={code === null ? 'No code yet' : grouped(code)}
     >
       {chars.slice(0, half).map(tile)}
-      <Text style={[styles.tileDash, { color: t.muted }]}>–</Text>
+      {!short && <Text style={[styles.tileDash, { color: t.muted }]}>–</Text>}
       {chars.slice(half).map((c, i) => tile(c, i + half))}
     </View>
   );
@@ -577,7 +579,9 @@ function Quiet({
 }
 
 /** "K7M4X P29QT" — two groups of five, which is how it gets read down a phone. */
-const grouped = (code: string): string => `${code.slice(0, 5)} ${code.slice(5)}`;
+/** How a code is written out: four as they are, an older ten as five and five. */
+const grouped = (code: string): string =>
+  code.length <= INVITE_CODE_LENGTH ? code : `${code.slice(0, 5)} ${code.slice(5)}`;
 
 const styles = StyleSheet.create({
   /* Sheet content, as on every converted sheet; the extra foot clears the home indicator, as the board's 6. */
@@ -603,6 +607,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   tileText: { fontFamily: 'head', fontSize: z(19), fontWeight: '800', lineHeight: z(22) },
+  /* Four tiles, not ten: room for a bigger character. */
+  tilesWide: { gap: z(8) },
+  tileWide: { maxWidth: z(48), height: z(56), borderRadius: z(10) },
+  tileTextWide: { fontSize: z(26), lineHeight: z(30) },
   tileDash: { fontFamily: 'head', fontSize: z(18), fontWeight: '700', width: z(10), textAlign: 'center' },
 
   /* The board's `shareRow`: three equal outlined controls, icon over word. */

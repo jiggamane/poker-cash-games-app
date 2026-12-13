@@ -124,11 +124,11 @@ set request.jwt.claims = '{"sub":"d1000000-0000-0000-0000-000000000001"}';
 create temporary table t (code text);
 insert into t select create_player_invite('d3000000-0000-0000-0000-000000000001');
 
-select expect_eq(length((select code from t))::bigint, 10, 'a code is ten characters');
+select expect_eq(length((select code from t))::bigint, 4, 'a code is four characters (0036)');
 
 -- Nothing in it can be misread across a table or over the phone.
 select expect_eq(
-  (select count(*) from t where code ~ '^[23456789ABCDEFGHJKMNPQRSTVWXYZ]{10}$'),
+  (select count(*) from t where code ~ '^[23456789ABCDEFGHJKMNPQRSTVWXYZ]{4}$'),
   1, 'the alphabet excludes 0/O, 1/I/L and U');
 
 -- Re-issuing retires the old one rather than leaving two live codes for a seat.

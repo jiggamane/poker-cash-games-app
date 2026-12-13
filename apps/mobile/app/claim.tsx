@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../src/components/Text';
-import type { TextInputInstance } from 'react-native';
 import { Button } from '../src/components/Button';
 import type { BarAction } from '../src/components/Bar';
 import { Card } from '../src/components/Card';
@@ -17,6 +16,7 @@ import {
 } from '../src/lib/invites';
 import { pullBooks } from '../src/lib/pull';
 import { syncSeatsFromServer } from '../src/lib/identity';
+import { cleanInviteCode, INVITE_CODE_LENGTH, isWholeInviteCode } from '../src/lib/inviteCode';
 import { explainServerError, isNoAnswer, isSupabaseConfigured } from '../src/lib/supabase';
 
 /**
@@ -33,7 +33,7 @@ import { explainServerError, isNoAnswer, isSupabaseConfigured } from '../src/lib
  *   X2a  checking      a 2px hairline, no spinner glyph, held 400ms minimum
  *   X2b  ready         whose place it is, and what they are joining
  *   X2c  dead          one string for four causes — see below
- *   X2d  typing        ten characters, because a link cannot always arrive
+ *   X2d  typing        four characters, because a link cannot always arrive
  *
  * And two more, B47's siblings and B50's fix — states the server had always
  * been able to describe and this screen answered for with the dead string:
@@ -195,7 +195,7 @@ function Checking() {
  * and nothing has been decided about their code. It gains one line saying so
  * and a retry, and it names NEITHER THE GROUP NOR THE HOST — an unspent code
  * has not bought the right to read either, and this screen is reachable by
- * anybody who types ten characters.
+ * anybody who types four characters.
  *
  * The action is secondary, and there is no bar (the full board,
  * `claim-checking`): there is nothing to complete here, and the bar would say
@@ -339,18 +339,17 @@ function Ready({
 /**
  * X2d · Typing a code.
  *
- * Two fields of five, because that is how a ten-character code is written down
- * and read back. A wrong code lands on X2c and NOT on an inline field error —
- * same string, same screen, same four causes, and an inline error would be a
- * fifth answer that told a guesser their code was the right shape.
+ * ONE FIELD OF FOUR — owner, 13 December: "change the inv code format to 4
+ * symbols and the entry fields accordingly" (0036). It was two fields of five
+ * for a ten-character code; four characters are read back in one breath and
+ * need no split. A wrong code still lands on X2c and NOT on an inline field
+ * error — same string, same screen, same four causes, and an inline error
+ * would be a fifth answer that told a guesser their code was the right shape.
  *
- * THE FULL BOARD (`claim-typing`) draws two boxes of THREE and says "Six
- * characters". That is the owner's six-character code, which is a server
- * change and a security decision (`new_invite_code`, 0007; 0009 rests on the
- * ten), not this screen's — so the boxes keep five each and the line keeps
- * "Ten". Its "Scan the QR code" is not built either: the app has no scanner,
- * and the board flags it as draft that needs one. Check the code is the bar,
- * faint until all ten are in.
+ * The full board (`claim-typing`) draws two boxes of three and says "Six
+ * characters"; the owner's four supersedes both. Its "Scan the QR code" is not
+ * built: the app has no scanner. Check the code is the bar, faint until all
+ * four are in. A whole code pasted fills the field.
  */
 function Typing({
   code,
@@ -362,64 +361,38 @@ function Typing({
   onCheck: () => void;
 }) {
   const t = useTheme();
-  // The instance type, not the component: React Native 0.88 (SDK 58) stopped
-  // accepting the class as a ref type.
-  const second = useRef<TextInputInstance>(null);
-  const [focus, setFocus] = useState<0 | 1 | 2>(1);
-
-  const clean = (v: string) => v.toUpperCase().replace(/[^A-Z0-9]/g, '');
-  const first = code.slice(0, 5);
-  const rest = code.slice(5, 10);
-
-  const box = (which: 1 | 2) => [
-    styles.field,
-    {
-      backgroundColor: t.surface,
-      borderColor: focus === which ? t.text : t.outline,
-      color: t.text,
-    },
-    focus === which && styles.fieldFocused,
-  ];
+  const [focused, setFocused] = useState(true);
 
   return (
     <Standalone
       title="Type your invite code"
-      bar={[{ label: 'Check the code', onPress: onCheck, disabled: code.length !== 10 }]}
+      bar={[{ label: 'Check the code', onPress: onCheck, disabled: !isWholeInviteCode(code) }]}
     >
-      <Body>Ten characters, from the invite.</Body>
+      {/* ⚠ Owner's change, 13 December: was "Ten characters, from the invite." */}
+      <Body>Four characters, from the invite.</Body>
 
       <View style={styles.fields}>
         <TextInput
-          style={box(1)}
-          value={first}
-          onChangeText={(v) => {
-            /* B129: a whole code pasted here fills both halves. This box had
-               maxLength 5, which cut a pasted ten-character code in half. */
-            const typed = clean(v);
-            const next = typed.length > 5 ? typed.slice(0, 10) : typed + rest;
-            setCode(next);
-            if (typed.length >= 5) second.current?.focus();
-          }}
-          onFocus={() => setFocus(1)}
-          onBlur={() => setFocus(0)}
+          style={[
+            styles.field,
+            {
+              backgroundColor: t.surface,
+              borderColor: focused ? t.text : t.outline,
+              color: t.text,
+            },
+            focused && styles.fieldFocused,
+          ]}
+          value={code}
+          onChangeText={(v) => setCode(cleanInviteCode(v))}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
           autoCapitalize="characters"
           autoCorrect={false}
-          maxLength={11}
+          /* Room for a pasted code with a space or two in it; cleanInviteCode
+             keeps four. B129 was a maxLength that cut a paste short. */
+          maxLength={INVITE_CODE_LENGTH + 4}
           autoFocus
-          accessibilityLabel="First five characters"
-        />
-        <Text style={[styles.dash, { color: t.muted }]}>–</Text>
-        <TextInput
-          ref={second}
-          style={box(2)}
-          value={rest}
-          onChangeText={(v) => setCode(first + clean(v).slice(0, 5))}
-          onFocus={() => setFocus(2)}
-          onBlur={() => setFocus(0)}
-          autoCapitalize="characters"
-          autoCorrect={false}
-          maxLength={5}
-          accessibilityLabel="Last five characters"
+          accessibilityLabel="Invite code"
         />
       </View>
 
@@ -519,5 +492,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: z(8),
   },
   fieldFocused: { borderWidth: 2 },
-  dash: { fontFamily: 'head', fontSize: z(24), fontWeight: '700' },
 });
