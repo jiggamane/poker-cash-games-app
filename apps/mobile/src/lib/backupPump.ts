@@ -4,6 +4,7 @@ import { drain, heldFor, syncStatus } from './sync';
 import { nextWake } from './retrySchedule';
 import { isSupabaseConfigured, supabase } from './supabase';
 import { canSend } from './who';
+import { bringServerCopies } from './serverCopies';
 
 /**
  * THE QUEUE, KEPT MOVING.
@@ -70,6 +71,16 @@ export function useBackupPump(): void {
       if (!alive) return;
       if (fresh) attempt = 0;
       cancel();
+
+      /* THE SERVER'S COPY FIRST, on an open or a sign-in — B137. A night the
+         server settled for this phone is swapped in before the queue runs, so
+         the rows queued for its old copy are gone rather than sent; then every
+         night the phone lacks is fetched, which nobody had to ask for. */
+      if (fresh) {
+        const { data } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }));
+        if (isSupabaseConfigured && canSend(data.session)) await bringServerCopies();
+        if (!alive) return;
+      }
 
       try {
         await drain();

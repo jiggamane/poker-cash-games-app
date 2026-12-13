@@ -245,6 +245,32 @@ Locked by   ui-journeys.mjs `statsHoldsItsHead` (each period, and `Since Sept
             which the browser build has no nights to perform
 ```
 
+### B137 — a member's phone keeps its stale copy of a night the server has settled, and could make a second group
+
+```
+Seen        13 Dec, Vahicka's phone after B134's workaround: 12 Dec reads
+            "counting" there while the server has it settled; 62 waiting
+Actual      three faults, each enough to keep it so:
+            1. a pull never replaces a night the phone already has
+               (importNights skips it), so the settled copy cannot arrive;
+            2. nothing pulls unless somebody taps Settings → Fetch my nights;
+            3. ensureBook, finding no book of the group's name HOSTED by this
+               account, creates one — on a member's phone that is a second
+               "Kaklebi" under the member. Only his missing profile name
+               (book_insert_needs_name) has stopped it, and that refusal sits
+               at the head of his queue for good
+Fix         serverCopies.ts: a listed night the phone holds unsettled is
+            replaced by the server's settled copy, its queue forgotten (the
+            server copy was checked against his backup to the dollar).
+            ensureBook refuses to create a group the account holds a claimed
+            seat in under another host; the group-scoped writes such a phone
+            queued are dropped (the host's book is the authority), a night's
+            own writes are kept and halt with a reason. The pump pulls on
+            open and on sign-in, at most every ten minutes, and never while
+            this phone has a night open
+Locked by   serverCopies.test.ts, sync.memberGroup.test.ts
+```
+
 
 *The faults found testing on 21 August belong here — they were reported in
 conversation and have not been written down. Say what they were and they go in.*

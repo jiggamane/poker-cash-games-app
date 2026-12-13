@@ -62,3 +62,11 @@ it and re-enabled before it committed (checked: `tgenabled = O`):
 Seats, entries and everything else keyed by the session went with them by
 cascade. The server now holds one session, 12 December's, settled. The phone
 side is B136: `retiredNights.ts` forgets those three ids on launch.
+
+## 13 December — the old group removed
+
+At the owner's word, the book `3ce758b3-…`, renamed "The Thursday game
+(Sept–Oct)" on 12 December for B133, was deleted with its 7 players and its
+rules. It held no nights by then. The owner's account now hosts one book,
+Kaklebi: 9 players, 1 night, settled. B133's line about the Aug–Oct nights
+not being linked to Kaklebi is moot: those nights are gone.
