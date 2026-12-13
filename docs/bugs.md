@@ -185,7 +185,11 @@ Seen        12 Dec, live
 Actual      invite.tsx Blocked hard-codes badge="Offline" for every reason
             (no server, signed out, player not on the server); the sub-line
             read "Someone" because nameOf looks only in tonight's night
-Locked by   nothing yet
+Fix         the pill and the "Adding by name still works offline" footnote
+            are drawn only when the request got no answer (isNoAnswer);
+            every other cause is the same frame with its reason and no pill.
+            The name falls back to the group's roster.
+Locked by   apps/mobile/src/lib/inviteBlocked.test.ts
 ```
 
 ### B136 — a night deleted on the server stays open on the phone for good

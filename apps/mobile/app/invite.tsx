@@ -13,7 +13,9 @@ import { Sheet } from '../src/components/Sheet';
 import { useTheme } from '../src/design/useTheme';
 import { L, T, z } from '../src/design/scale';
 import { createInvite, inviteLinkFor, revokeInvite, seatStatuses } from '../src/lib/invites';
-import { nameOf, useNight } from '../src/lib/nightStore';
+import { useNight } from '../src/lib/nightStore';
+import { useClub } from '../src/lib/clubStore';
+import { badgeFor, causeOf, inviteeName, type BlockedCause } from '../src/lib/inviteBlocked';
 import { explainServerError, isSupabaseConfigured } from '../src/lib/supabase';
 import { useSession } from '../src/lib/useSession';
 import { INVITE_CODE_LENGTH } from '../src/lib/inviteCode';
@@ -48,8 +50,16 @@ export default function Invite() {
   const [claimed, setClaimed] = useState(false);
   const [busy, setBusy] = useState(true);
   const [blocked, setBlocked] = useState<string | null>(null);
+  const [cause, setCause] = useState<BlockedCause>('other');
+  const club = useClub();
 
-  const name = nameOf(night, playerId ?? null);
+  /* B135: tonight's night first, then the group — a member not playing
+     tonight read "Someone". */
+  const name = inviteeName(
+    night?.players.find((p) => p.id === playerId)?.name,
+    club?.members ?? [],
+    playerId,
+  );
 
   /**
    * What the server already knows about this seat.
@@ -62,6 +72,7 @@ export default function Invite() {
     if (playerId === undefined) return;
     setBusy(true);
     setBlocked(null);
+    setCause('other');
     try {
       const [status] = await seatStatuses([playerId]);
       if (status === undefined) {
@@ -75,6 +86,7 @@ export default function Invite() {
         setCode(fresh);
       }
     } catch (e) {
+      setCause(causeOf(e));
       setBlocked(explainServerError(e));
     } finally {
       setBusy(false);
@@ -97,6 +109,7 @@ export default function Invite() {
       setCode(fresh);
       setStage('code');
     } catch (e) {
+      setCause(causeOf(e));
       setBlocked(explainServerError(e));
     } finally {
       setBusy(false);
@@ -111,6 +124,7 @@ export default function Invite() {
     return (
       <Blocked
         name={name}
+        offline={isSupabaseConfigured && signedIn && cause === 'offline'}
         reason={
           !isSupabaseConfigured
             ? 'This build has no server, so there is nothing to make a code on.'
@@ -448,22 +462,26 @@ function Reset({
 
 /**
  * C3e · Blocked. Offline, signed out, or a player the server has never met.
+ * Only the first wears the OFFLINE pill and the offline footnote (B135).
  *
  * No bar on the full board (`invite-blocked`): "Try again" is the app's
  * secondary, so it is the outlined button in the content, under the reason.
  */
 function Blocked({
   name,
+  offline,
   reason,
   onRetry,
 }: {
   name: string;
+  /** B135: the pill and the footnote are for a lost connection only. */
+  offline: boolean;
   reason: string;
   onRetry: () => void;
 }) {
   const t = useTheme();
   return (
-    <Sheet title="Invite a player" badge="Offline" sub={name}>
+    <Sheet title="Invite a player" badge={badgeFor(offline ? 'offline' : 'other')} sub={name}>
       <View style={styles.page}>
         <View style={[styles.placeholder, { borderColor: t.outline }]}>
           <Text style={[T.lookLabel, { color: t.muted }]}>NO CODE YET</Text>
@@ -476,9 +494,11 @@ function Blocked({
           <ShareControl label="Share" icon="share" disabled />
         </View>
 
-        <Text style={[styles.note, { color: t.muted }]}>
-          Adding by name still works offline — it is the invite that cannot.
-        </Text>
+        {offline && (
+          <Text style={[styles.note, { color: t.muted }]}>
+            Adding by name still works offline — it is the invite that cannot.
+          </Text>
+        )}
 
         <Button label="Try again" variant="secondary" onPress={onRetry} />
       </View>
