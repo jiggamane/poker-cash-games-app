@@ -40,7 +40,9 @@ const SCREENS = [
   { id: 'bet', name: '2 · Nobody has acted', h: play(pot(100)), note: 'The answer is the pot. If someone acted before you, add them: Bet. Before the flop: Blinds.' },
   { id: 'one', name: '3 · One player bet', h: play(pot(100), bet(50)), note: 'Player 1 bet 50, so you can raise to 250. To add another player before you: Call is one tap, Raise asks how much.' },
   { id: 'two', name: '4 · A bet and a call', h: play(pot(100), bet(50), act('call')), note: 'One tap added Player 2. The answer moved to 300. The × takes the last player off.' },
-  { id: 'typing', name: '5 · Adding a raise', h: play(pot(100), bet(50), act('call'), act('other')), note: 'Three shortcuts, one tap each: 2×, 3×, Pot. Or type the amount.' },
+  { id: 'typing', name: '5 · Adding a raise', h: play(pot(100), bet(50), act('call'), act('other')), note: 'Raise opens the keypad for Player 3. Three shortcuts, one tap each: 2×, 3×, Pot. The top waits for an amount.' },
+  { id: 'typing-live', name: '5a · The answer moves as you type', h: play(pot(100), bet(50), act('call'), act('other'), keys(120)), note: 'Each digit updates the big number: if Player 3 raises to 120, you can raise to 560. Nothing is logged until Done.' },
+  { id: 'typing-over', name: '5b · More than Player 3 may raise', h: play(pot(100), bet(50), act('call'), act('other'), keys(400)), note: 'Player 3 is held to the pot too. No number, the reason under it, and Done is faint.' },
   { id: 'three', name: '6 · Bet, call, raise', h: play(pot(100), bet(50), act('call'), { to: 150 }), note: 'Three players before you. When one of the earlier bets could be yours, the screen asks.' },
   { id: 'mine', name: '7 · It was your bet', h: play(pot(100), bet(50), act('call'), { to: 150 }, { had: 50 }), note: 'You bet the 50, so your call is 100 and your pot bet is 600.' },
   { id: 'blinds', name: '8 · Before the flop', h: play({ done: true }, act('blinds'), keys(1), { done: true }, keys(2), { done: true }), note: 'Blinds takes two amounts. First to act can raise to 7.' },
@@ -109,6 +111,7 @@ ${CSS}
 .fb .pl-hero{padding-top:8px}
 .fb .pl-hl{font-size:14px;color:rgba(255,255,255,.8);font-weight:600}
 .fb .pl-hero .big{font-size:56px;margin-top:2px}
+.fb .pl-hero.preview .pl-hl{color:#fff;text-wrap:balance}
 .fb .pl-sub{font-size:13.5px;color:rgba(255,255,255,.8);margin-top:6px}
 .fb .pl-pot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:12px;padding-bottom:12px}
 .fb .pl-pot b{display:block;font:700 16px/1.2 var(--body)}
