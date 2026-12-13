@@ -271,8 +271,28 @@ Fix         serverCopies.ts: a listed night the phone holds unsettled is
             queued are dropped (the host's book is the authority), a night's
             own writes are kept and halt with a reason. The pump pulls on
             open and on sign-in, at most every ten minutes, and never while
-            this phone has a night open
-Locked by   serverCopies.test.ts, sync.memberGroup.test.ts
+            this phone has a night open — and it takes SETTLED nights only.
+            83689cb shipped without that: a member opening the app during
+            the host's game would have imported it live, with no hold, the
+            12 Dec trap again. Caught before anybody else had the app
+Locked by   serverCopies.test.ts, sync.memberGroup.test.ts,
+            pull.settledOnly.test.ts
+```
+
+### B141 — the demo night's cast is on every phone's roster
+
+```
+Seen        12 Dec, Vahicka's phone: Players listed Dana, Lena, Tomáš, Ivo,
+            Petr and Radka, none of them in the group
+Actual      loadClubs seeds the club from tonight's night the first time,
+            and on a fresh install tonight is the sample night — so its six
+            seed-* people became the roster. They never reach the server
+            (not uuids) and a pull only adds, so nothing ever took them off
+Fix         phones seed only the host's own row; on launch a seed-* member
+            other than the host's is removed unless a real night (not the
+            sample) has them. The browser preview keeps its cast: it is the
+            demo, and check:ui seats them. clubStore.ts, demoCast.ts
+Locked by   demoCast.test.ts
 ```
 
 

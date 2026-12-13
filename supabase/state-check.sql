@@ -199,6 +199,12 @@ probe as (
                   where constraint_name = 'host_night_session_id_fkey'
                     and delete_rule = 'SET NULL')) as m34,
 
+    -- 0035 live nights for the table: an unsettled night is read by those in play
+    (exists (select 1 from p where proname = 'can_see_night')
+     and exists (select 1 from pg_policies where schemaname = 'public'
+                                         and policyname = 'ledger_entry_member_read'
+                                         and qual like '%can_see_night%')) as m35,
+
     -- not a migration, but the app is broken without them
     (select count(*) from information_schema.tables
       where table_schema = 'public'
@@ -257,6 +263,7 @@ select v.n,
     (32, '0032 seats and periods (audit, 9 December)', x.m32, 'run supabase/migrations/0032_seats_and_periods.sql'),
     (33, '0033 no watch links (owner, 9 December)',     x.m33, 'run supabase/migrations/0033_no_watch_links.sql'),
     (34, '0034 simultaneous entry (race fixes)',        x.m34, 'run supabase/migrations/0034_simultaneous_entry.sql'),
+    (35, '0035 live nights for the table (owner, 13 December)', x.m35, 'run supabase/migrations/0035_live_nights_for_the_table.sql'),
     (90, 'all fourteen tables present',                  x.tables_ok,     'a migration above is missing — fix those first'),
     (91, 'row-level security on every public table',  x.rls_ok,        'STOP. Some table is readable by anyone. Do not put real money in this project until it is fixed.'),
     (92, 'JWT hook executable by supabase_auth_admin', x.hook_grant_ok, 'run supabase/migrations/0005_watcher_access.sql'),

@@ -40,7 +40,15 @@ export interface PullResult {
   players: number;
 }
 
-export async function pullBooks(): Promise<PullResult> {
+/**
+ * `settledOnly` is the automatic pull's — B140. A night still being played,
+ * imported onto a phone that is not recording it, lands with no hold: the phone
+ * offers to record on it, and its copy never updates, because a pull never
+ * replaces a night the phone has. That is the 12 December night all over again.
+ * So the pull nobody asked for brings only what is finished; a night arrives
+ * once it is settled, and only Fetch my nights takes anything else.
+ */
+export async function pullBooks(options: { settledOnly?: boolean } = {}): Promise<PullResult> {
   const nothing = { added: 0, books: 0, players: 0 };
   if (!isSupabaseConfigured) return nothing;
 
@@ -67,7 +75,7 @@ export async function pullBooks(): Promise<PullResult> {
   let added = 0;
   let players = 0;
   for (const book of books) {
-    const result = await pullBook(book);
+    const result = await pullBook(book, options.settledOnly === true);
     added += result.nights;
     players += result.players;
   }
@@ -76,6 +84,7 @@ export async function pullBooks(): Promise<PullResult> {
 
 async function pullBook(
   book: BookRow,
+  settledOnly = false,
 ): Promise<{ nights: number; players: number }> {
   const bookId = book.id;
   const groupName = book.group_name;
@@ -148,7 +157,9 @@ async function pullBook(
     q.select(READS.transfer_payment).in('session_id', ids),
   );
 
-  const nights = sessions.map((s) =>
+  const nights = sessions
+    .filter((s) => !settledOnly || s.status === 'settled')
+    .map((s) =>
     toImported(s, {
       groupName,
       people,

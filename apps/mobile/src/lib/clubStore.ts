@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { Platform } from 'react-native';
 import type * as SQLite from 'expo-sqlite';
 import { randomUUID } from 'expo-crypto';
 import { database } from './db';
@@ -11,6 +12,7 @@ import {
   type Stakes,
 } from '@poker-club/core';
 import { HOST_ID, NAME_THE_HOST, RETIRED_HOST_NAMES } from './hostSeat';
+import { DROP_DEMO_CAST, DROP_DEMO_CAST_ARGS, isDemoCast } from './demoCast';
 import { CLUB_NAME, isRetiredClubName } from './clubName';
 import { seatStatuses, type SeatStatus } from './invites';
 import { dropPlayerFromPlay, renamePlayerInPlay, setMeSeat } from './nightStore';
@@ -251,6 +253,18 @@ const getDb = (): Promise<SQLite.SQLiteDatabase> =>
      * See `hostSeat.ts`.
      */
     await db.runAsync(NAME_THE_HOST, HOST_ID, ...RETIRED_HOST_NAMES);
+
+    /* The demo night's cast off a real roster — B141, `demoCast.ts`. Phones
+       only: the browser preview IS the demo, starts empty on every load, and
+       check:ui seats these people. Before the night tables exist (a store
+       opened alone in a test) there is nothing to keep them for or against. */
+    if (Platform.OS !== 'web') {
+      try {
+        await db.runAsync(DROP_DEMO_CAST, ...DROP_DEMO_CAST_ARGS);
+      } catch {
+        // No night tables yet.
+      }
+    }
   });
 
 // ---------------------------------------------------------------------------
@@ -364,7 +378,10 @@ export async function loadClubs(seed?: {
       JSON.stringify(seed.rules),
       new Date().toISOString(),
     );
-    for (const p of seed.players) {
+    /* On a phone, the demo night's cast is not the group — B141. The preview
+       keeps them: it is the demo. */
+    const people = seed.players.filter((p) => Platform.OS === 'web' || !isDemoCast(p.id));
+    for (const p of people) {
       await db.runAsync(
         `INSERT INTO club_member (club_id, id, name, standing, invited, pays_kitty, removed)
          VALUES (?, ?, ?, ?, 0, 1, 0)`,

@@ -15,8 +15,9 @@ import type { ImportedNight } from './nightStore';
  * copy is unsettled and the server's is settled. A night settled on the phone
  * is never touched; a night the server cannot show is left exactly as it is.
  *
- * **Every night the phone does not have yet**, by `pullBooks` — which until now
- * ran only from Settings → Fetch my nights. It only ever adds. It does not run
+ * **Every SETTLED night the phone does not have yet**, by `pullBooks` — which
+ * until now ran only from Settings → Fetch my nights. It only ever adds, and it
+ * never brings a night still being played: see `pullBooks`. It does not run
  * while this phone has a night open: importing a night re-reads which night the
  * phone is on, and that must never move under a host in the middle of a game.
  * At most once every ten minutes, so coming back to the app is not a fetch of
@@ -53,7 +54,7 @@ export async function bringServerCopies(now: number = Date.now()): Promise<void>
   await takeSettledCopies().catch(() => undefined);
   if (!shouldPull(now, lastPull, await readOpenCount())) return;
   lastPull = now;
-  await pullBooks().catch(() => {
+  await pullBooks({ settledOnly: true }).catch(() => {
     lastPull = 0;
   });
 }
