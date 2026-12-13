@@ -2464,6 +2464,47 @@ export async function replaceNight(
   await refreshOpenGames();
 }
 
+/** How many real nights this phone has open — what an automatic pull waits on. */
+export async function readOpenCount(): Promise<number> {
+  const db = await getDb();
+  const row = await db.getFirstAsync<{ n: number }>(
+    `SELECT count(*) AS n FROM night WHERE status != 'settled' AND seed_version IS NULL`,
+  );
+  return row?.n ?? 0;
+}
+
+/** A night's status on this phone, or null if the phone does not hold it. */
+export async function localStatusOf(sessionId: string): Promise<Night['status'] | null> {
+  const db = await getDb();
+  const row = await db.getFirstAsync<{ status: Night['status'] }>(
+    `SELECT status FROM night WHERE session_id = ?`,
+    sessionId,
+  );
+  return row?.status ?? null;
+}
+
+/**
+ * REPLACE this phone's unsettled copy of a night with the server's SETTLED one
+ * — B137, and only for the nights `serverCopies.ts` names.
+ *
+ * The other exception to "a pull never overwrites", beside `replaceNight`. The
+ * night was closed on the server from this phone's own backup, so the copy here
+ * is the same night minus its close, and what is queued for it is the same rows
+ * the server already holds. Both go, and the server's copy comes in its place.
+ *
+ * Whose seat is "you" comes from the server's claim, not the old copy: on the
+ * phone this was written for, the old copy's `me_id` is the seed's host id
+ * (B132), which names nobody at this night.
+ */
+export async function takeServerCopy(n: ImportedNight): Promise<void> {
+  if (n.status !== 'settled') throw new Error('Only a settled night replaces a copy.');
+  const showing = night?.sessionId ?? null;
+  await forgetNight(n.sessionId);
+  await importNights([n]);
+  if (showing !== null && showing !== n.sessionId) await openNightById(showing);
+  await refreshOpenGames();
+}
+
 /**
  * Re-record one change another phone handed in (0017), on the night this phone
  * is holding. Returns whether it went in.

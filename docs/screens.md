@@ -2911,6 +2911,11 @@ The sync error, wherever a failed sync is shown:
 
 6. *"This account has no plan, and starting a group on the server needs one.
    The night is safe on this phone and goes up once there is a plan."*
+7. *"Kaklebi is hosted by someone else, so this phone can’t add a game to it.
+   The game is safe on this phone."* — B137: a night opened on a member's
+   phone in the host's group, which `ensureBook` will no longer make a second
+   group for. The real answer is O1 not offering it there; until a board says
+   how, this is what Settings shows.
 
 What is **not** here and is waiting on a board: Settings → Admin (grant, make a
 code, list them — the SQL editor does it until then), a place to redeem a code

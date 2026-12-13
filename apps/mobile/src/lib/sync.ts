@@ -641,6 +641,7 @@ async function send(item: OutboxItem): Promise<void> {
   try {
     await deliver(item, held);
   } catch (e) {
+    if (e instanceof MemberOfGroup && DROPPED_FOR_A_MEMBER.has(item.kind)) return;
     if (held !== null && (await movedAway(item.sessionId))) return;
     throw e;
   }
@@ -796,6 +797,48 @@ async function remove(d: RowDelete): Promise<void> {
   if (error) throw new Error(`${d.table}: ${error.message}`);
 }
 
+/**
+ * Raised when a write needs a group this account belongs to but does not host.
+ * See `ensureBook` and `deliver` — B137.
+ */
+export class MemberOfGroup extends Error {
+  constructor(groupName: string) {
+    /* ⚠ COPY NOT DRAWN, listed in `docs/screens.md`. */
+    super(
+      `${groupName} is hosted by someone else, so this phone can’t add a game to it. The game is safe on this phone.`,
+    );
+    this.name = 'MemberOfGroup';
+  }
+}
+
+/** Whether this account holds a claimed seat in a book of that name hosted by another account. */
+async function memberOfAnother(groupName: string, me: string): Promise<boolean> {
+  const { data, error } = await supabase
+    .from('player')
+    .select('id, book!inner(group_name, host_user_id)')
+    .eq('claimed_by_user_id', me)
+    .eq('book.group_name', groupName)
+    .neq('book.host_user_id', me)
+    .limit(1);
+  // Unanswered is not "no": creating a group on a guess is the fault itself.
+  if (error) throw new Error(error.message);
+  return (data ?? []).length > 0;
+}
+
+/**
+ * What a member's phone queued about a group it does not host, and is dropped
+ * rather than sent — B137. The group's settings and roster are the host's: the
+ * server already holds them, and would refuse these for ever at the head of the
+ * queue. A night's own writes are NOT here — `session.open` and everything
+ * behind it stay queued and halt with the reason, because that is money.
+ */
+export const DROPPED_FOR_A_MEMBER: ReadonlySet<string> = new Set([
+  'book.upsert',
+  'player.upsert',
+  'rule.upsert',
+  'rule.delete',
+]);
+
 async function ensureBook(groupName: string, previousName?: string): Promise<string> {
   const known = books.get(groupName);
   if (known !== undefined) return known;
@@ -829,6 +872,16 @@ async function ensureBook(groupName: string, previousName?: string): Promise<str
     await bindAdminSeat(groupName);
     return id;
   }
+
+  /*
+   * NOT A GROUP THIS ACCOUNT MAY MAKE — B137. A member's phone holds the
+   * group it joined under the group's own name, and finding no book of that
+   * name HOSTED by this account is exactly what it should find. Creating one
+   * would split the group in two on the server: every night recorded here
+   * would land in a book nobody else can see. On 12 December only a missing
+   * profile name (book_insert_needs_name) stood between a member and that.
+   */
+  if (await memberOfAnother(groupName, hostId)) throw new MemberOfGroup(groupName);
 
   const { data: created, error: createError } = await supabase
     .from('book')
