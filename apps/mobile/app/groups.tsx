@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { router } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, View, type TextInputInstance } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import { Text, TextInput } from '../src/components/Text';
 import { Card } from '../src/components/Card';
@@ -10,6 +10,7 @@ import { useTheme } from '../src/design/useTheme';
 import { L, T, z } from '../src/design/scale';
 import { switchClub, useClubs, type Standing } from '../src/lib/clubStore';
 import { useNight } from '../src/lib/nightStore';
+import { cleanInviteCode, INVITE_CODE_LENGTH, isWholeInviteCode } from '../src/lib/inviteCode';
 
 /**
  * Your groups — GR2. The ONLY cross-group screen in the app.
@@ -154,7 +155,7 @@ function Walkthrough() {
           ? {
               label: 'Check the code',
               icon: 'qr',
-              disabled: code.length !== 10,
+              disabled: !isWholeInviteCode(code),
               /* `/claim` checks a code it is handed exactly as it checks one from a link. */
               onPress: () => router.push({ pathname: '/claim', params: { c: code } }),
             }
@@ -267,51 +268,30 @@ function Dots({ on }: { on: number }) {
 }
 
 /**
- * The claim's two boxes, in place on the last page: five and five, because the
- * server issues ten (the board draws three and three, the owner's six-character
- * code, which is a server change and a security decision). Filled, the bar's
- * Check the code hands the code to `/claim`, which checks it as a link would.
+ * The claim's box, in place on the last page: one field of four — owner, 13
+ * December (0036; it was five and five for a ten-character code). Filled, the
+ * bar's Check the code hands the code to `/claim`, which checks it as a link
+ * would.
  */
 function CodeBoxes({ code, setCode }: { code: string; setCode: (v: string) => void }) {
   const t = useTheme();
-  const second = useRef<TextInputInstance>(null);
-  const [focus, setFocus] = useState<0 | 1 | 2>(0);
-  const clean = (v: string) => v.toUpperCase().replace(/[^A-Z0-9]/g, '');
-  const first = code.slice(0, 5);
-  const rest = code.slice(5, 10);
-  const box = (which: 1 | 2) => [
-    styles.box,
-    { backgroundColor: t.surface, borderColor: focus === which ? t.text : t.outline, color: t.text },
-    focus === which && styles.boxFocused,
-  ];
+  const [focused, setFocused] = useState(false);
   return (
     <View style={styles.boxes}>
       <TextInput
-        style={box(1)}
-        value={first}
-        onChangeText={(v) => {
-          setCode(clean(v).slice(0, 5) + rest);
-          if (clean(v).length >= 5) second.current?.focus();
-        }}
-        onFocus={() => setFocus(1)}
-        onBlur={() => setFocus(0)}
+        style={[
+          styles.box,
+          { backgroundColor: t.surface, borderColor: focused ? t.text : t.outline, color: t.text },
+          focused && styles.boxFocused,
+        ]}
+        value={code}
+        onChangeText={(v) => setCode(cleanInviteCode(v))}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
         autoCapitalize="characters"
         autoCorrect={false}
-        maxLength={5}
-        accessibilityLabel="First five characters"
-      />
-      <Text style={[styles.dash, { color: t.muted }]}>–</Text>
-      <TextInput
-        ref={second}
-        style={box(2)}
-        value={rest}
-        onChangeText={(v) => setCode(first + clean(v).slice(0, 5))}
-        onFocus={() => setFocus(2)}
-        onBlur={() => setFocus(0)}
-        autoCapitalize="characters"
-        autoCorrect={false}
-        maxLength={5}
-        accessibilityLabel="Last five characters"
+        maxLength={INVITE_CODE_LENGTH + 4}
+        accessibilityLabel="Invite code"
       />
     </View>
   );
@@ -371,5 +351,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: z(6),
   },
   boxFocused: { borderWidth: 2 },
-  dash: { fontFamily: 'head', fontSize: z(24), fontWeight: '700' },
 });

@@ -3770,3 +3770,22 @@ well beside *We sent a link to …*.
 **Not seen on a phone yet.** The web build cannot open a `pokerclub://` link,
 so the last step of every case — the link landing — is held only by the unit
 tests and the live redirect check of 29 November.
+
+## Invite codes are four characters (owner, 13 December)
+
+*"Change the inv code format to 4 symbols and the entry fields accordingly."*
+`0036_four_character_invites.sql` issues a seat's code as four characters from
+0007's alphabet (a code issued before it is still ten and still works). The
+screens follow, with the length read from `src/lib/inviteCode.ts`:
+
+- **X2d `/claim`, typing** — one field of four, not two of five. The line
+  under the title reads *"Four characters, from the invite."* (was *"Ten
+  characters, …"*). ⚠ The owner's words changed, so the string did; no board
+  draws four.
+- **`/groups`, last page** — the same single field.
+- **C3 `/invite`** — four tiles in one group, larger than the board's (it drew
+  six at 32 points); an older ten-character code keeps its two groups. The
+  reset sheet's two lines read *"A new four-character code takes its place…"*.
+
+The trade is written in 0036's header: four characters can be guessed, given
+time; nothing yet caps attempts per account.

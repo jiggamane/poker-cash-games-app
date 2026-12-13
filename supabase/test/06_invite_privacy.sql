@@ -368,7 +368,8 @@ reset role;
 -- "Ten characters, shown and entered as two groups of five, alphabet excluding
 -- I, O, 0 and 1." The alphabet in 0007 excludes L and U as well, which is
 -- stricter and still satisfies S81; what must never regress is that a code is
--- ten characters long and holds none of the four that get misheard.
+-- four characters long (0036; it was ten) and holds none of the four that get
+-- misheard.
 
 set request.jwt.claims = '{"sub":"f1000000-0000-0000-0000-000000000001"}';
 set role authenticated;
@@ -377,8 +378,12 @@ create temporary table codes (code text);
 insert into codes select create_player_invite('f3000000-0000-0000-0000-000000000002');
 insert into codes select create_player_invite('f3000000-0000-0000-0000-000000000003');
 
-select expect_eq((select count(*) from codes where length(code) = 10), 2,
-  'a code is ten characters — C3a''s hero size and X2d''s two fields ride on it');
+select expect_eq((select count(*) from codes where length(code) = 4), 2,
+  'a code is four characters — owner, 13 December (0036)');
+select expect_eq(
+  (select count(*) from (values (has_function_privilege('authenticated', 'new_seat_code()', 'execute')),
+                                (has_function_privilege('anon', 'new_seat_code()', 'execute'))) v(x) where x),
+  0, 'and nobody draws codes directly');
 
 select expect_eq((select count(*) from codes where code ~ '[IO01]'), 0,
   'and holds none of I, O, 0 or 1 — the four that get misheard down a phone');
