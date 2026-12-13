@@ -271,8 +271,12 @@ Fix         serverCopies.ts: a listed night the phone holds unsettled is
             queued are dropped (the host's book is the authority), a night's
             own writes are kept and halt with a reason. The pump pulls on
             open and on sign-in, at most every ten minutes, and never while
-            this phone has a night open
-Locked by   serverCopies.test.ts, sync.memberGroup.test.ts
+            this phone has a night open — and it takes SETTLED nights only.
+            83689cb shipped without that: a member opening the app during
+            the host's game would have imported it live, with no hold, the
+            12 Dec trap again. Caught before anybody else had the app
+Locked by   serverCopies.test.ts, sync.memberGroup.test.ts,
+            pull.settledOnly.test.ts
 ```
 
 
