@@ -52,7 +52,8 @@ was redrawn around that sentence, and the first take is in git history
 
 ## Open, for the owner
 
-1. The name: *Pot bet*, *Pot limit* or *Pot calculator*.
+1. The name is **Pot bet calculator** (owner, 13 December); the tile reads
+   *Pot bet* over *calculator* because a half-width tile cuts the full name.
 2. The small blind before the flop: as posted (3½×) or as a full blind (4×).
 3. **Every string is new.**
 4. Stacks, all-ins and the smallest raise are not in it.
