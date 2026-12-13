@@ -3789,3 +3789,28 @@ screens follow, with the length read from `src/lib/inviteCode.ts`:
 
 The trade is written in 0036's header: four characters can be guessed, given
 time; nothing yet caps attempts per account.
+
+## Four tries at a code (owner, 13 December)
+
+*"Lets limit the number of code entry attempts to 4 and build the relevant
+interface for all states in code entry."* `0037_four_tries.sql` counts wrong
+codes on the server, per account: four in a row lock checking for an hour, a
+match clears the count, and a claim spends only a code its caller has just
+checked (so `redeem` is no longer a second, uncounted oracle). Checking now
+needs a session, so `/claim` signs in anonymously first, as a claim always did.
+Every way in — a link, X2d, `/groups` — goes through `/claim`, so the states are
+all there:
+
+| State | What it shows |
+|---|---|
+| X2d typing, before any miss | unchanged — nothing mentions a limit |
+| X2c dead, after a miss | the dead copy, then *"3 tries left."* / *"1 try left."* |
+| X2d typing, after a miss | the same line under the alphabet footnote |
+| **Locked** (new) | title *"Too many tries"*; *"4 codes in a row didn’t match, so checking is paused until 21:40."*; *"Ask whoever invited you to read the code out again."*; *Type a code instead*, faint until the hour is up |
+| A phone already locked | opens `/claim` on Locked, not on the field |
+
+⚠ **Every string in the table above is NOT DRAWN** — no board has a tries
+state. They are written in the voice of X2c, name no code, group or host (the
+lock is a fact about the phone, not about any code), and want sign-off.
+⚠ An old build calling the old way is refused (anon can no longer check), so
+codes go only to phones on this build or later.

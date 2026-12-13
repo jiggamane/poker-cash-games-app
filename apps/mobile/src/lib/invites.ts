@@ -9,6 +9,7 @@ import { supabase } from './supabase';
  * re-exported here so a screen imports the invite flow from one place.
  */
 export { isLive, readClaimFailure, type ClaimFailure } from './inviteState';
+import { FRESH_TRIES, type InviteTries } from './inviteState';
 
 /**
  * Invites — the host's side and the player's side of claiming a seat.
@@ -85,6 +86,9 @@ export interface InvitePreview {
  * way it fails.
  */
 export async function previewInvite(code: string): Promise<InvitePreview | null> {
+  /* 0037: a check is counted against somebody, so it needs a session — the
+     same anonymous one a claim has always started with. */
+  await ensureSomebody();
   const { data, error } = await supabase
     .rpc('preview_player_invite', { code })
     .maybeSingle();
@@ -108,11 +112,7 @@ export async function previewInvite(code: string): Promise<InvitePreview | null>
  * Returns the player id now behind the reader.
  */
 export async function redeemInvite(code: string): Promise<string> {
-  const { data: existing } = await supabase.auth.getSession();
-  if (existing.session === null) {
-    const { error } = await supabase.auth.signInAnonymously();
-    if (error) throw error;
-  }
+  await ensureSomebody();
 
   const { data, error } = await supabase.rpc('redeem_player_invite', { code });
   if (error) throw new Error(error.message);
@@ -125,6 +125,34 @@ export async function redeemInvite(code: string): Promise<string> {
   const playerId = data as string;
   await rememberClaimedSeat(playerId);
   return playerId;
+}
+
+/** Sign in anonymously when nobody is signed in on this phone yet. */
+async function ensureSomebody(): Promise<void> {
+  const { data: existing } = await supabase.auth.getSession();
+  if (existing.session === null) {
+    const { error } = await supabase.auth.signInAnonymously();
+    if (error) throw error;
+  }
+}
+
+/**
+ * Where this phone stands against 0037's four tries.
+ *
+ * Asked only of a session that exists: a phone nobody has signed in on has
+ * checked nothing, so it has all four, and it is not signed in just to ask.
+ */
+export async function inviteTries(): Promise<InviteTries> {
+  const { data: existing } = await supabase.auth.getSession();
+  if (existing.session === null) return FRESH_TRIES;
+  const { data, error } = await supabase.rpc('my_invite_tries').maybeSingle();
+  if (error) throw new Error(error.message);
+  if (data === null) return FRESH_TRIES;
+  const row = data as { tries_left: number; locked_until: string | null };
+  return {
+    triesLeft: row.tries_left,
+    lockedUntil: row.locked_until === null ? null : new Date(row.locked_until),
+  };
 }
 
 /** Whether a seat already has somebody behind it, and any live code for it. */

@@ -160,6 +160,8 @@ reset request.jwt.claims;
 set role authenticated;
 set request.jwt.claims = '{"sub":"e1000000-0000-0000-0000-000000000002","is_anonymous":true}';
 
+-- 0037: a claim spends a code the caller has just checked.
+select count(*) from preview_player_invite((select c from code));
 select expect_text(
   redeem_player_invite((select c from code))::text,
   'e3000000-0000-0000-0000-000000000001',

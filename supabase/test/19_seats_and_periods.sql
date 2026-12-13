@@ -150,6 +150,7 @@ insert into codes values
 -- =============================================================================
 
 select as_user('a9100000-0000-0000-0000-000000000002', true);
+select count(*) from preview_player_invite((select code from codes where seat = 'ana'));  -- 0037
 select expect_text(
   (select redeem_player_invite((select code from codes where seat = 'ana')))::text,
   'a9300000-0000-0000-0000-000000000001', 'the anonymous phone claims Ana');
@@ -179,6 +180,7 @@ select expect_eq((select count(*) from my_seats()), 0, 'my_seats tells another p
 
 -- The anonymous phone also sits in the second book.
 select as_user('a9100000-0000-0000-0000-000000000002', true);
+select count(*) from preview_player_invite((select code from codes where seat = 'ana2'));  -- 0037
 select redeem_player_invite((select code from codes where seat = 'ana2'));
 create temporary table tk (token text);
 grant all on tk to authenticated;
@@ -187,6 +189,7 @@ select expect_true((select token is not null from tk), 'an anonymous phone with 
 
 -- The account it signs in to already sits in the second book, as Cy.
 select as_user('a9100000-0000-0000-0000-000000000003');
+select count(*) from preview_player_invite((select code from codes where seat = 'cy'));  -- 0037
 select redeem_player_invite((select code from codes where seat = 'cy'));
 select expect_eq((select count(*) from seat_move_ticket() t where t is not null), 0,
   'an account with an email gets no ticket');
