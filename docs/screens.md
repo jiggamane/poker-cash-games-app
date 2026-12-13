@@ -97,7 +97,6 @@ is settled when it is not.
 | `/piggy-bank-rules` | sheet | ✓ | ✓ | — | ☐ |
 | `/player` | sheet | ✓ | ✓ | ✓ | ☐ |
 | `/players` | push | ✓ | — | — | ☐ |
-| `/pot-limit` | push | ✓ | — | — | ☐ |
 | `/rounding` | sheet | ✓ | ✓ | — | ☐ |
 | `/rule` | sheet | ✓ | ✓ | — | ☐ |
 | `/rules` | push | ✓ | — | — | ☐ |
@@ -118,7 +117,7 @@ is settled when it is not.
 | `/watch` | push | ✓ | — | — | ☐ |
 
 **47 screens · 47 under the rule pass · 28 under the sheet pass · 13 under a big
-night · 0 conformed.** (`/pot-limit` added 13 December, which makes 48 and 48 under the rule pass.) (`/boosters` and `/booster` added 9 November, and
+night · 0 conformed.** (`/boosters` and `/booster` added 9 November, and
 `/pick-tool` the same day.) (The three rulings screens and the odds calculator were
 added to this table on 24 October; the count had stood at 39 since before the
 rulings merge, and the rows are `ROUTES` and `SHEET_ROUTES` in `ui-audit.mjs`.)
@@ -2917,41 +2916,6 @@ What is **not** here and is waiting on a board: Settings → Admin (grant, make 
 code, list them — the SQL editor does it until then), a place to redeem a code
 once signed in, and the app lock the owner asked for (Face ID / fingerprint /
 passcode over the app, not a password on the account).
-
-## Pot limit — a tool no board drew (13 December)
-
-`/pot-limit`, Poker tools' fourth tile, the owner's request: the most a player
-may bet or raise in a pot-limit game, and the rule that makes it so. A push,
-like the calculator; nothing on it touches the night.
-
-**The answer leads and the reason sits under it.** *Raise to $250* at the top
-in the words it is announced in, with ½, ⅔ and ¾ pot beside it; then the four
-amounts it is made of — *Pot before this round*, *Bet to you*, *Other bets this
-round*, *You already have in* — typed on the app's keypad, which is up on the
-first when the screen opens; then *How it adds up*: the sum as the rule is said
-aloud (call, the pot with the call in it, raise by that) with this hand's
-figures, and under it only the sentences of the rule this hand leans on.
-
-The arithmetic and the rule's sentences are `packages/core/src/potLimit.ts`,
-held by `potLimit.test.ts` on the rulebooks' own examples (blinds 100/200, the
-first raise is to 700). The rule was read on 13 December in Robert's Rules of
-Poker § 14, the TDA rules and the BARGE rulebook § 1.3, and they agree: with no
-bet, the pot; facing one, the pot after the call. **Where they do not agree is
-the small blind before the flop** — counted as it lies (an open to 3½ big
-blinds, tournaments) or as a full big blind (4, many cash games). The app counts
-the chips typed and says so in a note when the hand looks like that one.
-
-⚠ **Open, all of it mine:**
-- **Every string is COPY NOT DRAWN** — the title, the meta line, the tile's
-  *Pot limit* / *the biggest raise*, the four labels and hints, the answer's
-  lines, the steps, the six rule sentences and the three refusals.
-- **The tile borrows the `session` drawing** (a chip stack); none was made.
-- **Not on Settings' rows** and **not seen on a phone.**
-- **Left out on purpose:** the minimum raise (needs a fifth amount), stacks and
-  all-ins, and rounding to a chip size.
-- **Watched only by the rule pass** (`ui-audit.mjs` `ROUTES`). No pass types
-  into it and holds the figures to `potLimit()` the way `ui-odds.mjs` does for
-  the calculator; that is the check this screen still lacks.
 
 ## The odds calculator — a tool no board drew (24 October)
 

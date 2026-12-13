@@ -29,7 +29,7 @@ import { L, z } from '../design/scale';
  * Tonight").
  */
 
-export type ToolPath = '/odds' | '/rules' | '/boosters' | '/pot-limit';
+export type ToolPath = '/odds' | '/rules' | '/boosters';
 
 export interface Tool {
   path: ToolPath;
@@ -44,10 +44,6 @@ export const TOOLS: readonly Tool[] = [
   { path: '/odds', place: 'calculator', name: 'Calculator', sub: 'hand and pot odds' },
   { path: '/rules', place: 'rulings', name: 'Rulings', sub: 'look up a ruling', mark: 'BETA' },
   { path: '/boosters', place: 'boosters', name: 'Boosters', sub: 'bomb pots and more' },
-  /* 13 December, the owner's request. ⚠ UNSURE, both lines, and NO DRAWING WAS
-     MADE for it: it borrows `session`, a chip stack, until one is. It fills
-     the half the third tile left empty. */
-  { path: '/pot-limit', place: 'session', name: 'Pot limit', sub: 'the biggest raise' },
 ];
 
 export function ToolTiles({

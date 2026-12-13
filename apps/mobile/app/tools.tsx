@@ -37,10 +37,6 @@ import { ToolTiles } from '../src/components/ToolTiles';
  * left empty. The name is *Boosters*, not the screen's *Game boosters*, for the
  * same reason *Calculator* is not *Poker calculator*. ⚠ UNSURE, both lines.
  *
- * *Pot limit* is the fourth, 13 December, the owner's request: the most you
- * can bet or raise in a pot-limit game, with the rule (`/pot-limit`). It takes
- * the half *Boosters* left empty. ⚠ UNSURE, both lines; its drawing is borrowed.
- *
  * The tiles are `ToolTiles` since 9 November, shared with the Poker tools
  * sheet that Tonight's one tools icon opens (`/pick-tool`). Since the full
  * board (`tools`, approved) they carry the approved drawings, not line icons.
