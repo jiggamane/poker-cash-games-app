@@ -121,6 +121,67 @@ not which pixel.
 
 ## Open
 
+### B132 — the host's own seat is `seed-marek` on every phone, so it never reaches the server
+
+```
+Seen        12–13 Dec, live, first real night on two phones
+Actual      hostSeat.ts HOST_ID = 'seed-marek' — the demo night's id, kept
+            "so it never moves". It is not a uuid, so every queue* skips the
+            host's player row and seat, and bind_my_seat is refused (22P02 in
+            the postgres log, 12 Dec 11:24:44). The host has never been on
+            the server in any book made since the reinstall; a member's phone
+            seeded the same id and called ITS OWNER "Andro" (meId seed-marek).
+Workaround  13 Dec: Kaklebi got Andro by hand (5ee7ffe4-…), claimed by the
+            owner. A fix must map seed-marek to that row, not mint another.
+Locked by   nothing yet
+```
+
+### B133 — a re-typed roster jams the queue for good on `player_unique_name_per_book`
+
+```
+Seen        12 Dec, live: "Saved on this phone · 11 waiting", reason
+            duplicate key "player_unique_name_per_book"; nothing sent since
+            27 Oct
+Actual      a fresh install re-typed the roster with new ids under the same
+            group name; player.upsert inserted them into the old book and was
+            refused; the queue halts at its first failure, so nothing behind
+            it ever left. rosterAdditions skips a same-named book row and
+            never re-keys the local one, so a pull cannot heal it.
+Workaround  12 Dec: the old book was renamed "The Thursday game (Sept–Oct)"
+            so the phone made a fresh "Kaklebi". The Aug–Oct nights are not
+            linked to Kaklebi.
+Locked by   nothing yet
+```
+
+### B134 — a claimed member can open a night that lands in no group anybody can see
+
+```
+Seen        12 Dec, live: the night was recorded on Vahicka's phone
+Actual      O1 on a member's phone opens a night in a local copy of the
+            host's group; ensureBook then tries to make a book of that name
+            under the MEMBER's account (refused: book_insert_needs_name, as he
+            has no name — 62 waiting), and session_host_insert would refuse
+            Kaklebi anyway. The host never sees it; passing was the designed
+            route (handoff-game-admin "Who can take a game").
+Workaround  13 Dec: the night was written into Kaklebi from his backup with
+            the app's own closeOf() — same session and entry ids, identical
+            five transfers, verifyNight 303/303 — see
+            docs/incident-2026-12-12-night-on-a-members-phone.md. His phone
+            still holds it as "counting" with 62 waiting, which cannot send.
+Locked by   nothing yet
+```
+
+### B135 — the invite sheet says OFFLINE on wifi
+
+```
+Seen        12 Dec, live
+Actual      invite.tsx Blocked hard-codes badge="Offline" for every reason
+            (no server, signed out, player not on the server); the sub-line
+            read "Someone" because nameOf looks only in tonight's night
+Locked by   nothing yet
+```
+
+
 *The faults found testing on 21 August belong here — they were reported in
 conversation and have not been written down. Say what they were and they go in.*
 
