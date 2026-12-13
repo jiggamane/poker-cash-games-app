@@ -1377,6 +1377,32 @@ const SHEET = `({ insetTop, insetBottom, gap, floor, keypad }) => {
     }
   }
 
+  // ---- no words against the side of the sheet ----------------------------
+  //
+  // B142. /delete-account's body had no side padding, so every line of it ran
+  // from x = 0 — on a phone the first letter sat on the glass's curve, under a
+  // title and a button that both had their 20. Nothing clips and nothing
+  // overflows, so no check above could see it. A line of text inside the panel
+  // starts at least 8 in from either side of it; 8 is under every gutter the
+  // app draws and over the zero this fault produces.
+  const GUTTER = 8;
+  for (const el of panel.querySelectorAll('*')) {
+    const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim() !== '');
+    if (!own) continue;
+    const s = getComputedStyle(el);
+    if (s.visibility === 'hidden' || s.opacity === '0' || s.display === 'none') continue;
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0 || r.bottom < b.top || r.top > b.bottom) continue;
+    if (r.left < b.left + GUTTER || r.right > b.right - GUTTER) {
+      findings.push({
+        check: 'sheet-text-against-the-edge',
+        detail: px(r.left - b.left) + ' from the left, ' + px(b.right - r.right) + ' from the right — "' +
+          el.textContent.trim().slice(0, 40) + '"',
+      });
+      break;
+    }
+  }
+
   // ---- at the cap, the body scrolls --------------------------------------
   //
   // "A sheet never scrolls as a whole; only the body scrolls." A capped panel

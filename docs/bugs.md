@@ -245,6 +245,21 @@ Locked by   ui-journeys.mjs `statsHoldsItsHead` (each period, and `Since Sept
             which the browser build has no nights to perform
 ```
 
+### B142 — the delete-account sheet's words run into the edge of the phone
+
+```
+Screen      /delete-account (Settings → Delete account), every state
+Seen        13 Dec, the owner's phone: "You leave. The record stays.", the
+            GROUPS YOU RUN list and the plan line all start at x = 0, under a
+            title and a hold button that are both inset 20. The body View had
+            `gap` and no side padding; /your-name and /seat-name, built the
+            same day, have theirs
+Expected    the body inset like the title, `L.modalTitlePadH`
+Locked by   ui-audit.mjs `sheet-text-against-the-edge`: any text in a sheet
+            panel less than 8 from either side of it, on all six devices
+Status      fixed in this commit
+```
+
 ### B140 — a member's phone keeps its stale copy of a night the server has settled, and could make a second group
 
 *Merged as B137 on 13 December, after a B137 (My stats' headline) was already

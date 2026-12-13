@@ -9,6 +9,7 @@ import { HoldButton } from '../src/components/HoldButton';
 import { Icon } from '../src/components/Icon';
 import { useTheme } from '../src/design/useTheme';
 import { type } from '../src/design/tokens';
+import { L } from '../src/design/scale';
 import { useSession } from '../src/lib/useSession';
 import { whoIs } from '../src/lib/who';
 import { readBackup } from '../src/lib/nightStore';
@@ -330,7 +331,9 @@ function List({ label, rows }: { label: string; rows: Array<[string, string]> })
 }
 
 const styles = StyleSheet.create({
-  body: { gap: 16 },
+  // B142: the body is inset like the title and the dock. It had no side
+  // padding at all, and every line ran from the very edge of the glass.
+  body: { gap: 16, paddingHorizontal: L.modalTitlePadH },
   lede: { fontSize: 16, fontWeight: '400', lineHeight: 24 },
   foot: { fontSize: 13, fontWeight: '400', lineHeight: 19.5 },
   caps: { fontSize: 11, fontWeight: '700', letterSpacing: 1.1, textTransform: 'uppercase' },
