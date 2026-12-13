@@ -54,3 +54,6 @@ export * from './odds/index';
 /* Game boosters — bomb pots, straddles and the side games, as reference data
    for `/boosters`. Not money: every one is played in chips at the table. */
 export * from './boosters';
+/* Pot limit — the most a player may bet or raise, for `/pot-limit`. Chips at
+   the table, not the ledger's money. */
+export * from './potLimit';

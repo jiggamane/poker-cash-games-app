@@ -106,6 +106,9 @@ const ROUTES = [
   // Game boosters: Poker tools' third tile (9 November), a push listing them,
   // and one booster described as a sheet.
   '/boosters', '/booster',
+  // Pot limit: Poker tools' fourth tile (13 December), a push; the most a
+  // player may bet or raise, with the rule.
+  '/pot-limit',
   // Poker tools as a sheet: what Tonight's one tools icon opens (9 November).
   '/pick-tool',
   // Account and names (9 November, `design/handoff-account-and-names/`): the
