@@ -1326,6 +1326,12 @@ rules and Rounding — is gone, and this is what replaced it:
   call, restoring what O1 did before this cut. One tap still seats; the
   figure is simply already open. Watched by `ui-journeys.mjs`
   `seatsWithAnOpenAmount`, the first check to stand on O1 with people seated.
+  **And since 14 December there is no per-seat *Done*** — owner's call. O1c-3
+  replaces the primary with an accessory bar while an amount is open; the app
+  does not. Each name carries its buy-in, standard or typed, and *Open the
+  table* is the one confirmation, always on screen with the running total
+  above it. An open amount closes when it loses focus or on the return key,
+  and the count stays on the button rather than moving into the header.
 
 Both of the settings rows that truncated are fixed by that, which is **B76** in
 `docs/bugs.md`: the deductions sentence has the sheet's whole width and wraps,

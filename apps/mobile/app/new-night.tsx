@@ -129,11 +129,10 @@ export default function NewNight() {
 
   const [picked, setPicked] = useState<Record<PlayerId, string>>({});
   /*
-   * WHOSE BUY-IN IS OPEN FOR TYPING — O1c-3, and the state that gives the sheet
-   * its second face. A seat carries the standard buy-in the moment it is
-   * filled; tapping the figure opens that one row, replaces the primary with
-   * *Done* and puts the digits under the reader's thumb. `null` is every other
-   * moment, which is nearly all of them.
+   * WHOSE BUY-IN IS OPEN FOR TYPING — O1c-3. A seat carries the standard
+   * buy-in the moment it is filled; tapping the figure opens that one row and
+   * puts the digits under the reader's thumb. The primary stays (no per-seat
+   * *Done* since 14 December). `null` is every other moment.
    */
   const [editing, setEditing] = useState<PlayerId | null>(null);
   const [busy, setBusy] = useState(false);
@@ -369,7 +368,7 @@ export default function NewNight() {
    * standard with nothing open, and a host whose friend was in for ₾300 had to
    * notice the row, find the dashed figure and tap again. Now the tap does what
    * tapping the figure does: the row arrives in O1c-3, the figure selected so
-   * the first digit typed replaces it, and *Done* — or the next name — keeps it.
+   * the first digit typed replaces it, and leaving the field — or the next name — keeps it.
    * The standard still stands for anybody who is in for exactly that.
    */
   const seatFromGrid = (id: PlayerId) => {
@@ -497,29 +496,19 @@ export default function NewNight() {
       </>
     ) : step === 'game' ? (
       /*
-       * O1c-3 · WITH AN AMOUNT OPEN THE PRIMARY IS REPLACED BY *Done*, on a bar
-       * that keeps the running total in view. Opening the table is not the
-       * action in front of a person mid-figure, and a primary that stayed put
-       * would be the thing their thumb reaches for on the way back from the
-       * keypad.
+       * ONE CONFIRMATION FOR THE WHOLE TABLE — owner, 14 December.
+       *
+       * O1c-3 replaced this primary with a *Done* bar while an amount was open,
+       * which made every seat a thing to confirm on its own before the table
+       * could be. The owner's call is the opposite: each name carries its
+       * buy-in, the standard or a typed one, and *Open the table* is the only
+       * confirmation there is. So the foot never changes face — the running
+       * total and the primary stay, whatever is open — and the count stays on
+       * the button rather than moving into the header. An open amount closes
+       * when it loses focus (`Seat`), and opening the table reads what is
+       * typed, open or not. Departure recorded in `docs/screens.md`.
        */
-      editing !== null ? (
-        <View style={[styles.accessory, { borderTopColor: t.hairline }]}>
-          <Text style={[styles.onTable, { color: t.muted }]} numberOfLines={1}>
-            {`${formatMoney(onTable)} on the table`}
-          </Text>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => setEditing(null)}
-            style={({ pressed }) => [
-              styles.done,
-              { backgroundColor: t.text, opacity: pressed ? 0.7 : 1 },
-            ]}
-          >
-            <Text style={[styles.doneLabel, { color: t.onFill }]}>Done</Text>
-          </Pressable>
-        </View>
-      ) : (
+      (
         <>
           {seatedCount > 0 && (
             <Text style={[styles.onTable, styles.onTableCentred, { color: t.muted }]}>
@@ -576,7 +565,7 @@ export default function NewNight() {
         : {})}
       /* O1c-3 · with the keypad up the count moves off the button and into the
          header, which is the only place left for it. */
-      {...(step === 'players' || editing !== null ? { meta: `${seatedCount} seated` } : {})}
+      {...(step === 'players' ? { meta: `${seatedCount} seated` } : {})}
       onClose={back}
       footer={footer}
     >
@@ -643,6 +632,9 @@ export default function NewNight() {
                     standard={liveBuyIn}
                     editing={editing === s.playerId}
                     onEdit={() => setEditing(s.playerId)}
+                    // Only if it is still this row's: on a phone the old field
+                    // blurs AFTER the next name has opened its own.
+                    onClose={() => setEditing((e) => (e === s.playerId ? null : e))}
                     onAmount={(v) =>
                       setPicked((p) => ({ ...p, [s.playerId]: v.replace(/[^0-9]/g, '') }))
                     }
@@ -831,6 +823,7 @@ function Seat({
   standard,
   editing,
   onEdit,
+  onClose,
   onAmount,
   onUnseat,
 }: {
@@ -841,6 +834,8 @@ function Seat({
   standard: Money;
   editing: boolean;
   onEdit: () => void;
+  /** The field lost focus or its return key was pressed: there is no Done. */
+  onClose: () => void;
   onAmount: (v: string) => void;
   onUnseat: () => void;
 }) {
@@ -905,6 +900,8 @@ function Seat({
               testID="amount"
               keyboardType="number-pad"
               returnKeyType="done"
+              onBlur={onClose}
+              onSubmitEditing={onClose}
               accessibilityLabel={`${name} is buying in for`}
               // As the card's fields — `fieldWidth` says why both halves are
               // needed. The floor was two here, which is a box for `50` that a
@@ -1917,19 +1914,10 @@ const styles = StyleSheet.create({
   freeMonogramText: { fontSize: 11, fontWeight: '700' },
   freeName: { fontSize: 14.5, fontWeight: '600', flexShrink: 1 },
 
-  /* The footer, in both its faces — the total over the primary, and the
-     accessory bar that replaces them while an amount is open. */
+  /* The footer: the total over the primary, and it has one face — there is
+     no per-seat Done (owner, 14 December). */
   onTable: { fontSize: 13, fontWeight: '400', fontVariant: ['tabular-nums'] },
   onTableCentred: { textAlign: 'center' },
-  accessory: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    paddingTop: 9,
-    borderTopWidth: StyleSheet.hairlineWidth,
-  },
-  done: { marginLeft: 'auto', paddingVertical: 8, paddingHorizontal: 16, borderRadius: 8 },
-  doneLabel: { fontSize: 14, fontWeight: '700' },
 
   /* -----------------------------------------------------------------------
    * O1d · Game details. One card, hairlines inside it, no box in a box.
