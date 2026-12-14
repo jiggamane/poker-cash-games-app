@@ -2111,7 +2111,8 @@ async function holdsTheDemoOut(where, testId) {
  *   - a name tapped: one amount open, focused, holding the standard, selected;
  *   - digits typed: they REPLACE the standard (300, never 500300);
  *   - a second name tapped mid-figure: it opens, the first keeps its 300;
- *   - an amount emptied and *Done*: the seat is drawn and not counted;
+ *   - no per-seat Done: *Open the table* is the one confirmation, always up;
+ *   - an amount emptied and left: it closes, drawn and not counted;
  *   - O2 behind *Someone new*: an added name's field holds the standard too.
  */
 async function seatsWithAnOpenAmount() {
@@ -2157,11 +2158,13 @@ async function seatsWithAnOpenAmount() {
     /^[1-9]\d*$/.test(standard) && opened?.selected === true,
     JSON.stringify(opened),
   );
+  /* ONE CONFIRMATION — owner, 14 December: no per-seat Done, and the table's
+     own primary stays on screen with an amount open. */
   await holds(
-    'o1 · Done replaces Open the table',
-    (await page.getByText('Done', { exact: true }).count()) > 0 &&
-      (await page.getByText(/^Open the table/).count()) === 0,
-    'the primary is still the open button with an amount open',
+    'o1 · no per-seat Done, Open stays',
+    (await page.getByText('Done', { exact: true }).count()) === 0 &&
+      (await page.getByText(/^Open the table · 1 seated$/).count()) === 1,
+    await page.locator('body').innerText().then((b) => b.match(/(Open the table|Done)[^\n]*/)?.[0] ?? 'neither'),
   );
   await stop('o1 amount open');
 
@@ -2187,7 +2190,13 @@ async function seatsWithAnOpenAmount() {
 
   await page.keyboard.press('Backspace');
   await page.waitForTimeout(200);
-  await tap('Done');
+  /* Closed by leaving it, which is the only way there is now. */
+  await tap('Who is playing');
+  await holds(
+    'o1 · leaving a field closes it',
+    (await amounts.count()) === 0,
+    `${await amounts.count()} amount fields still open`,
+  );
   await holds(
     'o1 · an emptied seat is drawn, not counted',
     (await page.getByText('Open the table · 1 seated', { exact: true }).count()) === 1 &&
