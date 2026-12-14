@@ -210,6 +210,8 @@ export default function RootLayout() {
             chain: tonight's money rules, and the club's. */}
         <Stack.Screen name="rounding" options={SHEET} />
         <Stack.Screen name="end-time" options={SHEET} />
+        {/* The group's currency, from Settings. Ends with a Save. */}
+        <Stack.Screen name="currency" options={SHEET} />
         {/* One person's share of one rule, set by hand at the end of the
             night. E3 promises the tap; this is what it opens. */}
         <Stack.Screen name="share" options={SHEET} />

@@ -295,6 +295,15 @@ export async function queueBook(args: {
 }
 
 /**
+ * Whether this phone holds a settings change for this group that has not
+ * reached the server yet. While it does, the phone's answer is the newer one
+ * and a pull must not write the server's older answer over it.
+ */
+export async function bookSettingsQueued(clubId: string): Promise<boolean> {
+  return (await outbox.peek(`book:${clubId}`)) != null;
+}
+
+/**
  * A night changed after it opened — how far through it is, what the table is
  * called, how coarsely it settles.
  *

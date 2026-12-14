@@ -93,7 +93,7 @@ const ROUTES = [
   '/games', '/stats', '/players', '/member', '/groups', '/new-group', '/new-night',
   '/settings', '/club-rules', '/money-rules', '/rule', '/bill-rules', '/piggy-bank-rules',
   '/house-rules', '/sign-in', '/claim', '/invite', '/watch', '/hand-over',
-  '/rounding', '/share', '/auth-callback', '/end-time', '/pass-game', '/late-changes',
+  '/rounding', '/share', '/auth-callback', '/end-time', '/currency', '/pass-game', '/late-changes',
   // The rules library (`docs/rulings.md`): a push from Settings, one answer as a
   // sheet, and the group's table rules as a sheet ending with Save.
   '/rules', '/situation', '/table-rules',
@@ -1294,7 +1294,7 @@ const SHEET_ROUTES = [
   '/player', '/pick', '/log', '/entry', '/seat', '/bill', '/spend', '/bill-rules',
   '/piggy-bank-rules', '/house-rules', '/money-rules', '/rule', '/rounding', '/share',
   '/sign-in', '/member', '/hand-over', '/nudge', '/new-group', '/new-night', '/invite',
-  '/end-time', '/pass-game', '/late-changes', '/situation', '/table-rules', '/booster',
+  '/end-time', '/currency', '/pass-game', '/late-changes', '/situation', '/table-rules', '/booster',
   '/pick-tool', '/delete-account', '/your-name', '/seat-name',
   '/plan-change', '/promo-code', '/other-account',
 ];

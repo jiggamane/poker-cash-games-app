@@ -24,6 +24,7 @@ import { PROMOTE_CLAIMED, SET_INVITED } from './seatReconcile';
 import { isSupabaseConfigured, supabase } from './supabase';
 import { EMPTY_TABLE_RULES, readTableRules, type TableRules } from '@poker-club/core';
 import {
+  bookSettingsQueued,
   drain,
   queueBook,
   queuePlayerTerms,
@@ -1139,6 +1140,19 @@ export async function importRoster(book: {
     );
   } else {
     await db.runAsync(`UPDATE club SET book_id = ? WHERE id = ? AND book_id IS NULL`, book.id, clubId);
+    /*
+     * THE CURRENCY COMES DOWN — the one setting that does. The admin changes
+     * it from Settings and it is retrospective (`app/currency.tsx`), so a
+     * member whose phone kept its own answer would go on reading every night
+     * in the old symbol. The other settings stay as the comment above says:
+     * they are standing answers for the next night, read on the admin's phone.
+     * A change this phone has queued and not yet sent is newer than the
+     * server's, and wins.
+     */
+    const code = book.settings?.currency;
+    if (code != null && /^[A-Z]{3}$/.test(code) && !(await bookSettingsQueued(clubId))) {
+      await db.runAsync(`UPDATE club SET currency = ? WHERE id = ? AND currency <> ?`, code, clubId, code);
+    }
   }
 
   const known = await db.getAllAsync<{ id: string; name: string }>(

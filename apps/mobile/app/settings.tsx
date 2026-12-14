@@ -284,10 +284,20 @@ export default function Settings() {
         <Text style={[styles.sectionLabel, { color: t.muted }]}>The group</Text>
 
         <Fact label="Group name" value={club?.name ?? night?.groupName ?? '—'} />
-        <Fact
-          label="Currency"
-          value={currency === null ? '—' : `${currency.code} · ${currency.name}`}
-        />
+        {/* The admin changes it here; a member reads it. Retrospective: every
+            night is drawn in it, nothing is converted — see `app/currency.tsx`. */}
+        {admin && club !== null ? (
+          <FactAction
+            label="Currency"
+            value={currency === null ? '—' : `${currency.code} · ${currency.name}`}
+            onPress={() => router.push('/currency')}
+          />
+        ) : (
+          <Fact
+            label="Currency"
+            value={currency === null ? '—' : `${currency.code} · ${currency.name}`}
+          />
+        )}
         {/*
          * Home is the card, the two lists and this button now, so the one
          * cross-group screen in the app hangs here — beside the name of the
