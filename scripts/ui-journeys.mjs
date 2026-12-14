@@ -2099,7 +2099,123 @@ async function holdsTheDemoOut(where, testId) {
   );
 }
 
+/**
+ * O1 NEW SESSION SEATS A NAME WITH ITS AMOUNT OPEN — B144.
+ *
+ * The standard buy-in is the prefill, not the answer. From 10 September a name
+ * tapped in the grid was seated at the standard with nothing open, and a host
+ * whose friend was in for less had to find the dashed figure and tap again —
+ * nothing measured could see that, because every row fitted. So this taps the
+ * way a host does and asserts each state the sheet can be in:
+ *
+ *   - a name tapped: one amount open, focused, holding the standard, selected;
+ *   - digits typed: they REPLACE the standard (300, never 500300);
+ *   - a second name tapped mid-figure: it opens, the first keeps its 300;
+ *   - an amount emptied and *Done*: the seat is drawn and not counted;
+ *   - O2 behind *Someone new*: an added name's field holds the standard too.
+ */
+async function seatsWithAnOpenAmount() {
+  scale = 'new session';
+  console.log('\nnew session · a seat’s buy-in is a prefill');
+  await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+  await page.waitForTimeout(1400);
+  await page.evaluate(() => {
+    history.pushState({}, '', '/new-night');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  });
+  await page.waitForTimeout(1600);
+
+  const amounts = page.locator('input[data-testid="amount"]');
+  const chips = page.locator('[aria-label^="Seat "]');
+  const field = () =>
+    page.evaluate(() => {
+      const el = document.querySelector('input[data-testid="amount"]');
+      if (el === null) return null;
+      return {
+        value: el.value,
+        focused: document.activeElement === el,
+        selected: el.selectionStart === 0 && el.selectionEnd === el.value.length,
+      };
+    });
+
+  if ((await chips.count()) < 2) {
+    await holds('o1 has two names to seat', false, `${await chips.count()} in the grid`);
+    return;
+  }
+  const first = (await chips.first().getAttribute('aria-label')).replace(/^Seat /, '');
+  await chips.first().click();
+  await page.waitForTimeout(700);
+  const opened = await field();
+  await holds(
+    'o1 · a tapped name opens its amount',
+    (await amounts.count()) === 1 && opened !== null && opened.focused,
+    JSON.stringify({ open: await amounts.count(), opened }),
+  );
+  const standard = opened?.value ?? '';
+  await holds(
+    'o1 · prefilled with the standard, selected',
+    /^[1-9]\d*$/.test(standard) && opened?.selected === true,
+    JSON.stringify(opened),
+  );
+  await holds(
+    'o1 · Done replaces Open the table',
+    (await page.getByText('Done', { exact: true }).count()) > 0 &&
+      (await page.getByText(/^Open the table/).count()) === 0,
+    'the primary is still the open button with an amount open',
+  );
+  await stop('o1 amount open');
+
+  await page.keyboard.type('300');
+  await page.waitForTimeout(200);
+  await holds(
+    'o1 · typing replaces the prefill',
+    (await field())?.value === '300',
+    `the field reads ${(await field())?.value}`,
+  );
+
+  const second = (await chips.first().getAttribute('aria-label')).replace(/^Seat /, '');
+  await chips.first().click();
+  await page.waitForTimeout(700);
+  const now = await field();
+  await holds(
+    'o1 · the next name opens, the first keeps 300',
+    (await amounts.count()) === 1 &&
+      now?.value === standard &&
+      (await page.locator(`[aria-label="Change what ${first} is putting in"]`).innerText()).replace(/\D/g, '') === '300',
+    JSON.stringify({ second, now }),
+  );
+
+  await page.keyboard.press('Backspace');
+  await page.waitForTimeout(200);
+  await tap('Done');
+  await holds(
+    'o1 · an emptied seat is drawn, not counted',
+    (await page.getByText('Open the table · 1 seated', { exact: true }).count()) === 1 &&
+      (await page.locator(`[aria-label="Take ${second} off the table"]`).count()) === 1,
+    await page.locator('body').innerText().then((b) => b.match(/Open the table[^\n]*/)?.[0] ?? 'no open button'),
+  );
+  await stop('o1 seated');
+
+  await tap('Someone new');
+  const add = page.getByText('Add', { exact: true });
+  if ((await add.count()) === 0) {
+    await holds('o2 · has a name to add', false, 'no Add pill on the roster');
+    return;
+  }
+  const before = await amounts.count();
+  await add.first().click();
+  await page.waitForTimeout(500);
+  const values = await amounts.evaluateAll((els) => els.map((e) => e.value));
+  await holds(
+    'o2 · an added name holds the standard',
+    values.length === before + 1 && values.includes(standard),
+    JSON.stringify(values),
+  );
+}
+
 console.log(`a big night, screen by screen · ${light ? 'light' : 'dark'} · ${WIDTH} × ${HEIGHT}`);
+
+await seatsWithAnOpenAmount();
 
 const played = [];
 for (const name of SCALE_NAMES) {

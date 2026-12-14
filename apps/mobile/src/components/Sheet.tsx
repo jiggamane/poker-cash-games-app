@@ -339,7 +339,9 @@ const styles = StyleSheet.create({
   stepBack: { marginLeft: z(0) },
   // 600 13px, pushed right — the meta takes the free space so the close sits
   // beside it rather than both of them fighting for the same auto margin.
-  meta: { fontSize: z(13), fontWeight: '600', marginLeft: 'auto' },
+  // `flexShrink: 0` — B144: at large text the title took the row and the
+  // meta was squeezed to `1 seat…`. The title wraps; the count stays whole.
+  meta: { fontSize: z(13), fontWeight: '600', marginLeft: 'auto', flexShrink: 0 },
   close: {
     marginLeft: 'auto',
     width: L.close,

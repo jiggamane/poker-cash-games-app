@@ -203,6 +203,33 @@ Locked by   hostedBy.test.ts (a hosted-elsewhere club reads as not host and
             supabase/test/05_member_read.sql (a member can read host_user_id)
 ```
 
+### B144 — O1 seats a name at the standard buy-in with nothing to say it can be changed
+
+```
+Screen      O1 New session — the grid of names under Who is playing
+Seen        14 Dec, owner: "the standard buy-in should be a prefill but
+            editable; now it just auto-seats players with the default stack"
+Actual      since the 10 September cut a tapped name was seated at the
+            standard with its amount closed. Changing it was a second tap on
+            a dashed figure, and a host seating eight people did not make it
+Expected    as before the cut: a seat arrives with its amount OPEN, holding
+            the standard, selected, so typing replaces it and Done (or the
+            next name) keeps it
+Fix         new-night.tsx seatFromGrid: seat at the standard and open that
+            row (O1c-3). O2's per-row field selects its prefill too. Found by
+            the same leg, at 360 and 120% text: the seat's "₾500 below the
+            standard" truncated to "below the stan…" (now two lines), the
+            summary broke inside "buy-in" (now two unbreakable clauses), and
+            the sheet header's "1 seated" was squeezed to "1 seat…"
+            (Sheet.tsx meta flexShrink 0)
+Locked by   ui-journeys.mjs seatsWithAnOpenAmount — tap opens one focused,
+            selected field holding the standard; 300 typed reads 300; the next
+            name opens while the first keeps 300; an emptied seat is drawn and
+            not counted; O2's Add holds the standard; and stop() measures O1
+            open and seated. Red against the build before the fix
+Status      fixed. ⚠ Not yet seen on a phone
+```
+
 ### B143 — a night recorded on the wrong phone has no way into the group
 
 ```

@@ -1321,6 +1321,11 @@ rules and Rounding — is gone, and this is what replaced it:
   tapping the figure opens it in place, and while it is open the primary is
   replaced by a bar with the running total and *Done*, and the seat count moves
   into the header. Everyone unseated is a two-column grid of one-tap adds.
+  **Since 14 December the tap also opens the new seat's amount** (B144): the
+  standard buy-in is a prefill, selected, not a settled answer — the owner's
+  call, restoring what O1 did before this cut. One tap still seats; the
+  figure is simply already open. Watched by `ui-journeys.mjs`
+  `seatsWithAnOpenAmount`, the first check to stand on O1 with people seated.
 
 Both of the settings rows that truncated are fixed by that, which is **B76** in
 `docs/bugs.md`: the deductions sentence has the sheet's whole width and wraps,
