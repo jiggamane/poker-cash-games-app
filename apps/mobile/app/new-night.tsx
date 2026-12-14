@@ -360,6 +360,23 @@ export default function NewNight() {
       return next;
     });
 
+  /*
+   * A NAME FROM THE GRID IS SEATED WITH ITS AMOUNT OPEN — B144.
+   *
+   * The standard buy-in is the PREFILL, not the answer. Before the 10 September
+   * cut a name was ticked into a row whose figure was a field holding the
+   * standard; the cut made the chip a one-tap add that sat the player at the
+   * standard with nothing open, and a host whose friend was in for ₾300 had to
+   * notice the row, find the dashed figure and tap again. Now the tap does what
+   * tapping the figure does: the row arrives in O1c-3, the figure selected so
+   * the first digit typed replaces it, and *Done* — or the next name — keeps it.
+   * The standard still stands for anybody who is in for exactly that.
+   */
+  const seatFromGrid = (id: PlayerId) => {
+    setPicked((p) => (p[id] !== undefined ? p : { ...p, [id]: String(liveBuyIn) }));
+    setEditing(id);
+  };
+
   /** Empty the seat this row is drawing, and close the amount if it was open. */
   const unseat = (id: PlayerId) => {
     if (editing === id) setEditing(null);
@@ -420,7 +437,15 @@ export default function NewNight() {
    * book in another money goes to say so. Owner's call, 15 September; recorded
    * in `docs/screens.md`.
    */
-  const terms = `${stakesLabel(liveStakes)} · ${formatMoney(liveBuyIn)} buy-in`;
+  /*
+   * TWO CLAUSES, EACH ONE UNBREAKABLE — B144. At large text, or with a
+   * straddle's third figure, the line does not fit beside *Change*, and as one
+   * run of text it broke wherever the width ran out: `$500 buy-` over `in`.
+   * Drawn as two runs in a wrapping row, it can only break between them — the
+   * stakes on one line and what a seat costs on the next — and never inside a
+   * figure. `buy‑in` carries a non-breaking hyphen for the same reason.
+   */
+  const terms = [`${stakesLabel(liveStakes)} ·`, `${formatMoney(liveBuyIn)} buy\u2011in`];
   const deductions = [
     ...active.map((r) => r.name),
     roundingClause(liveRounding),
@@ -651,7 +676,7 @@ export default function NewNight() {
 
               <View style={styles.grid}>
                 {rest.map((m) => (
-                  <FreeChip key={m.id} name={m.name} onPress={() => toggleSeat(m.id)} />
+                  <FreeChip key={m.id} name={m.name} onPress={() => seatFromGrid(m.id)} />
                 ))}
                 <NewChip onPress={() => go('players')} />
               </View>
@@ -753,7 +778,7 @@ function Summary({
   deductions,
   onChange,
 }: {
-  terms: string;
+  terms: string[];
   deductions: string;
   onChange: () => void;
 }) {
@@ -761,7 +786,13 @@ function Summary({
   return (
     <View style={[styles.summary, { backgroundColor: t.surface, boxShadow: t.lift, borderColor: t.hairline }]}>
       <View style={styles.summaryText}>
-        <Text style={[styles.summaryTerms, { color: t.text }]}>{terms}</Text>
+        <View style={styles.summaryClauses}>
+          {terms.map((clause) => (
+            <Text key={clause} style={[styles.summaryTerms, { color: t.text }]}>
+              {clause}
+            </Text>
+          ))}
+        </View>
         <Text style={[styles.summaryDeductions, { color: t.muted }]}>{deductions}</Text>
       </View>
       <Pressable
@@ -851,8 +882,11 @@ function Seat({
           <Text style={[styles.seatName, { color: t.text }]} numberOfLines={1}>
             {name}
           </Text>
+          {/* Two lines, not one with an ellipsis — B144. `host · ₾500 below the
+              standard` is 184 points in a 171-point column at 360 wide, and
+              cut it read `below the stan…`, which is the half that matters. */}
           {sub !== '' && (
-            <Text style={[styles.seatSub, { color: t.muted }]} numberOfLines={1}>
+            <Text style={[styles.seatSub, { color: t.muted }]} numberOfLines={2}>
               {sub}
             </Text>
           )}
@@ -1471,6 +1505,9 @@ function Players({
                     // these to a digits-only keyboard.
                     testID="amount"
                     keyboardType="number-pad"
+                    // The standard is a prefill: the first digit replaces it.
+                    selectTextOnFocus
+                    accessibilityLabel={`${m.name} is buying in for`}
                     style={[
                       styles.amount,
                       { color: t.text, backgroundColor: t.surface, boxShadow: t.lift, borderColor: t.hairline },
@@ -1816,6 +1853,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   summaryText: { flex: 1, minWidth: 0, gap: 5 },
+  /* Two runs, wrapping only between them; the gap is the space the `·` had. */
+  summaryClauses: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 4 },
   summaryTerms: { fontSize: 16, fontWeight: '600', fontVariant: ['tabular-nums'] },
   summaryDeductions: { fontSize: 13, fontWeight: '400', lineHeight: 18.85 },
   change: { flexShrink: 0, paddingVertical: 9, paddingHorizontal: 13, borderRadius: 8 },
