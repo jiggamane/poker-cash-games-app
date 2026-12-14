@@ -2125,6 +2125,28 @@ most valuable thing left on this screen.
 `Sync now` and `Fetch my nights` run opposite ways, which the code argues for
 correctly; neither says which way, and neither reports when it last ran.
 
+## The currency, changed from Settings — 14 December
+
+`/currency` is a sheet (it ends with a Save) opened from the Currency row on
+Settings, for the admin only; a member still reads the row as a fact. It is
+`setClubCurrency`, the same write O1's currency step makes, so a group that
+played under the wrong symbol no longer has to open a game to correct it.
+
+**Retrospective, and nothing converts.** The currency is on the group only and
+every figure is drawn through `lib/money.ts` at call time, so every night —
+settled and live — reads back under the new symbol at the same number. That is
+what the owner asked for (Kaklebi, USD → GEL, set on the live book the same
+day).
+
+**The currency now comes down on a pull** (`importRoster`) — the one setting
+that does, unless this phone has its own settings change still queued. Before
+this a member's phone kept the symbol it was made with forever.
+
+⚠ COPY NOT DRAWN: the title *Currency*, the group name as sub, *Save*, and the
+note *Every night in this group, past ones included, is shown in the new
+currency. Nothing is converted — the numbers stay the same.* Not yet seen on a
+phone.
+
 ## The end time, and the one edit a settled night allows
 
 **`/end-time`, `/count-up` and `/settled` — 20 September, B87, and there is no
