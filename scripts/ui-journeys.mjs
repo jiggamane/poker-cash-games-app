@@ -2112,7 +2112,8 @@ async function holdsTheDemoOut(where, testId) {
  *   - digits typed: they REPLACE the standard (300, never 500300);
  *   - a second name tapped mid-figure: it opens, the first keeps its 300;
  *   - no per-seat Done: *Open the table* is the one confirmation, always up;
- *   - an amount emptied and left: it closes, drawn and not counted;
+ *   - an amount emptied and left: the name goes back to the grid;
+ *   - a seated row has no ✓ and an open one no typing hint;
  *   - O2 behind *Someone new*: an added name's field holds the standard too.
  */
 async function seatsWithAnOpenAmount() {
@@ -2166,6 +2167,11 @@ async function seatsWithAnOpenAmount() {
       (await page.getByText(/^Open the table · 1 seated$/).count()) === 1,
     await page.locator('body').innerText().then((b) => b.match(/(Open the table|Done)[^\n]*/)?.[0] ?? 'neither'),
   );
+  await holds(
+    'o1 · an open amount has no typing hint',
+    (await page.getByText(/^Type the amount/).count()) === 0,
+    'the line under an open amount is back',
+  );
   await stop('o1 amount open');
 
   await page.keyboard.type('300');
@@ -2197,11 +2203,20 @@ async function seatsWithAnOpenAmount() {
     (await amounts.count()) === 0,
     `${await amounts.count()} amount fields still open`,
   );
+  /* No ✓ to unseat, so emptying the figure and leaving it is the way off. */
   await holds(
-    'o1 · an emptied seat is drawn, not counted',
+    'o1 · an emptied seat leaves the table',
     (await page.getByText('Open the table · 1 seated', { exact: true }).count()) === 1 &&
-      (await page.locator(`[aria-label="Take ${second} off the table"]`).count()) === 1,
+      (await page.locator(`[aria-label="Seat ${second}"]`).count()) === 1 &&
+      (await page.locator(`[aria-label="Change what ${second} is putting in"]`).count()) === 0,
     await page.locator('body').innerText().then((b) => b.match(/Open the table[^\n]*/)?.[0] ?? 'no open button'),
+  );
+  /* Owner, 14 December: a seated row is its name and its figure — no ✓, and
+     no line under an open amount telling a person to type into it. */
+  await holds(
+    'o1 · a seated row has no tick',
+    (await page.locator('[aria-label^="Take "][aria-label$=" off the table"]').count()) === 0,
+    'a seated row still draws the ✓',
   );
   await stop('o1 seated');
 
