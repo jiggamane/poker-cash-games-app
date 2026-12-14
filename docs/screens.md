@@ -1332,6 +1332,10 @@ rules and Rounding — is gone, and this is what replaced it:
   table* is the one confirmation, always on screen with the running total
   above it. An open amount closes when it loses focus or on the return key,
   and the count stays on the button rather than moving into the header.
+  **Nor a ✓ or a typing hint** (owner, same day): O1c-2's ✓ that unseated a
+  row and O1c-3's *Type the amount … is putting in* are both gone. A seated
+  row is its name and its figure; emptying the figure and leaving it puts the
+  name back in the grid, which is the way off the table now.
 
 Both of the settings rows that truncated are fixed by that, which is **B76** in
 `docs/bugs.md`: the deductions sentence has the sheet's whole width and wraps,

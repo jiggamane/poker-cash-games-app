@@ -101,6 +101,11 @@ const PARENT: Record<Step, Step | null> = {
   currency: 'details',
 };
 
+/** The seats with something typed into them; a seat at nothing is unseated. */
+function withoutEmpty(p: Record<PlayerId, string>): Record<PlayerId, string> {
+  return Object.fromEntries(Object.entries(p).filter(([, v]) => Number(v) > 0));
+}
+
 export default function NewNight() {
   const t = useTheme();
   const club = useClub();
@@ -185,8 +190,10 @@ export default function NewNight() {
 
   const go = (next: Step, dir: 1 | -1 = 1) => {
     direction.current = dir;
-    /* A step change closes any open amount: the row it belonged to is gone. */
+    /* A step change closes any open amount: the row it belonged to is gone —
+       and a seat left at nothing goes with it, as leaving the field does. */
     setEditing(null);
+    setPicked(withoutEmpty);
     setStep(next);
   };
   const back = () => {
@@ -376,14 +383,20 @@ export default function NewNight() {
     setEditing(id);
   };
 
-  /** Empty the seat this row is drawing, and close the amount if it was open. */
-  const unseat = (id: PlayerId) => {
-    if (editing === id) setEditing(null);
-    setPicked((p) => {
-      const next = { ...p };
-      delete next[id];
-      return next;
-    });
+  /*
+   * LEAVING AN AMOUNT CLOSES IT, AND AN EMPTY ONE UNSEATS — owner, 14 December.
+   *
+   * The ✓ that took a name off the table is gone, with the per-seat *Done*
+   * before it: a seated row is its name and its buy-in and nothing to press
+   * but the figure. So the way off the table is the figure itself — empty it
+   * and leave it, and the name goes back to the grid. A seat at nothing was
+   * already not somebody who is playing (`seats` drops it); this stops drawing
+   * it as one. Only if the field is still this row's: on a phone the old field
+   * blurs AFTER the next name has opened its own.
+   */
+  const closeSeat = (id: PlayerId) => {
+    setEditing((e) => (e === id ? null : e));
+    setPicked((p) => (p[id] === undefined || Number(p[id]) > 0 ? p : withoutEmpty(p)));
   };
 
   const editRule = (rule: MoneyRule, isNew: boolean) => {
@@ -632,13 +645,10 @@ export default function NewNight() {
                     standard={liveBuyIn}
                     editing={editing === s.playerId}
                     onEdit={() => setEditing(s.playerId)}
-                    // Only if it is still this row's: on a phone the old field
-                    // blurs AFTER the next name has opened its own.
-                    onClose={() => setEditing((e) => (e === s.playerId ? null : e))}
+                    onClose={() => closeSeat(s.playerId)}
                     onAmount={(v) =>
                       setPicked((p) => ({ ...p, [s.playerId]: v.replace(/[^0-9]/g, '') }))
                     }
-                    onUnseat={() => unseat(s.playerId)}
                   />
                 ))}
               </View>
@@ -815,6 +825,11 @@ function Summary({
  * The line under the name is the difference from the standard, not the amount
  * again: `₾300 above the standard` is the sentence a table actually says out
  * loud, and it is why a row that agrees with the buy-in says nothing at all.
+ *
+ * NOTHING ELSE ON THE ROW — owner, 14 December. O1c-2 ends it with a ✓ that
+ * unseats and O1c-3 puts *Type the amount … is putting in* under an open one;
+ * both are gone. The figure is the only control: emptied and left, the seat
+ * goes back to the grid (`closeSeat`). Departure in `docs/screens.md`.
  */
 function Seat({
   name,
@@ -825,7 +840,6 @@ function Seat({
   onEdit,
   onClose,
   onAmount,
-  onUnseat,
 }: {
   name: string;
   host: boolean;
@@ -837,7 +851,6 @@ function Seat({
   /** The field lost focus or its return key was pressed: there is no Done. */
   onClose: () => void;
   onAmount: (v: string) => void;
-  onUnseat: () => void;
 }) {
   const t = useTheme();
   const symbol = useMoneySymbol();
@@ -926,28 +939,7 @@ function Seat({
             </Text>
           </Pressable>
         )}
-
-        {!editing && (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Take ${name} off the table`}
-            onPress={onUnseat}
-            hitSlop={10}
-            style={({ pressed }) => [
-              styles.seated,
-              { backgroundColor: t.text, opacity: pressed ? 0.7 : 1 },
-            ]}
-          >
-            <Icon name="check" color={t.onFill} size={12} />
-          </Pressable>
-        )}
       </View>
-
-      {editing && (
-        <Text style={[styles.seatHint, { color: t.muted }]}>
-          {`Type the amount ${name.split(/\s+/)[0]} is putting in`}
-        </Text>
-      )}
     </View>
   );
 }
@@ -1863,7 +1855,6 @@ const styles = StyleSheet.create({
   seatText: { flexShrink: 1, minWidth: 0, gap: 2 },
   seatName: { fontSize: 16, fontWeight: '600' },
   seatSub: { fontSize: 12.5, fontWeight: '400' },
-  seatHint: { fontSize: 12.5, fontWeight: '400' },
   figureTap: { marginLeft: 'auto', flexShrink: 0 },
   seatFigure: {
     fontSize: 16,
@@ -1873,7 +1864,6 @@ const styles = StyleSheet.create({
     borderStyle: 'dashed',
     paddingBottom: 1,
   },
-  seated: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   monogram: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   monogramText: { fontSize: 13, fontWeight: '700' },
 
