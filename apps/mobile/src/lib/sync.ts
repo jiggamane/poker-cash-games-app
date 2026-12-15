@@ -585,6 +585,7 @@ async function handedNightsOnly(): Promise<OutboxStore> {
   const view: OutboxStore = {
     add: (item) => outbox.add(item),
     pending: (limit) => outbox.pendingIn(ids, limit),
+    pendingExcept: (skip, limit) => outbox.pendingIn(ids.filter((id) => !skip.includes(id)), limit),
     remove: (entryIds) => outbox.remove(entryIds),
     markAttempt: (id, error) => outbox.markAttempt(id, error),
     highestSeq: (sessionId) => outbox.highestSeq(sessionId),

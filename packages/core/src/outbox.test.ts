@@ -265,6 +265,61 @@ describe('the queue carries the whole night, not just its money', () => {
 });
 
 /*
+ * B145 — 15 December, live. A night the server will never accept sat at the
+ * head of Vahicka's queue (B134's), and the night passed to him that evening
+ * queued behind it: two hours of buy-ins never left his phone, and every
+ * watcher read the table as it stood at the pass.
+ */
+describe('one night refused does not hold up another', () => {
+  const STUCK = 'stuck-night';
+  const TONIGHT = 'tonight';
+
+  const loaded = async (): Promise<MemoryOutboxStore> => {
+    const store = new MemoryOutboxStore();
+    await enqueueOp(store, { id: 'old-open', sessionId: STUCK, kind: 'session.open', payload: {} });
+    await enqueueEntry(store, STUCK, 'old-1', draft(500));
+    await enqueueEntry(store, TONIGHT, 'new-1', draft(500));
+    await enqueueEntry(store, TONIGHT, 'new-2', draft(500));
+    await enqueueEntry(store, STUCK, 'old-2', draft(500));
+    return store;
+  };
+
+  const refusing = (sent: string[]) => async (items: readonly OutboxItem[]) => {
+    if (items.some((i) => i.sessionId === STUCK)) throw new Error('403 session');
+    sent.push(...items.map((i) => i.id));
+  };
+
+  it('sends the other nights past a refused one, in their own order', async () => {
+    const store = await loaded();
+    const sent: string[] = [];
+    const result = await flushOutbox(store, refusing(sent));
+
+    expect(sent).toEqual(['new-1', 'new-2']);
+    expect(result).toEqual({ pushed: 2, remaining: 3, stoppedBecause: '403 session' });
+  });
+
+  it('keeps the refused night whole and in order, its head first, for next time', async () => {
+    const store = await loaded();
+    await flushOutbox(store, refusing([]));
+    expect((await store.pending(10)).map((i) => i.id)).toEqual(['old-open', 'old-1', 'old-2']);
+  });
+
+  it('never sends a refused night past its own head', async () => {
+    const store = await loaded();
+    const tried: string[] = [];
+    await flushOutbox(
+      store,
+      async (items) => {
+        tried.push(...items.map((i) => i.id));
+        if (items.some((i) => i.sessionId === STUCK)) throw new Error('403');
+      },
+      { batchSize: 1 },
+    );
+    expect(tried).toEqual(['old-open', 'new-1', 'new-2']);
+  });
+});
+
+/*
  * B56. The queue halts at its first refusal, on purpose — so one operation the
  * server will never accept blocks every real night behind it, permanently. A
  * night deleted from the phone with its operations still queued is exactly that
