@@ -251,6 +251,20 @@ export class SqliteOutboxStore implements OutboxStore {
     return rows.map(toItem);
   }
 
+  /** Oldest first, leaving these nights out — see `flushOutbox` (B145). */
+  async pendingExcept(sessionIds: readonly string[], limit: number): Promise<OutboxItem[]> {
+    const db = await getDb();
+    const marks = sessionIds.map(() => '?').join(',');
+    const rows = await db.getAllAsync<Row>(
+      sessionIds.length === 0
+        ? `SELECT * FROM outbox_op ORDER BY op_order ASC LIMIT ?`
+        : `SELECT * FROM outbox_op WHERE session_id NOT IN (${marks}) ORDER BY op_order ASC LIMIT ?`,
+      ...sessionIds,
+      limit,
+    );
+    return rows.map(toItem);
+  }
+
   async countIn(sessionIds: readonly string[]): Promise<number> {
     if (sessionIds.length === 0) return 0;
     const db = await getDb();

@@ -203,6 +203,32 @@ Locked by   hostedBy.test.ts (a hosted-elsewhere club reads as not host and
             supabase/test/05_member_read.sql (a member can read host_user_id)
 ```
 
+### B145 — one night the server refuses stops every other night on the phone from sending
+
+```
+Seen        15 Dec, live. Andro passed the night to Vahicka at 18:35; at 20:35
+            Andro's phone, watching, still read ₾4,000 and the buy-ins as they
+            stood at the pass. The server agreed with it: 8 entries, the last
+            at 18:28. Vahicka's phone (build 5) took the game at 18:38 and then
+            POSTed `session` every ~15 s for B134's 12 December night — 403,
+            every time — and nothing else. Two hours of the night he was
+            recording never left his phone.
+Actual      flushOutbox halted the WHOLE queue at its first failure. A night
+            the server will never accept (B134's, B133's shape) at the head
+            parks every real night queued behind it, for good — including a
+            night passed to that phone, which then looks to every watcher as
+            if nobody is recording anything.
+Fix         the queue keeps its order within a night and stops a night at
+            its first failure, as before, but sets that night aside for the
+            rest of the drain and sends the others (OutboxStore.pendingExcept;
+            one night per batch, so a failure belongs to one night). The
+            refused night is retried from its own head next drain.
+Not fixed   B134's night is still on Vahicka's phone and will still be
+            refused; it now costs one request a drain instead of the queue.
+            The phone needs a build with this fix to benefit.
+Locked by   outbox.test.ts, "one night refused does not hold up another"
+```
+
 ### B144 — O1 seats a name at the standard buy-in with nothing to say it can be changed
 
 ```

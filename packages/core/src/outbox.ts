@@ -131,6 +131,12 @@ export interface OutboxStore {
    * about it. See B56.
    */
   forgetSession(sessionId: string): Promise<void>;
+  /**
+   * Oldest first, leaving out these nights — what `flushOutbox` reads once a
+   * night has been refused, so the nights behind it still send (B145).
+   * Optional: a store without it halts at the first refusal, as before.
+   */
+  pendingExcept?(sessionIds: readonly string[], limit: number): Promise<OutboxItem[]>;
 }
 
 /** Sends a batch to the server. Must be all-or-nothing. */
@@ -203,10 +209,24 @@ export async function enqueueOp<P>(
 /**
  * Drain the queue to the server, oldest first.
  *
- * Stops at the first failure rather than skipping ahead: the log must reach the
- * server in order, and whatever failed is almost certainly going to keep
- * failing until the network returns. Nothing is discarded on failure — the
- * entry stays queued with the error recorded against it.
+ * IN ORDER WITHIN A NIGHT, and a night stops at its first failure rather than
+ * skipping ahead: its log must reach the server in order, and an entry sent
+ * before its session would be refused anyway. Nothing is discarded on failure
+ * — the item stays queued with the error recorded against it.
+ *
+ * BUT ONE NIGHT'S REFUSAL DOES NOT HOLD UP ANOTHER NIGHT — B145. This used to
+ * stop the whole queue at the first failure. On 15 December Vahicka's phone
+ * still held a 12 December night the server will never accept (B134), its
+ * `session.open` refused every fifteen seconds, and the night passed to him
+ * that evening sat behind it: two hours of buy-ins recorded on his phone and
+ * none of them sent, while every watcher read a table frozen at the moment of
+ * the pass. So a failing night is set aside for the rest of this drain and the
+ * queue goes on with the others; it is tried again, from its own head, next
+ * time. Nights do not depend on one another — each queues its own session,
+ * players and seats ahead of its money — so no order the server needs is lost.
+ *
+ * `scope` is the queue's `sessionId`, which for roster and rule changes is the
+ * club's id: a club whose change is refused is set aside the same way.
  */
 export async function flushOutbox(
   store: OutboxStore,
@@ -217,24 +237,39 @@ export async function flushOutbox(
   if (batchSize < 1) throw new OutboxError('batchSize must be at least 1');
 
   let pushed = 0;
+  let stoppedBecause: string | undefined;
+  const setAside: string[] = [];
 
   for (;;) {
-    const batch = await store.pending(batchSize);
-    if (batch.length === 0) break;
+    const head =
+      setAside.length === 0 || store.pendingExcept === undefined
+        ? await store.pending(batchSize)
+        : await store.pendingExcept(setAside, batchSize);
+    if (head.length === 0) break;
+
+    /* One night per batch, so a failure belongs to exactly one night. */
+    const scope = head[0].sessionId;
+    const cut = head.findIndex((i) => i.sessionId !== scope);
+    const batch = cut === -1 ? head : head.slice(0, cut);
 
     try {
       await push(batch);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       for (const item of batch) await store.markAttempt(item.id, message);
-      return { pushed, remaining: await store.count(), stoppedBecause: message };
+      stoppedBecause ??= message;
+      /* A store that cannot read past a night halts here, as it always did. */
+      if (store.pendingExcept === undefined) break;
+      setAside.push(scope);
+      continue;
     }
 
     await store.remove(batch.map((i) => i.id));
     pushed += batch.length;
   }
 
-  return { pushed, remaining: await store.count() };
+  const remaining = await store.count();
+  return stoppedBecause === undefined ? { pushed, remaining } : { pushed, remaining, stoppedBecause };
 }
 
 /**
@@ -262,6 +297,15 @@ export class MemoryOutboxStore implements OutboxStore {
 
   async pending(limit: number): Promise<OutboxItem[]> {
     return [...this.items.values()]
+      .sort((a, b) => a.order - b.order)
+      .slice(0, limit)
+      .map((i) => ({ ...i.item }));
+  }
+
+  async pendingExcept(sessionIds: readonly string[], limit: number): Promise<OutboxItem[]> {
+    const skip = new Set(sessionIds);
+    return [...this.items.values()]
+      .filter((i) => !skip.has(i.item.sessionId))
       .sort((a, b) => a.order - b.order)
       .slice(0, limit)
       .map((i) => ({ ...i.item }));
