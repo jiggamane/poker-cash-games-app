@@ -48,6 +48,11 @@ Third comment, on option 3: *"this layout but try more buttyon styles for
 demo"*. Four more drawings of that one control, same sheet: outlined button,
 dashed pill, lifted row with the drawing, and a split bar.
 
+**Decided, 17 December (owner, in chat: "Dashed pill"):** after the first
+recorded session the demo's control is a dashed pill under the seating in New
+session. The other drawings stay on the board as the record of what was
+weighed.
+
 ## Files
 
 - `build.mjs`: writes `index.html`, every phone light above dark. With
