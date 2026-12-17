@@ -9,7 +9,6 @@ import {
   destinationWord,
   endedWith,
   resolveLedger,
-  resultFormula,
   settle,
   transfersInWords,
   type Money,
@@ -19,7 +18,6 @@ import {
 import {
   formatMoney,
   formatSignedToFit,
-  formatSignedUnmarked,
   formatToFit,
   formatToFitUnmarked,
 } from '../src/lib/money';
@@ -54,11 +52,14 @@ import { PAYMENTS_HIDDEN } from '../src/lib/hidden';
  * draws it as the last row of the same list, in the same ink, and this screen
  * gives it no wash and no panel of its own.
  *
- * TWO LISTS THAT DO NOT AGREE, ON PURPOSE. The transfers are balances — what
- * each person hands over or collects when the room breaks up, the food money
- * and the piggy bank included. `Night's net` underneath is scores: the same
- * figures E6 prints, with whatever somebody is holding for the room outside
- * them. See the note on `net` below, and B27.
+ * NO NETS HERE — B146, 17 December. `Night's net` used to sit under the
+ * transfers as a row of chips: `resultFormula`, the same call, the same people
+ * and the same figures as `Everyone after deductions` on the step before. One
+ * screen apart, the room read its result twice and was asked nothing new by the
+ * second; with `PAYMENTS_HIDDEN` the chips were most of this screen. Deductions
+ * owns the nets now, and this step is the transfers and the close. (The nets
+ * were scores, the transfers balances — B27 — and that distinction still holds
+ * between Deductions and this list; it is just stated on two screens, not one.)
  *
  * Every figure comes from the settlement engine. Nothing here does arithmetic
  * of its own; if a number looks wrong, the engine is wrong, and there is a test
@@ -66,8 +67,7 @@ import { PAYMENTS_HIDDEN } from '../src/lib/hidden';
  *
  * THE FULL BOARD (`settle-up`, `settle-up-off`, approved): the sentence that
  * counts the transfers is the sheet's first line rather than a lede on the ink;
- * the transfers are one lifted card of kit rows; the nets are outlined chips in
- * rows of three under a quiet label; the way back to the rules is the outlined
+ * the transfers are one lifted card of kit rows; the way back to the rules is the outlined
  * button; Close the session is the bar.
  */
 export default function SettleUp() {
@@ -124,27 +124,6 @@ export default function SettleUp() {
   })();
 
   /*
-   * THE NIGHT'S NET IS A SCORE, AND THE LIST ABOVE IT IS A BALANCE — B27, and
-   * this is the third screen it applies to.
-   *
-   * The transfers say what each person hands over or collects when the room
-   * breaks up, and the piggy bank is genuinely part of that: somebody has to be
-   * given the envelope, and that is what `finalPosition` answers. A chip down
-   * here answers a different question — how did their night go — and a host who
-   * plays AND holds the piggy bank read their own night $126 heavy in it,
-   * sorted above people who had played all night for more. `resultFormula` is
-   * the engine's answer to both halves: the same list of people E6 draws, in
-   * the same order, on the same figure, with the float outside it and named
-   * where it went.
-   *
-   * So the two lists on this screen deliberately disagree, and the disagreement
-   * is the point: the transfers move the food money and the piggy bank as well
-   * as the winnings, and the nets are the winnings after the food money and the
-   * piggy bank came off. Neither is computed here.
-   */
-  const net = resultFormula(result.value);
-
-  /*
    * "The piggy bank is set aside for the group."
    *
    * `destinationWord` is where that phrase lives, so this screen and the rules
@@ -177,8 +156,9 @@ export default function SettleUp() {
    * ⚠ WHILE `PAYMENTS_HIDDEN` (owner, 4 December) THIS SCREEN DOES NOT SAY WHO
    * PAYS WHOM: no count of transfers and no list of them. What is left is the
    * second half of the same sentence, unchanged, when there is something set
-   * aside to name — and nothing at all when there is not. The night's nets
-   * below and the close are untouched: this is still where a night is closed.
+   * aside to name — and nothing at all when there is not. The close is
+   * untouched: this is still where a night is closed. (The nets are on
+   * Deductions, the step before — B146.)
    */
   const aside = setAside.length > 0 ? `The ${setAside.join(' and ')} is set aside for the group.` : '';
   const lede = PAYMENTS_HIDDEN
@@ -331,13 +311,6 @@ export default function SettleUp() {
         </Text>
       )}
 
-      <SectionLabel text="Night’s net" quiet />
-      <View style={styles.chips}>
-        {net.map((f) => (
-          <NetChip key={f.player.playerId} name={f.player.name} amount={f.net} />
-        ))}
-      </View>
-
       {/* The corner is empty on a pushed screen, so the way back to the rules
           is here, at the end, where a room that disagrees with a figure is
           already looking. The board's outlined button. */}
@@ -407,6 +380,15 @@ function OutOfBalance({ night }: { night: NonNullable<ReturnType<typeof useNight
       confirmedAt: new Date().toISOString(),
       note: `Written off at settle-up: ${formatMoney(reconciliation.difference)}.`,
     });
+    /*
+     * AND ON TO THE DEDUCTIONS — B146. Written off, the night balances and
+     * this screen would redraw itself in place as E4, offering the close: a
+     * night that did not add up then closed without anybody ever seeing what
+     * the rules took. The deductions are step 2, and the write-off is what
+     * lets the night reach it, so that is where it goes. `replace`, so back
+     * from there is the count, as it is for a night that balanced.
+     */
+    router.replace('/deductions');
   }
 
   return (
@@ -459,7 +441,7 @@ function OutOfBalance({ night }: { night: NonNullable<ReturnType<typeof useNight
                this row is made of, and that figure keeps the mark.
 
                THIS IS E5's LIST, NOT E4's: the balanced screen draws
-               transfers and net chips and no sub-line at all. */
+               transfers and no sub-line at all. */
             meta={`in ${formatToFitUnmarked(s.boughtIn, ROW_FITS)} · out ${formatToFitUnmarked(s.out, ROW_FITS)}`}
             /* A fact in two figures: it wraps rather than losing one. */
             wrapMeta
@@ -491,41 +473,6 @@ function OutOfBalance({ night }: { night: NonNullable<ReturnType<typeof useNight
   );
 }
 
-/**
- * A name and a signed figure, outlined rather than filled.
- *
- * No currency symbol, and it was the first thing in the app to go without one:
- * in a row of six the sign is the information, and six dollar signs are six
- * pieces of noise. That is the app's general rule for a working now — see
- * `money.ts`.
- *
- * IT WAS FILLED with the win or the loss wash, and E6's rule applies here for
- * the same reason it applies to the settled screen — the green and the red sit
- * only on the figures. A chip that carries a signed number AND a coloured
- * ground states one fact twice, and the ground is the half that has to survive
- * a phone at arm's length in bad light. The outline keeps the chip an object
- * without giving it an opinion.
- *
- * THE FULL BOARD (`settle-up`): three to a row, name and figure centred, 32
- * tall at radius 10. Three to a row by a 30% floor rather than a fixed third,
- * so a chip carrying a figure in the millions grows onto a row of its own
- * instead of clipping — the figure is never abbreviated here.
- */
-function NetChip({ name, amount }: { name: string; amount: Money }) {
-  const t = useTheme();
-  const won = amount >= 0;
-  return (
-    <View style={[styles.chip, { borderColor: t.hairline }]}>
-      <Text style={[styles.chipName, { color: t.text }]} numberOfLines={1}>
-        {name}
-      </Text>
-      <Text style={[styles.chipFigure, { color: won ? t.win : t.loss }]} numberOfLines={1} {...cappedFigure}>
-        {formatSignedUnmarked(amount)}
-      </Text>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   /* The full board's pushed screen: 18 in from the sheet, 12 between groups. */
   column: { paddingHorizontal: z(18), paddingTop: z(12), gap: z(12) },
@@ -545,26 +492,6 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     fontVariant: ['tabular-nums'],
   },
-
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: z(6) },
-  /*
-   * An outlined chip: 1 of hairline, centred, the name 600 12 and the figure in
-   * the figure face. `minHeight`, so it grows with the reader's text setting.
-   */
-  chip: {
-    flexGrow: 1,
-    minWidth: '30%',
-    minHeight: z(32),
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: z(4),
-    paddingHorizontal: z(4),
-    borderWidth: 1,
-    borderRadius: z(10),
-  },
-  chipName: { fontSize: z(12), fontWeight: '600', flexShrink: 1 },
-  chipFigure: { fontFamily: 'head', fontSize: z(12), fontWeight: '700', fontVariant: ['tabular-nums'], flexShrink: 0 },
 
   // --- out of balance ------------------------------------------------------
   /* The label 7 over the sentence, the kit's padded card. */

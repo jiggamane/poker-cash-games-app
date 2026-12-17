@@ -968,7 +968,26 @@ async function playANight(name, rebuys) {
     'E5 states a gap in words that is not the gap in its own tag',
   );
 
-  await tap('Fix', { wait: 1400 });
+  /*
+   * WRITING IT OFF LANDS ON THE DEDUCTIONS — B146.
+   *
+   * It used to redraw this screen in place as E4 and offer the close, so a
+   * night that did not add up closed without anybody seeing what the rules
+   * took: E2 sends an unbalanced night past step 2, and nothing sent it back.
+   * Tapped here, checked, then undone by the count below — fixing a stack
+   * drops the acknowledgement (`setFinalCount`), so the rest of the night is
+   * played exactly as before, balanced.
+   */
+  await tap('write the difference off to the piggy bank', { wait: 1400 });
+  await holds(
+    'a write-off goes on to the deductions',
+    /* The section label is drawn upper-case, in the DOM as well. */
+    (await page.locator(':text-matches("^Everyone after deductions$", "i"):visible').count()) === 1 &&
+      (await page.locator(':text-is("Close the session"):visible').count()) === 0,
+    'writing the gap off skipped the deductions (B146)',
+  );
+  await page.getByLabel('Back to Count up').last().click({ timeout: 15_000 });
+  await page.waitForTimeout(1400);
 
   /* The rest of the table goes to whoever is first on the list. Their buy-in
      was the smallest of the night, so their win is the largest figure it can
@@ -1250,6 +1269,13 @@ async function playANight(name, rebuys) {
   if (PAYMENTS_HIDDEN) await tap('Settle up', { last: true });
   else await tap('See who pays whom');
   await stop('settle up');
+  /* B146: the nets are Deductions', one step back. Shown again here they were
+     the same list twice, and with payments hidden most of this screen. */
+  await holds(
+    'settle up does not repeat the nets',
+    (await page.locator(':text-matches("^Night.s net$", "i"):visible').count()) === 0,
+    'settle up draws the night\'s nets again, one screen after Deductions (B146)',
+  );
   if (PAYMENTS_HIDDEN) {
     await holds(
       'payments are hidden: settle up lists no transfers and counts none',

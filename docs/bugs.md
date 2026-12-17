@@ -203,6 +203,28 @@ Locked by   hostedBy.test.ts (a hosted-elsewhere club reads as not host and
             supabase/test/05_member_read.sql (a member can read host_user_id)
 ```
 
+### B146 — a night that did not add up closes without anybody seeing the deductions, and Settle up repeats the nets
+
+```
+Screen      E5 It doesn't add up → E4 Settle up; E3 Deductions
+Seen        17 Dec, owner reading the ending flow: no deductions visible
+            when closing the night, and the same nets twice in a row.
+Actual      E2 sends an unbalanced night straight to E5, past E3. Writing
+            the gap off set the acknowledgement and E5 redrew itself in
+            place as E4, offering Close the session — so the night closed
+            without the per-rule deductions ever on screen, and back said
+            "Deductions" while it went to the count. Separately, E4 drew
+            `Night's net` as chips: resultFormula, the same people and
+            figures as E3's `Everyone after deductions` one screen earlier
+            (and, with PAYMENTS_HIDDEN, most of E4).
+Expected    the write-off goes on to E3, whose bar leads to E4 as on a
+            balanced night; the nets are shown once, on E3.
+Fix         writeOff() ends in router.replace('/deductions'); E4's
+            `Night's net` chips and NetChip are removed.
+Locked by   npm run check:ui — ui-journeys.mjs, "a write-off goes on to
+            the deductions" and "settle up does not repeat the nets"
+```
+
 ### B145 — one night the server refuses stops every other night on the phone from sending
 
 ```
