@@ -12,7 +12,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CSS, FONTS, push, sheet, bar, barSplit, label, card, row, note, pill, button, quiet, toggle, ico, art, tile, topPill, topButton, topHero } from '../full-board/kit.mjs';
+import { CSS, FONTS, push, sheet, bar, barSplit, label, card, row, note, pill, button, quiet, chips, toggle, ico, art, tile, topPill, topButton, topHero } from '../full-board/kit.mjs';
 import home from '../full-board/screens/10-home-tonight.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -128,18 +128,41 @@ export const CONCEPTS = [
 ];
 
 export const SCREENS = [
-  { c: 'a', id: 'a-home', name: 'Home · a group of one', note: 'The way in sits under Start the first session on the one run it is built for, and is dashed because it creates something. After the first real night it moves to Settings.',
-    flags: ['“Try a demo night” and its line'],
-    html: afterCta(homeFirst, dashed('Try a demo night', 'Six made-up players, three hours in. Nothing is saved.')) },
+  /* Owner's comment on the canvas, 17 December: the option appears once the user opens the first session, not on Home. */
+  { c: 'a', id: 'a-home', name: 'New session · the first time', note: 'The offer appears when the host opens their first session, at the head of the sheet, and is dashed because it creates something. Home stays as it is. After the first recorded session it leaves this sheet: three places it could go are drawn to the right.',
+    flags: ['“Try a demo night first” and its line'],
+    html: sheet({ behind: 'Friday at Andro’s', title: 'New session', sub: 'Friday at Andro’s',
+      body: [dashed('Try a demo night first', 'Six made-up players, three hours in. Nothing is saved.'), summary.replace('Kitchen &amp; drinks, Group piggy bank', 'no money rules yet'),
+        label('Who is playing', { quiet: true }), note('Tap a name to seat them at the standard buy-in.'),
+        `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><span class="chip" style="justify-content:space-between">Andro<span class="muted">${ico('plus', 13)}</span></span><span class="chip dash">${ico('plus', 13)}Someone new</span></div>`],
+      bar: bar('Pick who is playing', { blocked: true }) }) },
   { c: 'a', id: 'a-tonight', name: 'Tonight · inside the demo', note: 'The real screen, untouched. One band on the ink says what this is and carries the way out, on every screen of the demo.',
     flags: ['The band: “DEMO · nothing here is saved · Leave”'],
     html: inTop(push({ title: 'Tonight', trailing: topPill('3h 16m'), sub: '<b>You’re recording</b> · started 14:07', subRight: topButton('questionCard'), extra: hero, body: tonightBody, bar: tonightBar() }), band) },
   { c: 'a', id: 'a-leave', name: 'Leave the demo?', note: 'One sheet, two ways out. It says in rows what the demo left behind, which is nothing.',
     flags: ['The whole sheet'],
     html: sheet({ behind: 'Tonight', title: 'Leave the demo?', sub: 'The demo night is thrown away. It was never in your group, your sessions or anybody’s stats.',
-      body: [leaves([['Sent to the group', 'nothing'], ['Kept on this phone', 'nothing']]), button('Start it over', { icon: 'restart' }), note('Back any time from Settings.')],
+      body: [leaves([['Sent to the group', 'nothing'], ['Kept on this phone', 'nothing']]), button('Start it over', { icon: 'restart' })],
       bar: bar('Leave the demo') }) },
 
+  /* After the first recorded session the demo moves somewhere deeper. Three places, to choose from. */
+  { c: 'a', opt: 1, id: 'a-opt-tools', name: 'Option 1 · a tile in Poker tools', note: 'Beside the other things that never touch the ledger. Members reach it too, not only the host. One tap from Home.',
+    flags: ['The “Demo night” tile and its line'],
+    html: push({ title: 'Poker tools', sub: 'nothing here touches the ledger',
+      body: `<div class="tiles">${tile('Calculator', 'hand and pot odds', 'calculator', 'tools')}${tile('Rulings', 'look up a ruling', 'rulings', 'tools')}${tile('Boosters', 'bomb pots and more', 'boosters', 'tools')}${tile('Demo night', 'a made-up table, nothing saved', 'session', 'tools')}</div>` }) },
+  { c: 'a', opt: 2, id: 'a-opt-settings', name: 'Option 2 · a row in Settings', note: 'The deepest of the three: out of the way of every night, and found only by someone looking. Admin and member both see it.',
+    flags: ['“Try it out”', 'The “Demo night” row and its value'],
+    html: push({ title: 'Settings', sub: 'The Thursday game · you are admin',
+      body: [label('The group', { quiet: true }), card([row({ name: 'Group name', value: 'The Thursday game' }), row({ name: 'Currency', value: 'USD · US Dollar' })]),
+        label('The money', { quiet: true }), card([row({ name: 'Standard buy-in', value: '$500' }), row({ name: 'Money rules' })]),
+        label('Try it out', { quiet: true }), card(row({ name: 'Demo night', value: 'nothing is saved' }))] }) },
+  { c: 'a', opt: 3, id: 'a-opt-new', name: 'Option 3 · a quiet line in New session', note: 'It stays where it was first met, shrunk from a card to a quiet line under the seating. Always there when a night is about to start, which is also when a mis-tap costs most.',
+    flags: ['“Try a demo night instead”'],
+    html: sheet({ behind: 'The Thursday game', title: 'New session', sub: 'The Thursday game',
+      body: [summary, label('Who is playing', { quiet: true }),
+        card([seat('Dana', '', '$500'), seat('Andro', 'host', '$500'), seat('Lena', '$300 above the standard', '$800')]),
+        quiet('Try a demo night instead')],
+      bar: bar('Open the table · 3 seated', { line: '$1,800 on the table' }) }) },
   { c: 'b', id: 'b-new', name: 'New session · practice on', note: 'One switch at the foot of the sheet the host already knows. The bar changes its words, and its quiet line says the table is not saved.',
     flags: ['“Practice night” and its line', '“Open a practice table”', '“not saved” on the bar’s line'],
     html: sheet({ behind: 'The Thursday game', title: 'New session', sub: 'The Thursday game',
@@ -227,13 +250,15 @@ return { theme: this.props.dark ? 'dark' : '', is1: at === 1, is2: at === 2, is3
   CONCEPTS.forEach((c, r) => {
     const y = r * ROW;
     notes[`t-${c.id}`] = { x: 0, y: y - 260, text: c.title, kind: 'title1', maxW: 3 * (W + GAP) - GAP };
-    SCREENS.filter((s) => s.c === c.id).forEach((s, i) => {
+    SCREENS.filter((s) => s.c === c.id).forEach((s, k) => {
+      const i = s.opt ? 3 + s.opt : k; // options sit past the concept's sticky, which is at column 3
       const name = s.id === 'a-home' ? 'Main.dc.html' : `${s.id}.dc.html`;
       writeFileSync(join(root, name), file(s));
       boards[name] = { x: i * (W + GAP), y, w: W, h: H, title: s.name, radius: 46, ...(s.live ? { is_interactive: true } : {}) };
       order.push(name);
       notes[`n-${s.id}`] = { x: i * (W + GAP), y: y + H + 40, w: W, text: `${s.note}\n\nNew words, draft: ${s.flags.join('; ')}.`, size: 's' };
     });
+    if (SCREENS.some((s) => s.c === c.id && s.opt)) notes[`o-${c.id}`] = { x: 4 * (W + GAP), y: y - 260, text: 'After the first recorded session: where it goes', kind: 'title1', maxW: 3 * (W + GAP) - GAP };
     notes[`c-${c.id}`] = { x: 3 * (W + GAP), y, w: 330, text: c.line, fill: ['gray', 'blue', 'green'][r] };
   });
   writeFileSync(join(root, 'canvas.json'), JSON.stringify({ v: 3, createdOnFiles: { v: 1, at: new Date().toISOString() }, title: 'Demo night — concepts', launch: { view: 'canvas' }, pages: [], boards, order, notes, designSystems: [] }, null, 1));

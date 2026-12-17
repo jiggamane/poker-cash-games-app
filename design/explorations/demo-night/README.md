@@ -35,6 +35,15 @@ night is a short one of its own (no bill, no piggy bank) so the sums close:
 $5,500 in, 3,550 cashed out, 1,950 counted, five transfers. `index.html` shows
 the four steps side by side as stills.
 
+## 17 December: where the offer lives
+
+Owner's second comment, on A's dashed card on Home: *"lets have this option once
+the user opens the first session (and after the first successful recorded
+session we hide the demo option somewhere deeper in app, provide options)"*.
+The card moved off Home to the head of the first New session sheet. Three places
+for it after the first recorded session are drawn beside row A: a tile in Poker
+tools, a row in Settings, a quiet line in New session. Undecided.
+
 ## Files
 
 - `build.mjs`: writes `index.html`, every phone light above dark. With
