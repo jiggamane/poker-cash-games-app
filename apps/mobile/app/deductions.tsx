@@ -181,7 +181,26 @@ export default function Deductions() {
   }
 
   const { deductions, players } = result.value;
-  const active = deductions.filter((d) => d.total > 0 || d.destination === 'bill');
+  /*
+   * EVERY RULE THAT IS ON, INCLUDING ONE THAT TOOK NOTHING. The engine leaves
+   * a rule out of `deductions` when it took $0 from anyone (settlement.ts), so
+   * a rule added late, or one nobody qualified for, vanished from the one
+   * screen where tonight's rules are reviewed. Shown with em dashes, in the
+   * order the rules are kept, after the ones that took something.
+   */
+  const shown: Deduction[] = [
+    ...deductions,
+    ...night.rules
+      .filter((r) => r.active && !deductions.some((d) => d.ruleId === r.id))
+      .map((r) => ({
+        ruleId: r.id,
+        name: r.name,
+        destination: r.destination,
+        total: 0 as Money,
+        charges: [],
+        credits: [],
+      })),
+  ];
   const billIn = deductions.some((d) => d.destination === 'bill' && d.total > 0);
 
   /* "$120 back to Marek, $50 to Lena · $126 to the piggy bank" — where the money
@@ -442,7 +461,7 @@ export default function Deductions() {
             : `${destinations} · the bill is not in yet`}
       </Text>
 
-      {active.map((d, i) => (
+      {shown.map((d, i) => (
         <Block
           key={d.ruleId}
           deduction={d}
@@ -641,7 +660,7 @@ function Block({
 
       {!perPerson && (
         <Text style={[styles.blockNote, { color: t.muted }]}>
-          {empty
+          {empty && deduction.destination === 'bill'
             ? 'Nothing on the bill yet. Add it and the split appears here.'
             : sentence(rule, deduction, night)}
         </Text>
