@@ -53,6 +53,13 @@ recorded session the demo's control is a dashed pill under the seating in New
 session. The other drawings stay on the board as the record of what was
 weighed.
 
+**Decided, 17 December (owner, in chat):** *"demo + guide but the guide should
+point at where to click and show step by step advice on how to work with this
+screen"*. A and C are one thing now. Row A's middle artboard is the demo table
+with its band and a guide that points: a bubble with an arrow at one control at
+a time, seven steps over Tonight, Count up and Who pays whom. Row C is the
+earlier coach-card version, kept as the record.
+
 ## Files
 
 - `build.mjs`: writes `index.html`, every phone light above dark. With

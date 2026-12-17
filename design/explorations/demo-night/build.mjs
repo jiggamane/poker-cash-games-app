@@ -65,7 +65,9 @@ const WALK_CSS = `
 @keyframes dn-in{from{transform:translateY(18px);opacity:0}to{transform:none;opacity:1}}
 @keyframes dn-pop{0%{transform:scale(.8);opacity:0}60%{transform:scale(1.12)}100%{transform:none;opacity:1}}
 .dark .fb .dn-hot{animation-name:dn-pulse-ink}
-@media (prefers-reduced-motion:reduce){.fb .dn-hot,.fb .dn-in,.fb .dn-pop{animation:none}.fb .dn-hot{box-shadow:inset 0 0 0 2px currentColor}}
+.fb .dn-hot-w{animation:dn-pulse-w 1.5s ease-out infinite;border-radius:12px}
+@keyframes dn-pulse-w{0%{box-shadow:0 0 0 2px rgba(255,255,255,.9),0 0 0 2px rgba(255,255,255,.45)}100%{box-shadow:0 0 0 2px rgba(255,255,255,.9),0 0 0 12px rgba(255,255,255,0)}}
+@media (prefers-reduced-motion:reduce){.fb .dn-hot,.fb .dn-hot-w,.fb .dn-in,.fb .dn-pop{animation:none}.fb .dn-hot-w{box-shadow:0 0 0 2px #fff}.fb .dn-hot{box-shadow:inset 0 0 0 2px currentColor}}
 `;
 
 const playing = [['Petr', '$1,500'], ['Lena', '$1,000'], ['Ivo', '$1,000'], ['Andro', '$500'], ['Tomáš', '$500']];
@@ -119,6 +121,60 @@ function walk(step, live = false) {
     bar: bar('Start a real session') });
 }
 
+/*
+ * A + C, joined (owner, 17 December, in chat: "demo + guide but the guide should point at where to click
+ * and show step by step advice on how to work with this screen"). The demo table keeps its band; the
+ * guide is a bubble with an arrow that points at one control at a time, says what it is for, and either
+ * waits for that control to be tapped or offers Next. Seven steps over three screens.
+ */
+const GUIDE_STEPS = 7;
+const bubble = (n, title, text, live, { arrow = 'down', ax = 40, pos = 'bottom:12px', next = n + 1, tap = '' } = {}) =>
+  `<div class="dn-in" style="position:absolute;left:14px;right:14px;${pos};z-index:2;background:var(--pri);color:var(--onpri);border-radius:16px;padding:10px 14px 12px;box-shadow:0 16px 28px -14px rgba(0,0,0,.6)"><i style="position:absolute;${arrow === 'up' ? 'top' : 'bottom'}:-6px;left:${ax}px;width:14px;height:14px;background:var(--pri);transform:rotate(45deg);border-radius:3px"></i><div style="display:flex;align-items:center;gap:4px;margin-bottom:8px">${Array.from({ length: GUIDE_STEPS }, (_, k) => `<button type="button" aria-label="Step ${k + 1}"${on(live, `go${k + 1}`)} style="padding:9px 0;margin:-9px 0"><i style="display:block;width:${k + 1 === n ? 20 : 8}px;height:4px;border-radius:2px;background:currentColor;opacity:${k + 1 <= n ? 1 : 0.3}"></i></button>`).join('')}<span style="flex:1"></span><span style="font:600 11.5px/1 var(--body);opacity:.7">${n} of ${GUIDE_STEPS}</span></div><b style="display:block;font:700 16px/1.2 var(--head)">${title}</b><p style="margin:4px 0 0;font-size:13px;line-height:1.42;opacity:.82">${text}</p><div style="display:flex;align-items:center;gap:10px;margin-top:10px">${n < GUIDE_STEPS ? `<button type="button"${on(live, `go${GUIDE_STEPS}`)} style="font:600 12.5px/1 var(--body);opacity:.7;padding:10px 0;margin:-10px 0">Skip the guide</button>` : `<button type="button"${on(live, 'go1')} style="font:600 12.5px/1 var(--body);opacity:.7;padding:10px 0;margin:-10px 0">Go through it again</button>`}<span style="flex:1"></span>${tap ? `<span style="font:700 12.5px/1 var(--body);display:inline-flex;align-items:center;gap:6px"><i style="width:8px;height:8px;border-radius:50%;background:currentColor;display:block" class="dn-pop"></i>${tap}</span>` : n < GUIDE_STEPS ? `<button type="button"${on(live, `go${next}`)} style="height:34px;padding:0 16px;border-radius:999px;background:var(--onpri);color:var(--pri);font:700 13.5px/1 var(--head);text-align:center">Next</button>` : ''}</div></div>`;
+const dim = (html) => `<div class="dn-dim" style="display:flex;flex-direction:column;gap:12px">${Array.isArray(html) ? html.join('') : html}</div>`;
+const hotHero = (o) => topHero(o).replace('class="big"', 'class="big dn-hot-w" style="padding:2px 8px;margin-left:-8px"');
+const gBar = (live, { rebuy = false, admin = false } = {}) => {
+  let b = barSplit('Rebuy', { label: 'Bill', icon: 'receipt' }, { primaryIcon: 'plus', disc: { label: 'Table admin', hint: 'seat · cash out · end' } });
+  if (rebuy) b = b.replace('<div class="act">', `<button type="button" class="act dn-hot dn-ink"${on(live, 'go4')}>`).replace('<span>Rebuy</span></div>', '<span>Rebuy</span></button>');
+  if (admin) b = b.replace('<div class="disc">', `<button type="button" class="disc dn-hot dn-ink"${on(live, 'go5')} style="width:100%">`).replace(/(seat · cash out · end<\/span>)<\/div>/, '$1</button>');
+  return b;
+};
+function guide(n, live = false) {
+  const top = (o) => inTop(push(o), band);
+  const role = '<b>You’re recording</b> · started 14:07';
+  const before = playing.map(([name, amount]) => row({ name, amount }));
+  const after = [row({ name: 'Petr', amount: '$1,500' }), row({ name: 'Lena', amount: '$1,000' }), row({ name: 'Ivo', amount: '$1,000' }), row({ name: 'Andro', amount: '$500' }),
+    row({ name: 'Tomáš', meta: 'buy-in + 1 rebuy', amount: '$1,000' })];
+  const dana = row({ name: 'Dana', meta: '17:17 · out 2,120', amount: '+$1,620', tone: 'win' });
+  const pot0 = { label: 'On the table', big: '$4,500', side: '$5,000 in play<br>5 seated · 1 out', shares: [1500, 1000, 1000, 500, 500] };
+  const pot1 = { label: 'On the table', big: '$5,000', side: '$5,500 in play<br>5 seated · 1 out', shares: [1500, 1000, 1000, 500, 1000] };
+  if (n === 1) return top({ title: 'Tonight', trailing: topPill('3h 16m'), sub: role, extra: hotHero(pot0),
+    body: [bubble(1, 'The pot', 'Everything bought in that is still on the table. It moves by itself as you record rebuys and cash-outs.', live, { arrow: 'up', ax: 36, pos: 'top:12px' }),
+      dim([label('Still playing · 5'), card(before)])], bar: gBar(live) });
+  if (n === 2) return top({ title: 'Tonight', trailing: topPill('3h 16m'), sub: role, extra: topHero(pot0),
+    body: [label('Still playing · 5'), `<div class="dn-hot" style="border-radius:14px">${card(before.slice(0, 3))}</div>`,
+      bubble(2, 'One row, one player', 'The figure is what they are in for tonight. Tap a name to see their buy-ins and rebuys, or to fix a mistake.', live, { arrow: 'up', ax: 36, pos: 'top:196px' })], bar: gBar(live) });
+  if (n === 3) return top({ title: 'Tonight', trailing: topPill('3h 16m'), sub: role, extra: topHero(pot0),
+    body: [dim([label('Still playing · 5'), card(before.slice(0, 4).concat(row({ name: 'Tomáš', meta: 'out of chips', amount: '$500' })))]),
+      bubble(3, 'Rebuy is the big one', 'Tomáš is out of chips and wants another $500. Every chip sold goes through this button, the moment it happens.', live, { ax: 70, tap: 'Tap Rebuy' })], bar: gBar(live, { rebuy: true }) });
+  if (n === 4) return top({ title: 'Tonight', trailing: topPill('3h 18m'), sub: role, extra: topHero({ ...pot1, big: '<span class="dn-pop" style="display:inline-block">$5,000</span>' }),
+    body: [dim([label('Still playing · 5'), card(after)]),
+      bubble(4, 'Everything else is in Table admin', 'Seat a late player, cash one out, change the money rules, end the night. Lena is leaving: open it to cash her out.', live, { ax: 30, pos: 'bottom:52px', tap: 'Tap Table admin' })], bar: gBar(live, { admin: true }) });
+  if (n === 5) return top({ title: 'Tonight', trailing: topPill('3h 21m'), sub: role, extra: topHero({ label: 'On the table', big: '$4,000', side: '$5,500 in play<br>4 seated · 2 out', shares: [1500, 1000, 500, 1000] }),
+    body: [bubble(5, 'Cashed out, and what they won', 'A player who leaves drops to this list with their result in green or grey. They are done; the rest play on.', live, { ax: 36, pos: 'top:12px' }),
+      `<div style="height:166px"></div>`, label('Cashed out · 2'),
+      `<div class="dn-hot" style="border-radius:14px">${card([dana, `<div class="dn-pop">${row({ name: 'Lena', meta: '17:28 · out 1,430', amount: '+$430', tone: 'win' })}</div>`])}</div>`], bar: gBar(live) });
+  if (n === 6) return top({ title: 'Count up', sub: 'Ended 17:40 · 4 stacks',
+    extra: hotHero({ label: 'Left to count', big: '$0', side: '$5,500 bought in<br>$5,500 counted', shares: [2120, 1430, 900, 830, 220] }),
+    body: [bubble(6, 'The count has to reach $0', 'Type each stack as it is counted. This figure is what is still missing; at $0 the money that came in matches the money going out.', live, { arrow: 'up', ax: 36, pos: 'top:12px', tap: 'Tap Close the count' }),
+      `<div style="height:150px"></div>`,
+      dim(card([['Petr', '$900'], ['Andro', '$830'], ['Ivo', '$220'], ['Tomáš', '$0']].map(([name, amount]) => row({ name, amount }))))],
+    bar: hotBar('Close the count', live, 'go7') });
+  return top({ title: 'Who pays whom', sub: '5 transfers',
+    body: [`<div class="dn-hot" style="border-radius:14px">${card([['Tomáš', 'Dana', '$1,000'], ['Ivo', 'Dana', '$620'], ['Petr', 'Andro', '$330'], ['Petr', 'Lena', '$270'], ['Ivo', 'Lena', '$160']].map(transfer))}</div>`,
+      bubble(7, 'The fewest transfers that clear it', 'Each row is one payment. Tap a row when the money has moved. That is a whole night, and nothing here was saved.', live, { arrow: 'up', ax: 36, pos: 'top:262px' })],
+    bar: bar('Start a real session') });
+}
+
 /* ── the three concepts ───────────────────────────────────────────────── */
 
 export const CONCEPTS = [
@@ -136,9 +192,10 @@ export const SCREENS = [
         label('Who is playing', { quiet: true }), note('Tap a name to seat them at the standard buy-in.'),
         `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><span class="chip" style="justify-content:space-between">Andro<span class="muted">${ico('plus', 13)}</span></span><span class="chip dash">${ico('plus', 13)}Someone new</span></div>`],
       bar: bar('Pick who is playing', { blocked: true }) }) },
-  { c: 'a', id: 'a-tonight', name: 'Tonight · inside the demo', note: 'The real screen, untouched. One band on the ink says what this is and carries the way out, on every screen of the demo.',
-    flags: ['The band: “DEMO · nothing here is saved · Leave”'],
-    html: inTop(push({ title: 'Tonight', trailing: topPill('3h 16m'), sub: '<b>You’re recording</b> · started 14:07', subRight: topButton('questionCard'), extra: hero, body: tonightBody, bar: tonightBar() }), band) },
+  { c: 'a', id: 'a-tonight', name: 'Demo night · guided, play it', frames: (live) => Array.from({ length: GUIDE_STEPS }, (_, k) => guide(k + 1, live)),
+    note: 'Playable: press Play. The demo table with its band, and a guide that points: a bubble with an arrow at one control at a time, what it is for, and either Next or a tap on the control itself. Seven steps over Tonight, Count up and Who pays whom. Decided by the owner, 17 December: demo plus guide.',
+    flags: ['The band: “DEMO · nothing here is saved · Leave”', 'All seven bubbles’ words', '“Skip the guide”, “Next”, “Go through it again”', '“Close the count”'],
+    html: guide(3) },
   { c: 'a', id: 'a-leave', name: 'Leave the demo?', note: 'One sheet, two ways out. It says in rows what the demo left behind, which is nothing.',
     flags: ['The whole sheet'],
     html: sheet({ behind: 'Tonight', title: 'Leave the demo?', sub: 'The demo night is thrown away. It was never in your group, your sessions or anybody’s stats.',
@@ -201,7 +258,7 @@ export const SCREENS = [
     html: push({ title: 'Poker tools', sub: 'nothing here touches the ledger',
       body: [dashed('Walk through a night', 'A made-up table and four things to do. About three minutes.'),
         `<div class="tiles">${tile('Calculator', 'hand and pot odds', 'calculator', 'tools')}${tile('Rulings', 'look up a ruling', 'rulings', 'tools')}${tile('Boosters', 'bomb pots and more', 'boosters', 'tools')}</div>`] }) },
-  { c: 'c', id: 'c-step', name: 'Walk-through · play it', live: true, note: 'Playable: press Play on this artboard. Each step has a drawing, the control it names pulses, and tapping it does the thing: the figures move and the next step arrives. The segments at the head of the card jump between steps.',
+  { c: 'c', id: 'c-step', name: 'Walk-through · play it', frames: (live) => [1, 2, 3, 4].map((n) => walk(n, live)), note: 'Playable: press Play on this artboard. Each step has a drawing, the control it names pulses, and tapping it does the thing: the figures move and the next step arrives. The segments at the head of the card jump between steps.',
     flags: ['The four coach cards’ words', '“Walk-through · made-up table”', '“Skip the walk-through”', '“Close the count”'],
     html: walk(1) },
   { c: 'c', id: 'c-done', name: 'Who pays whom · step 4 of 4', note: 'The last step hands over. The bar, which is always the action, becomes the real one.',
@@ -212,7 +269,8 @@ export const SCREENS = [
 /* ── index.html: every phone, light above dark ────────────────────────── */
 
 const strip = (cls) => CONCEPTS.map((c) => `<section class="${cls}" style="padding:18px;background:${cls ? '#10131A' : '#F4F5F7'}"><h2 style="font:700 18px Inter,sans-serif;margin:0 0 4px;color:${cls ? '#fff' : '#141A2A'}">${esc(c.title)}</h2><p style="font:400 13px Inter,sans-serif;margin:0 0 12px;color:#8a90a0">${esc(c.line)}</p><div style="display:flex;gap:18px;flex-wrap:wrap">${SCREENS.filter((s) => s.c === c.id).map((s) => `<figure style="margin:0;width:330px"><div>${s.html}</div><figcaption style="font:400 12.5px/1.4 Inter,sans-serif;color:#8a90a0;padding:8px 4px"><b>${esc(s.name)}</b><br>${esc(s.note)}</figcaption></figure>`).join('')}</div></section>`).join('');
-const steps = (cls) => `<section class="${cls}" style="padding:18px;background:${cls ? '#10131A' : '#F4F5F7'}"><h2 style="font:700 18px Inter,sans-serif;margin:0 0 12px;color:${cls ? '#fff' : '#141A2A'}">C · the walk-through, step by step</h2><div style="display:flex;gap:18px;flex-wrap:wrap">${[1, 2, 3, 4].map((n) => `<figure style="margin:0;width:330px"><div>${walk(n)}</div><figcaption style="font:400 12.5px Inter,sans-serif;color:#8a90a0;padding:8px 4px"><b>Step ${n}</b></figcaption></figure>`).join('')}</div></section>`;
+const stepsOf = (cls, head, frames) => `<section class="${cls}" style="padding:18px;background:${cls ? '#10131A' : '#F4F5F7'}"><h2 style="font:700 18px Inter,sans-serif;margin:0 0 12px;color:${cls ? '#fff' : '#141A2A'}">${head}</h2><div style="display:flex;gap:18px;flex-wrap:wrap">${frames.map((html, k) => [k + 1, html]).map(([n, html]) => `<figure style="margin:0;width:330px"><div>${html}</div><figcaption style="font:400 12.5px Inter,sans-serif;color:#8a90a0;padding:8px 4px"><b>Step ${n}</b></figcaption></figure>`).join('')}</div></section>`;
+const steps = (cls) => stepsOf(cls, 'A + C · the guided demo, step by step', Array.from({ length: GUIDE_STEPS }, (_, k) => guide(k + 1))) + stepsOf(cls, 'C · the earlier walk-through, step by step', [1, 2, 3, 4].map((n) => walk(n)));
 writeFileSync(join(here, 'index.html'), `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Demo night — concepts</title><link rel="stylesheet" href="${FONTS}"><style>body{margin:0}${CSS}${WALK_CSS}</style>${strip('')}${steps('')}${strip('dark')}${steps('dark')}</html>\n`);
 console.log('wrote index.html', SCREENS.length, 'phones');
 
@@ -223,8 +281,7 @@ if (at > 0) {
   mkdirSync(root, { recursive: true });
   const W = 330, H = 760, GAP = 80, ROW = H + 640;
   if (/\{\{|\}\}/.test(SCREENS.map((s) => s.html).join(''))) throw new Error('a phone holds a template hole');
-  const steps = [1, 2, 3, 4];
-  const liveHtml = steps.map((n) => `<sc-if value="{{ is${n} }}" hint-placeholder-val="{{ ${n === 1} }}">${walk(n, true)}</sc-if>`).join('\n');
+  const liveHtml = (s) => s.frames(true).map((html, k) => `<sc-if value="{{ is${k + 1} }}" hint-placeholder-val="{{ ${k === 0} }}">${html}</sc-if>`).join('\n');
   const css = (CSS + WALK_CSS).replace(/\}\}/g, '} }');
   const file = (s) => `<!doctype html>
 <html lang="en">
@@ -242,14 +299,15 @@ body{margin:0}
 ${css}
 </style>
 </helmet>
-<div class="{{theme}}" style="width: ${W}px; height: ${H}px">${s.live ? liveHtml : s.html}</div>
+<div class="{{theme}}" style="width: ${W}px; height: ${H}px">${s.frames ? liveHtml(s) : s.html}</div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":${W},"height":${H}}}'>
 class Component extends DCLogic {
 renderVals() {
-${s.live ? `const at = (this.state && this.state.step) || 1;
-const go = (n) => () => this.setState({ step: n });
-return { theme: this.props.dark ? 'dark' : '', is1: at === 1, is2: at === 2, is3: at === 3, is4: at === 4, go1: go(1), go2: go(2), go3: go(3), go4: go(4) };` : `return { theme: this.props.dark ? 'dark' : '' };`}
+${s.frames ? `const at = (this.state && this.state.step) || 1;
+const v = { theme: this.props.dark ? 'dark' : '' };
+for (let n = 1; n <= ${s.frames(false).length}; n++) { v['is' + n] = at === n; v['go' + n] = () => this.setState({ step: n }); }
+return v;` : `return { theme: this.props.dark ? 'dark' : '' };`}
 }
 }
 </script>
@@ -264,7 +322,7 @@ return { theme: this.props.dark ? 'dark' : '', is1: at === 1, is2: at === 2, is3
       const i = s.opt ? 3 + s.opt : k; // options sit past the concept's sticky, which is at column 3
       const name = s.id === 'a-home' ? 'Main.dc.html' : `${s.id}.dc.html`;
       writeFileSync(join(root, name), file(s));
-      boards[name] = { x: i * (W + GAP), y, w: W, h: H, title: s.name, radius: 46, ...(s.live ? { is_interactive: true } : {}) };
+      boards[name] = { x: i * (W + GAP), y, w: W, h: H, title: s.name, radius: 46, ...(s.frames ? { is_interactive: true } : {}) };
       order.push(name);
       notes[`n-${s.id}`] = { x: i * (W + GAP), y: y + H + 40, w: W, text: `${s.note}\n\nNew words, draft: ${s.flags.join('; ')}.`, size: 's' };
     });
