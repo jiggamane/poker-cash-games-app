@@ -12,7 +12,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CSS, FONTS, push, sheet, bar, barSplit, label, card, row, note, pill, button, quiet, toggle, ico, tile, topPill, topButton, topHero } from '../full-board/kit.mjs';
+import { CSS, FONTS, push, sheet, bar, barSplit, label, card, row, note, pill, button, quiet, toggle, ico, art, tile, topPill, topButton, topHero } from '../full-board/kit.mjs';
 import home from '../full-board/screens/10-home-tonight.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -38,9 +38,35 @@ const band = `<div style="display:flex;align-items:center;gap:8px;margin:0 -18px
 /** B: the pill where the clock sits. Dashed, no live dot: a table that is not on the book. */
 const practicePill = `<span class="tpill" style="background:none;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6);border-radius:999px">Practice</span>`;
 
-/** C: the coach. One task, its place in four, and the way out. */
-const coach = (step, title, text, extra = '') =>
-  `<div class="card pad" style="margin-top:auto;margin-bottom:12px;box-shadow:inset 0 0 0 1.5px var(--text),0 14px 24px -16px rgba(20,26,42,.55);padding:14px 16px"><div style="display:flex;align-items:center;gap:4px;margin-bottom:10px">${[1, 2, 3, 4].map((i) => `<i style="display:block;width:20px;height:4px;border-radius:2px;background:var(--${i <= step ? 'text' : 'line'})"></i>`).join('')}<span style="flex:1"></span><span class="muted" style="font:600 12.5px/1 var(--body)">${step} of 4</span></div><b style="display:block;font:700 17px/1.2 var(--head)">${title}</b><p class="note" style="margin-top:5px">${text}</p>${extra}</div>`;
+/*
+ * C: the coach, made graphic and playable (owner's comment on the canvas, 17 December: "lets make these
+ * more graphic and interactive"). Each step has one of the approved drawings, the control it names
+ * pulses, and tapping that control does the thing: the figures on the screen move and the next step
+ * arrives. The four segments at its head jump to a step. `live` adds the handlers for the canvas; the
+ * same markup without them is the still frame in index.html.
+ */
+const on = (live, hole) => (live ? ` onClick="{{ ${hole} }}"` : '');
+const coach = (step, place, title, text, live, extra = '') =>
+  `<div class="card pad dn-in" style="margin-top:auto;margin-bottom:12px;box-shadow:inset 0 0 0 1.5px var(--text),0 14px 24px -16px rgba(20,26,42,.55);padding:12px 14px 14px"><div style="display:flex;align-items:center;gap:5px;margin-bottom:10px">${[1, 2, 3, 4].map((i) => `<button type="button" aria-label="Step ${i}"${on(live, `go${i}`)} style="padding:10px 0;margin:-10px 0"><i style="display:block;width:${i === step ? 30 : 18}px;height:5px;border-radius:3px;background:var(--${i <= step ? 'text' : 'line'})"></i></button>`).join('')}<span style="flex:1"></span><span class="muted" style="font:600 12.5px/1 var(--body)">${step} of 4</span></div><div style="display:flex;gap:12px;align-items:center"><span style="flex:none;width:64px;height:64px;border-radius:16px;background:var(--raised);display:grid;place-items:center;overflow:hidden">${art(place, 48)}</span><div style="min-width:0"><b style="display:block;font:700 17px/1.2 var(--head)">${title}</b><p class="note" style="margin-top:4px">${text}</p></div></div>${extra}</div>`;
+/** What the coach is asking for, said again on the control itself: a pulsing ring. */
+const hotRow = (name, meta, amount, live, hole) =>
+  `<button type="button" class="row dn-hot"${on(live, hole)} style="width:calc(100% + 16px);margin:0 -8px;padding:8px;border-radius:10px;border-bottom:0"><span class="n">${name}<small>${meta}</small></span><span class="a">${amount}</span></button>`;
+const hotBar = (label, live, hole, icon = '') =>
+  `<div class="bar"><div class="acts"><button type="button" class="act dn-hot dn-ink"${on(live, hole)}>${icon ? ico(icon, 20) : ''}<span>${label}</span></button></div></div>`;
+const WALK_CSS = `
+.fb button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:left}
+.fb .dn-hot{animation:dn-pulse 1.5s ease-out infinite}
+.fb .dn-hot.dn-ink{animation-name:dn-pulse-ink}
+.fb .dn-in{animation:dn-in .38s cubic-bezier(.2,.8,.2,1)}
+.fb .dn-pop{animation:dn-pop .6s cubic-bezier(.2,.8,.2,1)}
+.fb .dn-dim{opacity:.42}
+@keyframes dn-pulse{0%{box-shadow:inset 0 0 0 1.5px var(--text),0 0 0 0 rgba(20,26,42,.35)}100%{box-shadow:inset 0 0 0 1.5px var(--text),0 0 0 10px rgba(20,26,42,0)}}
+@keyframes dn-pulse-ink{0%{box-shadow:inset 0 0 0 2px rgba(255,255,255,.9),inset 0 0 0 2px rgba(255,255,255,.5)}50%{box-shadow:inset 0 0 0 2px rgba(255,255,255,.9),inset 0 0 0 9px rgba(255,255,255,.12)}100%{box-shadow:inset 0 0 0 2px rgba(255,255,255,.9),inset 0 0 0 2px rgba(255,255,255,0)}}
+@keyframes dn-in{from{transform:translateY(18px);opacity:0}to{transform:none;opacity:1}}
+@keyframes dn-pop{0%{transform:scale(.8);opacity:0}60%{transform:scale(1.12)}100%{transform:none;opacity:1}}
+.dark .fb .dn-hot{animation-name:dn-pulse-ink}
+@media (prefers-reduced-motion:reduce){.fb .dn-hot,.fb .dn-in,.fb .dn-pop{animation:none}.fb .dn-hot{box-shadow:inset 0 0 0 2px currentColor}}
+`;
 
 const playing = [['Petr', '$1,500'], ['Lena', '$1,000'], ['Ivo', '$1,000'], ['Andro', '$500'], ['Tomáš', '$500']];
 const hero = topHero({ label: 'On the table', big: '$4,500', side: '$5,000 in play<br>5 seated · 1 out', shares: [1500, 1000, 1000, 500, 500] });
@@ -53,13 +79,45 @@ const tonightBody = [
 const tonightBar = (o = {}) => barSplit('Rebuy', { label: 'Bill', icon: 'receipt' }, { primaryIcon: 'plus', disc: { label: 'Table admin', hint: 'seat · cash out · end' }, ...o });
 
 const arrow = `<span class="muted" style="display:inline-block;vertical-align:-2px;margin:0 7px">${ico('arrow', 15)}</span>`;
-const transfers = [['Petr', 'Dana', '$1,230'], ['Ivo', 'Andro', '$526'], ['Ivo', 'Lena', '$254'], ['Tomáš', 'Dana', '$199'], ['Tomáš', 'Lena', '$175']];
 const transfer = ([from, to, amount]) => `<div class="row"><span class="n">${from}${arrow}${to}</span><span class="a">${amount}</span></div>`;
 
 const summary = card(
   `<div style="display:flex;align-items:center;gap:10px"><div style="flex:1;min-width:0"><div class="num" style="font:700 16px/1.2 var(--head)">$5 / $5 · $500 buy-in</div><div class="muted" style="font-size:12.5px;margin-top:3px">Kitchen &amp; drinks, Group piggy bank</div></div>${pill('Change')}</div>`, { pad: true });
 const seat = (name, meta, amount) => row({ name, meta, trail: `<span class="num" style="font:700 16.5px/1.1 var(--head);padding-bottom:2px;border-bottom:1.5px dashed var(--outline);flex:none">${amount}</span><span style="flex:none">${ico('check', 16)}</span>` });
 const leaves = (rows) => card(rows.map(([name, value]) => row({ name, value })));
+
+/*
+ * The walk-through's four frames. Its night is a short one of its own so the sums close with no bill
+ * and no piggy bank: $5,500 in after the rebuy; Dana out 2,120, Lena out 1,430; 1,950 counted
+ * (Petr 900, Andro 830, Ivo 220, Tomáš 0); five transfers clear it.
+ */
+function walk(step, live = false) {
+  const wsub = '<b>Walk-through</b> · made-up table';
+  const skip = `<button type="button" class="btnq"${on(live, 'go4')} style="width:100%;margin-top:6px">Skip the walk-through</button>`;
+  if (step === 1) return push({ title: 'Tonight', trailing: topPill('3h 16m'), sub: wsub, extra: hero,
+    body: [label('Still playing · 5'),
+      `<div class="dn-dim">${card(playing.slice(0, 3).map(([name, amount]) => row({ name, amount })).concat(row({ name: 'Tomáš', meta: 'out of chips', amount: '$500' })))}</div>`,
+      coach(1, 'session', 'Tomáš is out of chips', 'He wants another $500. Tap <b>Rebuy</b>.', live, skip)],
+    bar: hotBar('Rebuy', live, 'go2', 'plus') });
+  if (step === 2) return push({ title: 'Tonight', trailing: topPill('3h 18m'), sub: wsub,
+    extra: topHero({ label: 'On the table', big: '<span class="dn-pop" style="display:inline-block">$5,000</span>', side: '$5,500 in play<br>5 seated · 1 out', shares: [1500, 1000, 1000, 1000, 500] }),
+    body: [label('Still playing · 5'),
+      card([row({ name: 'Petr', amount: '$1,500' }), hotRow('Lena', 'leaving · has 1,430 in chips', '$1,000', live, 'go3'), row({ name: 'Ivo', amount: '$1,000' }),
+        row({ name: 'Tomáš', meta: 'buy-in + 1 rebuy', amount: '$1,000', under: '<span class="win dn-pop" style="display:inline-block;font-weight:700">+500</span>' })]),
+      coach(2, 'group', 'Lena is leaving', 'She cashes out what is in front of her. Tap <b>her name</b>.', live)],
+    bar: barSplit('Rebuy', { label: 'Bill', icon: 'receipt' }, { primaryIcon: 'plus', secondaryDead: true }).replace('class="act"', 'class="act dead"') });
+  if (step === 3) return push({ title: 'Count up', sub: wsub,
+    extra: topHero({ label: 'Left to count', big: '<span class="dn-pop" style="display:inline-block">$0</span>', side: '$5,500 bought in<br>$5,500 counted', shares: [2120, 1430, 900, 830, 220] }),
+    body: [label('Counted · 4'),
+      card([['Petr', '$900'], ['Andro', '$830'], ['Ivo', '$220'], ['Tomáš', '$0']].map(([name, amount]) => row({ name, amount, trail: `<span class="win" style="width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1.6px currentColor;display:grid;place-items:center;flex:none">${ico('check', 13)}</span>` }))),
+      coach(3, 'stats', 'It adds up', 'Every stack is counted against the money that came in. Tap <b>Close the count</b>.', live)],
+    bar: hotBar('Close the count', live, 'go4') });
+  return push({ title: 'Who pays whom', sub: 'Walk-through · 5 transfers',
+    body: [card([['Tomáš', 'Dana', '$1,000'], ['Ivo', 'Dana', '$620'], ['Petr', 'Andro', '$330'], ['Petr', 'Lena', '$270'], ['Ivo', 'Lena', '$160']].map(transfer)),
+      coach(4, 'sessions', 'That is a whole night', 'Money in, money out, the count, who pays whom. This table is gone when you leave.', live,
+        `<button type="button" class="btnq"${on(live, 'go1')} style="width:100%;margin-top:6px">${ico('restart', 16)}Walk through it again</button>`)],
+    bar: bar('Start a real session') });
+}
 
 /* ── the three concepts ───────────────────────────────────────────────── */
 
@@ -110,24 +168,19 @@ export const SCREENS = [
     html: push({ title: 'Poker tools', sub: 'nothing here touches the ledger',
       body: [dashed('Walk through a night', 'A made-up table and four things to do. About three minutes.'),
         `<div class="tiles">${tile('Calculator', 'hand and pot odds', 'calculator', 'tools')}${tile('Rulings', 'look up a ruling', 'rulings', 'tools')}${tile('Boosters', 'bomb pots and more', 'boosters', 'tools')}</div>`] }) },
-  { c: 'c', id: 'c-step', name: 'Tonight · step 1 of 4', note: 'One task at a time on the real screen. The coach sits over the bar; the control it names stays lit and the other goes quiet.',
-    flags: ['The coach card’s words', '“Walk-through · made-up table”', '“Skip”'],
-    html: push({ title: 'Tonight', trailing: topPill('3h 16m'), sub: '<b>Walk-through</b> · made-up table', extra: hero,
-      body: [label('Still playing · 5'), card(playing.slice(0, 3).map(([name, amount]) => row({ name, amount })).concat(row({ name: 'Tomáš', meta: 'out of chips', amount: '$500' }))),
-        coach(1, 'Tomáš is out of chips', 'He wants another $500. Tap Rebuy and pick his name. Money in is written down the moment it happens.', quiet('Skip the walk-through'))],
-      bar: barSplit('Rebuy', { label: 'Bill', icon: 'receipt' }, { primaryIcon: 'plus', secondaryDead: true }) }) },
+  { c: 'c', id: 'c-step', name: 'Walk-through · play it', live: true, note: 'Playable: press Play on this artboard. Each step has a drawing, the control it names pulses, and tapping it does the thing: the figures move and the next step arrives. The segments at the head of the card jump between steps.',
+    flags: ['The four coach cards’ words', '“Walk-through · made-up table”', '“Skip the walk-through”', '“Close the count”'],
+    html: walk(1) },
   { c: 'c', id: 'c-done', name: 'Who pays whom · step 4 of 4', note: 'The last step hands over. The bar, which is always the action, becomes the real one.',
     flags: ['The coach card’s words', '“Walk through it again”', '“Start a real session”'],
-    html: push({ title: 'Who pays whom', sub: 'Walk-through · 5 transfers',
-      body: [card(transfers.map(transfer)),
-        coach(4, 'That is a whole night', 'Money in, money out, the count, and who pays whom. This table is gone the moment you leave.', quiet('Walk through it again', { icon: 'restart' }))],
-      bar: bar('Start a real session') }) },
+    html: walk(4) },
 ];
 
 /* ── index.html: every phone, light above dark ────────────────────────── */
 
 const strip = (cls) => CONCEPTS.map((c) => `<section class="${cls}" style="padding:18px;background:${cls ? '#10131A' : '#F4F5F7'}"><h2 style="font:700 18px Inter,sans-serif;margin:0 0 4px;color:${cls ? '#fff' : '#141A2A'}">${esc(c.title)}</h2><p style="font:400 13px Inter,sans-serif;margin:0 0 12px;color:#8a90a0">${esc(c.line)}</p><div style="display:flex;gap:18px;flex-wrap:wrap">${SCREENS.filter((s) => s.c === c.id).map((s) => `<figure style="margin:0;width:330px"><div>${s.html}</div><figcaption style="font:400 12.5px/1.4 Inter,sans-serif;color:#8a90a0;padding:8px 4px"><b>${esc(s.name)}</b><br>${esc(s.note)}</figcaption></figure>`).join('')}</div></section>`).join('');
-writeFileSync(join(here, 'index.html'), `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Demo night — concepts</title><link rel="stylesheet" href="${FONTS}"><style>body{margin:0}${CSS}</style>${strip('')}${strip('dark')}</html>\n`);
+const steps = (cls) => `<section class="${cls}" style="padding:18px;background:${cls ? '#10131A' : '#F4F5F7'}"><h2 style="font:700 18px Inter,sans-serif;margin:0 0 12px;color:${cls ? '#fff' : '#141A2A'}">C · the walk-through, step by step</h2><div style="display:flex;gap:18px;flex-wrap:wrap">${[1, 2, 3, 4].map((n) => `<figure style="margin:0;width:330px"><div>${walk(n)}</div><figcaption style="font:400 12.5px Inter,sans-serif;color:#8a90a0;padding:8px 4px"><b>Step ${n}</b></figcaption></figure>`).join('')}</div></section>`;
+writeFileSync(join(here, 'index.html'), `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Demo night — concepts</title><link rel="stylesheet" href="${FONTS}"><style>body{margin:0}${CSS}${WALK_CSS}</style>${strip('')}${steps('')}${strip('dark')}${steps('dark')}</html>\n`);
 console.log('wrote index.html', SCREENS.length, 'phones');
 
 /* ── the canvas: one artboard a phone, one row a concept ──────────────── */
@@ -137,7 +190,9 @@ if (at > 0) {
   mkdirSync(root, { recursive: true });
   const W = 330, H = 760, GAP = 80, ROW = H + 640;
   if (/\{\{|\}\}/.test(SCREENS.map((s) => s.html).join(''))) throw new Error('a phone holds a template hole');
-  const css = CSS.replace(/\}\}/g, '} }');
+  const steps = [1, 2, 3, 4];
+  const liveHtml = steps.map((n) => `<sc-if value="{{ is${n} }}" hint-placeholder-val="{{ ${n === 1} }}">${walk(n, true)}</sc-if>`).join('\n');
+  const css = (CSS + WALK_CSS).replace(/\}\}/g, '} }');
   const file = (s) => `<!doctype html>
 <html lang="en">
 <head>
@@ -154,12 +209,14 @@ body{margin:0}
 ${css}
 </style>
 </helmet>
-<div class="{{theme}}" style="width: ${W}px; height: ${H}px">${s.html}</div>
+<div class="{{theme}}" style="width: ${W}px; height: ${H}px">${s.live ? liveHtml : s.html}</div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":${W},"height":${H}}}'>
 class Component extends DCLogic {
 renderVals() {
-return { theme: this.props.dark ? 'dark' : '' };
+${s.live ? `const at = (this.state && this.state.step) || 1;
+const go = (n) => () => this.setState({ step: n });
+return { theme: this.props.dark ? 'dark' : '', is1: at === 1, is2: at === 2, is3: at === 3, is4: at === 4, go1: go(1), go2: go(2), go3: go(3), go4: go(4) };` : `return { theme: this.props.dark ? 'dark' : '' };`}
 }
 }
 </script>
@@ -173,7 +230,7 @@ return { theme: this.props.dark ? 'dark' : '' };
     SCREENS.filter((s) => s.c === c.id).forEach((s, i) => {
       const name = s.id === 'a-home' ? 'Main.dc.html' : `${s.id}.dc.html`;
       writeFileSync(join(root, name), file(s));
-      boards[name] = { x: i * (W + GAP), y, w: W, h: H, title: s.name, radius: 46 };
+      boards[name] = { x: i * (W + GAP), y, w: W, h: H, title: s.name, radius: 46, ...(s.live ? { is_interactive: true } : {}) };
       order.push(name);
       notes[`n-${s.id}`] = { x: i * (W + GAP), y: y + H + 40, w: W, text: `${s.note}\n\nNew words, draft: ${s.flags.join('; ')}.`, size: 's' };
     });

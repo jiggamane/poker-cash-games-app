@@ -25,6 +25,16 @@ night the reader chose to open, and any of them should replace the silent seed.
 | **B · Practice night** | the host, testing | the real group and rules; never written to the book or sent | an outlined Practice pill, and the role line | Throw it away |
 | **C · Guided night** | a first-time host who wants to be shown | A's table | a coach card over the bar, four tasks | Start a real session |
 
+## 17 December: the walk-through is playable
+
+Owner's comment on the canvas, on C's coach card: *"lets make these more
+graphic and interactive"*. C's middle artboard is now a prototype of all four
+steps: each coach card carries one of the approved drawings, the control it
+names pulses, and tapping it moves the figures and brings the next step. Its
+night is a short one of its own (no bill, no piggy bank) so the sums close:
+$5,500 in, 3,550 cashed out, 1,950 counted, five transfers. `index.html` shows
+the four steps side by side as stills.
+
 ## Files
 
 - `build.mjs`: writes `index.html`, every phone light above dark. With
