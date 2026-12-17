@@ -44,6 +44,10 @@ The card moved off Home to the head of the first New session sheet. Three places
 for it after the first recorded session are drawn beside row A: a tile in Poker
 tools, a row in Settings, a quiet line in New session. Undecided.
 
+Third comment, on option 3: *"this layout but try more buttyon styles for
+demo"*. Four more drawings of that one control, same sheet: outlined button,
+dashed pill, lifted row with the drawing, and a split bar.
+
 ## Files
 
 - `build.mjs`: writes `index.html`, every phone light above dark. With

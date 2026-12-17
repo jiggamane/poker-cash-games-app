@@ -163,6 +163,16 @@ export const SCREENS = [
         card([seat('Dana', '', '$500'), seat('Andro', 'host', '$500'), seat('Lena', '$300 above the standard', '$800')]),
         quiet('Try a demo night instead')],
       bar: bar('Open the table · 3 seated', { line: '$1,800 on the table' }) }) },
+  /* Owner's third comment, on option 3's quiet line: "this layout but try more buttyon styles for demo". Same sheet, four more ways to draw the control. */
+  ...[
+    ['a-btn-outline', '3a · outlined button', 'The kit’s secondary button, full width, with the spade card. The loudest of the four in the content: it reads as a second way to start, level with the seating.', button('Try a demo night instead', { icon: 'spadeCard' }), null],
+    ['a-btn-dashed', '3b · dashed pill', 'Dashed is the app’s mark for “creates something”, the same as Someone new. Small and centred, so it reads as an extra, not a step.', `<div style="display:flex;justify-content:center"><span class="chip dash">${ico('plus', 13)}Try a demo night</span></div>`, null],
+    ['a-btn-card', '3c · lifted row with the drawing', 'A card like every other group on the sheet, with the session drawing and the ink plus. It explains itself in a second line, at the cost of the most height.', `<div class="card" style="display:flex;align-items:center;gap:10px;padding:8px 12px 8px 6px"><span style="flex:none;width:44px;height:44px;display:grid;place-items:center;overflow:hidden">${art('session', 44)}</span><div style="flex:1;min-width:0"><b style="display:block;font:700 15.5px/1.2 var(--head)">Try a demo night</b><span class="muted" style="font-size:12.5px">made-up · nothing is saved</span></div><span style="width:28px;height:28px;border-radius:50%;background:var(--pri);color:var(--onpri);display:grid;place-items:center;flex:none">${ico('plus', 15)}</span></div>`, null],
+    ['a-btn-bar', '3d · beside the action, on the bar', 'Nothing in the content: the bar splits, as Tonight’s does for Rebuy and Bill, and Demo is the named secondary. Closest to the thumb, and closest to a mis-tap.', '', barSplit('Open the table · 3', { label: 'Demo', icon: 'spadeCard' }).replace('<div class="acts">', '<div class="line">$1,800 on the table</div><div class="acts">')],
+  ].map(([id, name, why, foot, foot2], k) => ({ c: 'a', opt: 4 + k, id, name: `Option ${name}`, note: why, flags: ['The control’s words'],
+    html: sheet({ behind: 'The Thursday game', title: 'New session', sub: 'The Thursday game',
+      body: [summary, label('Who is playing', { quiet: true }), card([seat('Dana', '', '$500'), seat('Andro', 'host', '$500'), seat('Lena', '$300 above the standard', '$800')]), foot],
+      bar: foot2 ?? bar('Open the table · 3 seated', { line: '$1,800 on the table' }) }) })),
   { c: 'b', id: 'b-new', name: 'New session · practice on', note: 'One switch at the foot of the sheet the host already knows. The bar changes its words, and its quiet line says the table is not saved.',
     flags: ['“Practice night” and its line', '“Open a practice table”', '“not saved” on the bar’s line'],
     html: sheet({ behind: 'The Thursday game', title: 'New session', sub: 'The Thursday game',
@@ -259,6 +269,7 @@ return { theme: this.props.dark ? 'dark' : '', is1: at === 1, is2: at === 2, is3
       notes[`n-${s.id}`] = { x: i * (W + GAP), y: y + H + 40, w: W, text: `${s.note}\n\nNew words, draft: ${s.flags.join('; ')}.`, size: 's' };
     });
     if (SCREENS.some((s) => s.c === c.id && s.opt)) notes[`o-${c.id}`] = { x: 4 * (W + GAP), y: y - 260, text: 'After the first recorded session: where it goes', kind: 'title1', maxW: 3 * (W + GAP) - GAP };
+    if (SCREENS.some((s) => s.c === c.id && s.opt > 3)) notes[`o2-${c.id}`] = { x: 7 * (W + GAP), y: y - 260, text: 'Option 3, the control drawn four more ways', kind: 'title1', maxW: 4 * (W + GAP) - GAP };
     notes[`c-${c.id}`] = { x: 3 * (W + GAP), y, w: 330, text: c.line, fill: ['gray', 'blue', 'green'][r] };
   });
   writeFileSync(join(root, 'canvas.json'), JSON.stringify({ v: 3, createdOnFiles: { v: 1, at: new Date().toISOString() }, title: 'Demo night — concepts', launch: { view: 'canvas' }, pages: [], boards, order, notes, designSystems: [] }, null, 1));
