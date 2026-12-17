@@ -2867,18 +2867,14 @@ a room reading the list is handing over cash in order, and a row drawn as a
 panel reads as a row that works differently. The bone belongs to E6's outcome
 block, which is where it now is.
 
-**`Night's net` is scores, and the transfers are balances.** The two lists
-disagree on purpose and the disagreement is the point: the transfers move the
-food money and the piggy bank as well as the winnings, and the nets are the
-winnings after the food money and the piggy bank came off. Both come off the
-engine — `resultFormula` for the one, `settle()`'s transfers for the other — and
-neither is computed on the screen. See B34.
-
-**The chips stay outlined.** `4a` fills them, `rgba(111,207,151,.13)` on a win
-and `rgba(240,112,92,.12)` on a loss. B23 is why they are not: a chip carrying a
-signed figure AND a coloured ground states one fact twice, and
-`tinted-result-row` walks every signed figure in the app up to the row that
-holds it. The outline keeps the chip an object without giving it an opinion.
+**No `Night's net` here since 17 December (B148).** `4a` draws the nets as a
+row of chips under the transfers. They were `resultFormula` — the same people,
+order and figures as E3's `Everyone after deductions`, one screen earlier — so
+the room read its result twice and the second time asked it nothing; with
+`PAYMENTS_HIDDEN` they were most of this screen. The owner asked for the
+duplication to go, and E3 keeps the nets. (They were scores and the transfers
+balances, B34; that still holds, across two screens instead of one.) A
+departure from the frame, decided by the owner, not by a cut.
 
 **Share and Export are still absent.** `4a` draws them as a secondary pair under
 `Close the session`. Neither has anywhere to go — `/share` is one person's share

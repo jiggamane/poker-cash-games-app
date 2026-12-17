@@ -209,8 +209,10 @@ export default function Deductions() {
 
   /*
    * EVERYONE AFTER DEDUCTIONS, AS A SENTENCE — `resultFormula`, the same call
-   * E4's night's-net list makes, so the two screens either side of this one
-   * cannot disagree about where the rules leave somebody. It decides the
+   * the settled night makes, so the two cannot disagree about where the rules
+   * leave somebody. Since B148 this is the only place in the ending flow the
+   * nets are shown before the close: E4 drew them again as chips, one screen
+   * later, and no longer does. It decides the
    * membership (the hole is a row, the collector is not), the order, and which
    * terms a person's night has; this screen decides nothing.
    *
