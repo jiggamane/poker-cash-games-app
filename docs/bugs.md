@@ -203,6 +203,31 @@ Locked by   hostedBy.test.ts (a hosted-elsewhere club reads as not host and
             supabase/test/05_member_read.sql (a member can read host_user_id)
 ```
 
+### B146 — Restore from a backup skips a night the server already holds part of
+
+```
+Seen        16 Dec, while planning the 15 Dec rescue (no harm done)
+Actual      moveIntoHostedGroups skips any night whose session the server
+            has (`onServer`, restoreIntoGroup.ts). A night passed mid-game
+            is exactly that: the first entries are on the server, the rest
+            only in the member's backup. Restore says "1 night restored"
+            on the host's phone and sends none of the missing entries.
+Fix         not yet. Either merge the backup's entries onto the server's
+            night (same ids, so they collapse) or say plainly that this
+            night cannot be moved this way.
+```
+
+### B147 — the role line cuts the recorder's name to nothing: "passed to \ at 18:35"
+
+```
+Seen        15 Dec, Andro's phone, screenshot: "Watching · passed to \ at
+            18:35" for a pass to Vahicka.
+Actual      RoleLine in session.tsx gives the name numberOfLines={1} between
+            two fixed texts; on that phone the row had no room and the name
+            was ellipsised down to a sliver.
+Fix         not yet. Needs a screen check that would go red for it.
+```
+
 ### B145 — one night the server refuses stops every other night on the phone from sending
 
 ```
