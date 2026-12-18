@@ -115,4 +115,18 @@ p.write_text(s)
 c = root / 'app/count-up.tsx'
 cs = c.read_text().replace('<Step label="1 of 3" />', '<Step label="1 of 2" />')
 c.write_text(cs)
+
+# 6. the game figure keeps the chips-out mark Deductions already draws in front
+#    of it (owner, board comment 18 Dec: "there is supposed to be icon for that
+#    value"). SessionRow is shared, so /settled gets the same mark.
+v = root / 'src/components/SessionViews.tsx'
+vs = v.read_text()
+gt = vs.index('function GameTerm')
+end = vs.index('\n}\n', gt)
+body = vs[gt:end]
+body = body.replace("  return (\n    <Text", "  return (\n    <View style={{ flexDirection: 'row', alignItems: 'center', gap: z(4) }}>\n    <Icon name=\"chipsOut\" color={t.muted} size={z(12)} />\n    <Text", 1)
+body = body.replace("    </Text>\n  );", "    </Text>\n    </View>\n  );", 1)
+vs = vs[:gt] + body + vs[end:]
+v.write_text(vs)
+
 print('prototype applied')
