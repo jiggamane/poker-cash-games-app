@@ -488,7 +488,7 @@ const [v3aW, v3aHtml] = [2140, page('v3 · recorded during the game', 2140, 1180
 <div style="display: flex; gap: 22px; align-items: flex-start">
 ${pcol('1 · Count up', 'keep', 'v3-dec12-05', 'Count up, balanced — unchanged', 'The standings are the COUNTED list Count up already has: everyone, won or lost, biggest first. No new block.')}
 ${arrow}
-${pcol('2 · Deductions', 'fix', 'v3-dec12-06a', 'Deductions — the settled row, on step 2', 'The final scores with the deductions in them, drawn by the component <code>/settled</code> draws them with: fork for the bill, coin for the piggy bank. <b>Vahicka −160 +1,400</b>, never netted.')}
+${pcol('2 · Deductions', 'fix', 'v3-dec12-06a', 'Deductions — the settled row, on step 2', 'The final scores with the deductions in them, drawn by the component <code>/settled</code> draws them with: chips-out arrow on the game, as Deductions has it today; fork for the bill, coin for the piggy bank. <b>Vahicka −160 +1,400</b>, never netted.')}
 ${pcol('2 · …scrolled', 'keep', 'v3-dec12-06b', 'The rule blocks — unchanged', 'Each rule as today: Change opens it, a share is tapped to type over it.')}
 ${pcol('2 · …the foot', 'keep', 'v3-dec12-06c', 'THE BILL, Add a spend, Change a rule — unchanged', 'Add a spend and the rules link are the screen\'s existing ones. The rounding row is drawn only when the night rounds, as on <code>/settled</code>.')}
 ${arrow}
@@ -510,6 +510,7 @@ ${pcol('4 · Settled', 'keep', 'v3-dec15-added-08', 'The settled night — uncha
 const REUSE = [
   ['Standings after the count', 'Count up\'s COUNTED · N list', '<code>app/count-up.tsx</code>', 'unchanged'],
   ['Final scores with deductions', '<code>SessionRow</code> over <code>settledRows(result, \'final\')</code>', '<code>/settled</code>, <code>/watch</code> (<code>NightResult</code>)', 'replaces Deductions\' own copy of the row'],
+  ['Chips-out arrow on the game figure', '<code>Icon chipsOut</code>, as Deductions\' <code>TermMark</code> draws it', '<code>app/deductions.tsx</code>', 'added to SessionRow\'s game figure, so /settled gets it too'],
   ['Fork / coin and the fronter\'s − +', '<code>SpendPair</code>, <code>SPEND_GLYPH</code> inside SessionRow', '<code>/settled</code>', 'replaces the netted +1,240'],
   ['PREVIEW tag and the provisional line', 'Deductions\' own', '<code>app/deductions.tsx</code>', 'unchanged'],
   ['Nothing to deduct', 'the note <i>Nothing comes off tonight</i>', '<code>app/deductions.tsx</code>', 'moved to the top, shown in place of the scores'],
