@@ -928,5 +928,83 @@
    "spendTotal": 1400,
    "billShared": 1400
   }
+ },
+ {
+  "id": "collector-seated",
+  "what": "Collected by: a player at the table",
+  "out": {
+   "ok": true,
+   "anything": true,
+   "rows": [
+    {
+     "name": "Levani",
+     "net": 15530,
+     "terms": [
+      "spend:bill 1120",
+      "spend:kitty 1850"
+     ]
+    },
+    {
+     "name": "Vahicka",
+     "net": 3580,
+     "terms": [
+      "spend:bill 160",
+      "back:bill 1400",
+      "spend:kitty 260"
+     ]
+    },
+    {
+     "name": "Oto",
+     "net": 1680,
+     "terms": [
+      "spend:bill 120",
+      "spend:kitty 200"
+     ]
+    },
+    {
+     "name": "Rati",
+     "net": -1400,
+     "terms": []
+    },
+    {
+     "name": "Shono",
+     "net": -9200,
+     "terms": []
+    },
+    {
+     "name": "Andro",
+     "net": -12500,
+     "terms": []
+    }
+   ],
+   "offRows": [],
+   "difference": 0,
+   "spendTotal": 1400,
+   "billShared": 1400
+  }
+ },
+ {
+  "id": "collector-unset",
+  "what": "Collected by: left unset — the editor says \"held by the group\"",
+  "out": {
+   "ok": false,
+   "error": "Rule \"Group piggy bank\" names a collector () who is not in the player list"
+  }
+ },
+ {
+  "id": "collector-bill-unset",
+  "what": "A bill rule made in the app: the editor hides Collected by, so it is unset",
+  "out": {
+   "ok": false,
+   "error": "Rule \"Kitchen & drinks\" names a collector () who is not in the player list"
+  }
+ },
+ {
+  "id": "collector-late",
+  "what": "Collected by: someone not playing, on a rule added after the night opened",
+  "out": {
+   "ok": false,
+   "error": "Rule \"Group piggy bank\" names a collector (Nino) who is not in the player list"
+  }
  }
 ]

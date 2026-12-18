@@ -122,3 +122,10 @@ back with `settledRows()` (→ `cases.json`). Gaps, on the board's Cases artboar
   exactly like a fronter.
 - **G3** SpendList's empty line still says "worked out at settle-up".
 - **G4** Settle up's "The piggy bank is set aside for the group." has no home.
+- **G5** a rule with *Collected by* left unset: the editor says "held by the
+  group", the engine refuses ("names a collector () who is not in the player list").
+- **G6** every bill rule made in the app: the editor hides *Collected by* for
+  bills and `draftRule` starts it `''`, so the night refuses — path B exactly.
+- **G7** a non-player collector chosen after the night opened: only `openNight`
+  adds such a person to `night.players`, so the engine does not know them.
+  G5–G7 are engine + code reading, not yet clicked through on a phone.
