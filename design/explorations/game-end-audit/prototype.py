@@ -9,7 +9,8 @@ Every piece it puts on a screen is a component the app already draws somewhere:
   - the rounding row is drawn only when the night rounds, as `/settled` does.
 Run:  python3 design/explorations/game-end-audit/prototype.py
 """
-import pathlib, re, sys
+import os, pathlib, re, sys
+HEAD = os.environ.get('PROTO_HEAD') == '1'
 
 root = pathlib.Path(__file__).resolve().parents[3] / 'apps/mobile'
 p = root / 'app/deductions.tsx'
@@ -128,5 +129,53 @@ body = body.replace("  return (\n    <Text", "  return (\n    <View style={{ fle
 body = body.replace("    </Text>\n  );", "    </Text>\n    </View>\n  );", 1)
 vs = vs[:gt] + body + vs[end:]
 v.write_text(vs)
+
+# 7. THE RULE HEAD, REDESIGNED FROM PIECES THE SCREEN ALREADY HAS (owner, board
+#    comment 18 Dec: "this doesn't look good, redesign the title+edit ui"). The
+#    name wrapped to two lines beside the pill and the total. Each rule now opens
+#    the way THE BILL does — a SectionLabel with the figure at its right — and
+#    the edit is the pencil the share rows already carry, after the figure. A rule that
+#    took nothing is its label alone (B149: the head alone).
+if HEAD:
+    d = root / 'app/deductions.tsx'
+    ds = d.read_text()
+    a = ds.index('    <Card>\n      {/*\n       * THE HEAD:')
+    b = ds.index('      </View>\n', ds.index('<View style={styles.blockTop}>', a)) + len('      </View>\n')
+    head = """    <>
+      <SectionLabel
+        text={perPerson && rule !== undefined ? `${deduction.name} · ${rateLabel(rule)}` : deduction.name}
+        quiet
+        right={
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: z(10) }}>
+            <Text style={{ fontFamily: 'head', fontSize: z(13), fontWeight: '700', fontVariant: ['tabular-nums'], color: empty ? t.muted : t.text }}>
+              {empty ? '—' : formatMoney(deduction.total)}
+            </Text>
+            {editable && (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`${deduction.name} · change the rule`}
+                onPress={() =>
+                  ruleId !== undefined &&
+                  router.push({ pathname: '/rule', params: { id: ruleId } })
+                }
+                hitSlop={12}
+                style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
+              >
+                <Icon name="pencil" color={t.muted} size={z(15)} />
+              </Pressable>
+            )}
+          </View>
+        }
+      />
+      {!idle && (
+    <Card>
+"""
+    ds = ds[:a] + head + ds[b:]
+    c = ds.index('    </Card>\n  );\n}', a)
+    ds = ds[:c] + '    </Card>\n      )}\n    </>\n  );\n}' + ds[c + len('    </Card>\n  );\n}'):]
+    # the sentence is now the card's first line, so it takes the card's top inset
+    ds = ds.replace("<Text style={[styles.blockNote, { color: t.muted }]}>\n          {empty && deduction.destination === 'bill'",
+                    "<Text style={[styles.blockNote, { color: t.muted, marginTop: z(12) }]}>\n          {empty && deduction.destination === 'bill'", 1)
+    d.write_text(ds)
 
 print('prototype applied')
