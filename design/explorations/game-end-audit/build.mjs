@@ -289,7 +289,7 @@ ${ruleCard('Group piggy bank · 10%', '$2,310', 'Held by Vahicka.', [['Levani', 
 const p12b = drawn('Deductions', '2 of 2', `
 <div style="font-size: 12px; color: ${D.muted}; padding: 0 4px">… the two rule cards, above</div>
 ${dLabel('Everyone after deductions', 'preview')}
-${dCard(['Levani', 'Vahicka', 'Oto'].map((n) => dRow(n, sgn(P(n).gross), sgn(P(n).final, '$'), D.win, t12(n))).join('') + ['Rati', 'Shono', 'Andro'].map((n) => dRow(n, '', sgn(P(n).final, '$'))).join(''))}
+${dCard(['Levani', 'Vahicka', 'Oto'].map((n) => dRow(n, sgn(P(n).gross), sgn(N12.formula[0][1].find((r) => r.player.playerId === n).net, '$'), D.win, t12(n))).join('') + ['Rati', 'Shono', 'Andro'].map((n) => dRow(n, '', sgn(N12.formula[0][1].find((r) => r.player.playerId === n).net, '$'))).join(''))}
 
 <div style="font-size: 13px; color: ${D.muted}; padding: 4px; line-height: 1.45">Provisional until you settle. Tap any figure above to change it.</div>
 `, 'Close the session');
@@ -329,10 +329,163 @@ ${callouts([
 ])}
 </div>`)];
 
+/* ═══ 5 · v2, after the owner's comments of 18 December ══════════════════
+ * Owner: "when we finish count up, we need to show the standing … then at the
+ * next screen, once we enter the deductions, if they were not yet there, then
+ * after adding them, we need to make sure we show the final scores with the
+ * deductions in them and in the UI that we currently use in the app, meaning
+ * with food icons and with piggy bank icons … whoever fronts this bill is
+ * shown the plus and the minus figures for that bill … differentiate whether
+ * we've already had or not the bills and the deductions."
+ * The tray is ScoreBreakdown's: offTable on offTableWash, the `food` and
+ * `piggy` glyphs from Icon.tsx, the fronter's share then what they get back. */
+const T = { top: '#0E121A', sheet: '#171C27', card: '#212836', text: '#ECEEF2', muted: '#9AA2B1', win: '#5CCB93', line: 'rgba(255,255,255,0.07)', off: '#D9D3C4', wash: 'rgba(217,211,196,0.09)' };
+const N15A = F.find((n) => n.key === 'dec15-added');
+const G = {
+  food: `<svg width="14" height="14" viewBox="0 0 20 20" fill="none" aria-hidden="true" style="flex: none"><g stroke="${T.off}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.8v3.9M6.7 2.8v3.9M8.9 2.8v3.9"/><path d="M4.5 6.7a2.2 2.2 0 0 0 4.4 0"/><path d="M6.7 8.9V17.2"/><path d="M13.5 17.2V10.6c-1.3-.4-2-1.6-2-3.4 0-2.3 1-4 2.6-4.4v14.4"/></g></svg>`,
+  piggy: `<svg width="14" height="14" viewBox="0 0 20 20" fill="none" aria-hidden="true" style="flex: none"><g stroke="${T.off}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7.1"/><circle cx="7.9" cy="7.9" r="1.35"/><circle cx="12.1" cy="12.1" r="1.35"/><path d="M13 7 7 13"/></g></svg>`,
+};
+const sg = (n) => (n > 0 ? '+' : '−') + num(n);
+/* The tray, off the engine's caption: food = the bill's charge then, for whoever fronted it, what comes back; piggy = the kitty's charge. */
+const tray = (night, who) => {
+  const cap = night.formula[0][1].find((r) => r.player.playerId === who).caption;
+  const amt = (key) => cap.find((c) => c.key === key)?.amount;
+  const pairs = [];
+  const bill = amt('bill-charge'), back = amt('bill-paid'), kitty = amt('kitty-charge');
+  if (bill !== undefined || back !== undefined) pairs.push(`${G.food}<span>${[bill, back].filter((x) => x !== undefined).map(sg).join(' ')}</span>`);
+  if (kitty !== undefined) pairs.push(`${G.piggy}<span>${sg(kitty)}</span>`);
+  if (!pairs.length) return '';
+  return `<span style="display: inline-flex; gap: 10px; align-items: center; background: ${T.wash}; color: ${T.off}; border-radius: 8px; padding: 3px 7px; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap">${pairs.map((x) => `<span style="display: inline-flex; gap: 4px; align-items: center">${x}</span>`).join('')}</span>`;
+};
+const cur = (night) => night.currency;
+/* The row's figure is the engine's net — resultFormula().net, what the app prints — not finalPosition, which also counts the piggy bank its holder only keeps. */
+const netOf = (night, who) => night.formula[0][1].find((r) => r.player.playerId === who).net;
+const scoreRow = (night, p, { withTray = true, sub = 'game' } = {}) => {
+  const net = netOf(night, p.name);
+  const fig = sub === 'counted' ? p.gross : net;
+  const subText = sub === 'counted' ? `counted ${cur(night)}${num(p.boughtIn + p.gross)}` : (net !== p.gross ? sg(p.gross) : '');
+  const tr = withTray ? tray(night, p.name) : '';
+  return `<div style="display: flex; justify-content: space-between; align-items: flex-start; padding: 8px 14px; gap: 8px; border-top: 1px solid ${T.line}">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15.5px; font-weight: 600">${esc(p.name)}</span>${subText ? `<span style="font-size: 12px; color: ${T.muted}; font-variant-numeric: tabular-nums">${esc(subText)}</span>` : ''}</div>
+<div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none"><span style="font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; color: ${fig > 0 ? T.win : T.text}">${(fig > 0 ? '+' : fig < 0 ? '−' : '') + cur(night) + num(fig)}</span>${tr}</div>
+</div>`;
+};
+const tCard = (inner, extra = '') => `<div style="background: ${T.card}; border-radius: 14px; overflow: hidden; ${extra}">${inner.replace(`border-top: 1px solid ${T.line}`, 'border-top: 0')}</div>`;
+const tLabel = (l, r = '') => `<div style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: ${T.muted}; padding: 2px 4px 0; text-transform: uppercase"><span>${l}</span><span>${r}</span></div>`;
+const tTerm = (l, r) => `<div style="display: flex; justify-content: space-between; padding: 11px 14px; border-top: 1px solid ${T.line}"><span style="font-size: 15px; font-weight: 600">${l}</span><span style="font-size: 13.5px; color: ${T.muted}">${r}</span></div>`;
+const tPill = (t) => `<span style="white-space: nowrap; font-size: 12.5px; font-weight: 600; background: rgba(255,255,255,0.08); color: ${T.text}; border-radius: 999px; padding: 4px 10px">✎ ${esc(t)}</span>`;
+const tButton = (t) => `<div style="border: 1.5px solid rgba(255,255,255,0.22); border-radius: 12px; padding: 11px; text-align: center; font-size: 15px; font-weight: 600">${esc(t)}</div>`;
+const tNote = (t) => `<div style="margin: 0 10px 10px; padding: 10px 12px; border-radius: 10px; background: rgba(124,58,237,0.22); font-size: 13px; line-height: 1.45">${esc(t)}</div>`;
+const sorted = (night) => night.players.slice().sort((a, b) => netOf(night, b.name) - netOf(night, a.name) || b.gross - a.gross);
+const sortedGross = (night) => night.players.slice().sort((a, b) => b.gross - a.gross);
+const phone2 = (title, step, top, body, bar) => `<div style="width: 340px; height: 740px; flex: none; border-radius: 34px; overflow: hidden; background: ${T.top}; color: ${T.text}; font-family: Figtree, Inter, system-ui, sans-serif; display: flex; flex-direction: column; box-shadow: 0 0 0 1px rgba(0,0,0,0.08), 0 12px 32px rgba(0,0,0,0.16)">
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 22px 18px 10px"><span style="font-size: 22px; font-weight: 700">‹&#160; ${esc(title)}</span><span style="font-size: 13px; color: ${T.muted}">${esc(step)}</span></div>
+${top}
+<div style="flex: 1; overflow: hidden; background: ${T.sheet}; border-radius: 22px 22px 0 0; padding: 14px 12px; display: flex; flex-direction: column; gap: 10px">${body}</div>
+<div style="height: 60px; flex: none; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700">${esc(bar)}</div>
+</div>`;
+const balancedTop = (night) => `<div style="display: flex; align-items: center; gap: 10px; padding: 0 18px 14px"><span style="width: 24px; height: 24px; border-radius: 50%; background: ${T.win}; color: ${T.top}; font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center">✓</span><span style="font-size: 22px; font-weight: 800; color: ${T.win}">Balanced</span><span style="font-size: 20px; font-weight: 700">${cur(night)}${num(night.players.reduce((a, p) => a + p.boughtIn, 0))}</span><span style="font-size: 13px; color: ${T.muted}">in play</span></div>`;
+
+/* Count up, balanced: the standings. */
+const standings = (night, rounding, ended) => phone2('Count up', '1 of 2', balancedTop(night), `
+${tLabel(`Standings · ${night.players.length}`)}
+${tCard(sortedGross(night).map((p) => scoreRow(night, p, { withTray: false, sub: 'counted' })).join(''))}
+${tCard(tTerm('Rounding · ' + rounding[0], rounding[1]) + tTerm('Ended · ' + ended, 'same night'))}`, 'Next');
+
+/* A rule card, as Deductions draws it today, with its spend inside it. */
+const rule2 = (title, total, sentence, rows, spend = '') => tCard(`<div style="display: flex; justify-content: space-between; align-items: center; padding: 11px 14px 2px; gap: 8px"><span style="font-size: 15.5px; font-weight: 700; line-height: 1.25">${esc(title)}</span><span style="display: flex; gap: 8px; align-items: center; flex: none">${tPill('Change')}<span style="font-size: 17px; font-weight: 700">${esc(total)}</span></span></div>
+<div style="font-size: 12px; color: ${T.muted}; padding: 2px 14px 6px; line-height: 1.4">${esc(sentence)}</div>
+${rows.map(([n, sub, fig]) => `<div style="display: flex; justify-content: space-between; padding: 7px 14px; border-top: 1px solid ${T.line}"><span style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 15px; font-weight: 600">${esc(n)}</span><span style="font-size: 12px; color: ${T.muted}">${esc(sub)}</span></span><span style="font-size: 15.5px; font-weight: 700">${esc(fig)}</span></div>`).join('')}${spend}`);
+const spendLine = (time, what, who) => `<div style="display: flex; justify-content: space-between; gap: 8px; padding: 9px 14px; border-top: 1px solid ${T.line}; font-size: 13px; color: ${T.muted}"><span style="display: flex; gap: 6px; align-items: center">${G.food}<span>${esc(time)} · ${esc(what)}</span></span><span>${esc(who)}</span></div>`;
+const rulesFor = (night) => {
+  const c = cur(night);
+  const ch = (rule) => night.deductions.find((d) => d.rule === rule);
+  const k = ch('kitchen'), p = ch('kitty');
+  const name = (id) => id;
+  const gross = (id) => night.players.find((x) => x.name === id).gross;
+  return [
+    rule2('Kitchen & drinks', c + num(k.total), `Split between the winners, by the size of each win · ${k.credits.map((x) => `${x.playerId} fronted ${c}${num(x.amount)}`).join(', ')}.`,
+      k.charges.map((x) => [name(x.playerId), 'share of the bill', c + num(x.amount)]), spendLine(night.key === 'dec12' ? '11:01' : '11:06', night.key === 'dec12' ? 'Food' : 'Food', `${k.credits[0].playerId} fronted it`)),
+    rule2('Group piggy bank · 10%', c + num(p.total), `Only the winners pay · ${p.credits[0].playerId} holds it.`,
+      p.charges.map((x) => [name(x.playerId), `10% of ${num(gross(x.playerId))}`, c + num(x.amount)])),
+  ].join('\n');
+};
+/* Deductions with something on it: final scores first, in the app's tray. */
+const dedTop = (night) => phone2('Deductions', '2 of 2', '', `
+${tLabel('Everyone after deductions', `${cur(night)}${num(night.totalOffTable)} off`)}
+${tCard(sorted(night).map((p) => scoreRow(night, p)).join(''))}
+<div style="font-size: 12.5px; color: ${T.muted}; padding: 0 4px; line-height: 1.45">Provisional until you settle. Tap any figure below to change it.</div>`, 'Close the session');
+const dedFoot = (night) => phone2('Deductions', '2 of 2', '', `
+${tLabel('Deductions', cur(night) + num(night.totalOffTable))}
+${rulesFor(night)}
+<div style="display: flex; gap: 8px">${tButton('+ Add a spend')}${tButton('+ Add a rule')}</div>`, 'Close the session');
+
+/* Deductions with nothing on it yet. */
+const N15plain = N15;
+const dedEmpty = phone2('Deductions', '2 of 2', '', `
+${tLabel('Nothing comes off tonight')}
+${tCard(`<div style="padding: 14px; font-size: 14px; line-height: 1.5">No spends or money rules were recorded during the game. Add them now, or close the night as counted.</div>
+<div style="display: flex; gap: 8px; padding: 0 12px 12px">${tButton('+ Add a spend')}${tButton('+ Add a rule')}</div>`)}
+${tLabel('Everyone', 'as counted')}
+${tCard(sorted(N15plain).map((p) => scoreRow(N15plain, p, { withTray: false })).join(''))}`, 'Close the session');
+const dedUnshared = phone2('Deductions', '2 of 2', '', `
+${tLabel('Nothing comes off tonight')}
+${tCard(`<div style="display: flex; justify-content: space-between; padding: 12px 14px 2px"><span style="display: flex; gap: 6px; align-items: center; font-size: 15.5px; font-weight: 700">${G.food}Food</span><span style="font-size: 17px; font-weight: 700">₾1,200</span></div>
+<div style="font-size: 12px; color: ${T.muted}; padding: 0 14px 8px">11:06 · Vahicka fronted it</div>
+${tNote('No rule shares this spend, so nobody pays Vahicka back for it.')}
+<div style="display: flex; gap: 8px; padding: 0 12px 12px">${tButton('Share it as the bill')}${tButton('+ Add a rule')}</div>`)}
+${tLabel('Everyone', 'as counted')}
+${tCard(sorted(N15plain).map((p) => scoreRow(N15plain, p, { withTray: false })).join(''))}`, 'Close the session');
+
+const settled2 = (night, title, span, rounding, ended) => phone2(title, '', `<div style="display: flex; justify-content: space-between; align-items: center; padding: 0 18px 12px; font-size: 13px; color: ${T.muted}"><span>${span}</span><span style="background: rgba(255,255,255,0.08); color: ${T.text}; border-radius: 999px; padding: 4px 10px; font-weight: 600">Final, detailed ⌄</span></div>`, `
+${tCard(sorted(night).map((p) => scoreRow(night, p)).join(''))}
+${tCard(`<div style="display: flex; justify-content: space-between; padding: 10px 14px 4px; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: ${T.muted}"><span>DEDUCTIONS</span><span>${cur(night)}${num(night.totalOffTable)}</span></div>` + night.deductions.map((d) => `<div style="display: flex; justify-content: space-between; padding: 5px 14px; font-size: 13px"><span style="display: flex; gap: 6px; align-items: center">${d.rule === 'kitchen' ? G.food : G.piggy}${d.rule === 'kitchen' ? 'Kitchen &amp; drinks' : 'Group piggy bank'} <span style="color: ${T.muted}">${d.credits[0].playerId}</span></span><span>${cur(night)}${num(d.total)}</span></div>`).join('') + '<div style="height: 8px"></div>' + tTerm('Rounding · ' + rounding[0], rounding[1]) + tTerm('Ended · ' + ended, 'same night'))}`, '');
+
+const col = (label, phoneHtml, note, draftList = []) => `<div style="display: flex; flex-direction: column; gap: 12px; width: 340px; flex: none">${tag('fix', label)}${phoneHtml}<div style="font-size: 14px; line-height: 1.45; color: ${MUTED}">${note}</div>${drafts(draftList)}</div>`;
+const arrow = `<div aria-hidden="true" style="flex: none; align-self: center; font-size: 28px; color: #B5B1A6; margin-top: -120px">→</div>`;
+
+const [v2aW, v2aHtml] = [2200, page('Proposed v2 · recorded during the game', 2200, 1240, `${head('Proposed v2 · 18 December · path A', 'Spends and rules were recorded during the game', 'The 12 December night as it happened: the food was added at 11:01 and the group\'s rules were on the night from the start. Count up ends on the standings; Deductions already has something on it, so it opens straight on the final scores — in the app\'s own tray, fork and knife for the bill, the percent coin for the piggy bank — with the rules below, each one editable, and room to add.')}
+<div style="display: flex; gap: 22px; align-items: flex-start">
+${col('1 · Count up, balanced', standings(N12, ['nearest $10', 'on the nets'], '23:19'), 'The standings: every player, biggest winner first, with what they won or lost at the table. Nothing has come off yet, so these are chips only.', ['Standings · 6'])}
+${arrow}
+${col('2 · Deductions, top', dedTop(N12), 'The final scores with the deductions in them. <b>Vahicka fronted the food</b>: the fork and knife reads <b>−160 +1,400</b> — the share of the bill, and the bill paid back — never netted to +1,240.', ['$3,710 off (right of the label)'])}
+${col('2 · Deductions, scrolled', dedFoot(N12), 'What came off, rule by rule: Change on each card edits the rule; Add a spend and Add a rule add to it. The food spend sits inside the card that shares it. The figures above update in place.', ['Only the winners pay · Vahicka holds it.', '+ Add a spend and + Add a rule side by side (both labels exist)'])}
+${arrow}
+${col('3 · The night, settled', settled2(N12, 'Sat 12 Dec', '13:29 → 23:19', ['nearest $10', 'on the nets'], '23:19'), 'The same rows and the same tray, now the record. Rounding is shown here and on Count up, and nowhere between.', [])}
+</div>`)];
+
+const [v2bW, v2bHtml] = [2560, page('Proposed v2 · nothing recorded during the game', 2560, 1300, `${head('Proposed v2 · 18 December · path B', 'Nothing was recorded during the game', 'The 15 December night. Count up ends on the same standings. Deductions opens on what is there, which is nothing, and says so, with both ways to add. Once something is added the screen becomes path A\'s screen: the final scores in the tray, the rules below. The figures in the last two phones are the engine\'s for 15 December with the group\'s usual rules added at the end — Kitchen &amp; drinks by size of win and the 10% piggy bank.')}
+<div style="display: flex; gap: 22px; align-items: flex-start">
+${col('1 · Count up, balanced', standings(N15, ['off', 'to the ₾'], '22:59'), 'Eight players, biggest winner first.', ['Standings · 8', 'to the ₾ (the rounding value, in the night\'s currency)'])}
+${arrow}
+${col('2a · Deductions, nothing yet', dedEmpty, 'No spend and no rule on the night. The card says so and offers both. Closing as counted is still one tap.', ['No spends or money rules were recorded during the game. Add them now, or close the night as counted.', 'Everyone · as counted'])}
+${col('2b · …a spend, but no rule', dedUnshared, 'What 15 December really had: ₾1,200 of food Vahicka fronted, and no rule to share it. Said out loud, with one tap to share it.', ['No rule shares this spend, so nobody pays Vahicka back for it.', 'Share it as the bill'])}
+${arrow}
+${col('3 · After adding: the final scores', dedTop(N15A), '<b>Vahicka reads −260 +1,200</b> on the fork and knife — a ₾260 share of the bill and the ₾1,200 fronted, back — and −520 to the piggy bank. Andro −680 −1,360. The losers pay nothing: winners-only rules.', [])}
+${col('3 · …scrolled: the rules', dedFoot(N15A), 'The same cards as path A, each editable, with Add a spend and Add a rule under them. From here on there is no difference between a night that had them from the start and one that got them at the end.', ['Only the winners pay · Vahicka holds it.'])}
+</div>`)];
+
+/* The branching, as boxes. */
+const box = (t, sub, c = INK) => `<div style="background: ${CARD}; border: 2px solid ${c}; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; width: 250px; flex: none"><span style="font-size: 17px; font-weight: 800">${t}</span><span style="font-size: 13.5px; color: ${MUTED}; line-height: 1.4">${sub}</span></div>`;
+const arr = (label = '') => `<div aria-hidden="true" style="display: flex; flex-direction: column; align-items: center; flex: none; width: 90px; color: ${MUTED}; font-size: 12.5px; font-weight: 700"><span>${label}</span><span style="font-size: 26px; color: #9A968B">→</span></div>`;
+const [v2lW, v2lHtml] = [1700, page('Proposed v2 · the rule', 1840, 520, `${head('Proposed v2 · how Deductions decides what to show', 'One screen, two openings', 'The only question is whether anything that comes off the table is on the night when the count balances: a spend, or an active money rule.')}
+<div style="display: flex; align-items: center">
+${box('Count up · balanced', 'The standings: everyone, won or lost, chips only.')}
+${arr()}
+${box('Anything to deduct?', 'A spend recorded, or a money rule on the night.', FIX)}
+<div style="display: flex; flex-direction: column; gap: 26px">
+<div style="display: flex; align-items: center">${arr('yes')}${box('Deductions · with figures', 'Final scores in the tray, the rules below. Change a rule, add a spend, add a rule.', '#15803D')}</div>
+<div style="display: flex; align-items: center">${arr('no')}${box('Deductions · nothing yet', 'Says so. Add a spend, add a rule — or a spend with no rule, said out loud.', GAP)}${arr('added')}<span style="font-size: 14px; font-weight: 700; color: #15803D; white-space: nowrap">↑ becomes “with figures”</span></div>
+</div>
+${arr()}
+${box('Close the session', 'From either: the bar on Deductions. Then the settled night.')}
+</div>`)];
+
 /* ═══ write the canvas ══════════════════════════════════════════════════ */
 const files = [['Main.dc.html', mainW, 1500, mainHtml], ['RepeatMap.dc.html', mapW, 1000, mapHtml]];
 for (const [f, w, html] of boards) files.push([f, w, 920, html]);
 files.push(['Proposal.dc.html', propW, 1280, propHtml]);
+files.push(['ProposalV2-Rule.dc.html', 1840, 520, v2lHtml], ['ProposalV2-Recorded.dc.html', v2aW, 1240, v2aHtml], ['ProposalV2-AddedAtEnd.dc.html', v2bW, 1300, v2bHtml]);
 for (const [f, , , html] of files) writeFileSync(join(out, f), html);
 
 const layout = {}; const order = [];
@@ -340,7 +493,10 @@ const place = (f, x, y, w, h, title) => { layout[f] = { x, y, w, h, title }; ord
 const wOf = (f) => files.find((r) => r[0] === f)[1];
 place('Main.dc.html', 0, 0, 1440, 1500, 'The audit');
 place('RepeatMap.dc.html', 1520, 0, 1440, 1000, 'The repeat map');
-place('Proposal.dc.html', 3040, 0, 2100, 1280, 'Proposed flow');
+place('Proposal.dc.html', 3040, 0, 2100, 1280, 'Proposed flow · v1');
+place('ProposalV2-Rule.dc.html', 0, -2540, 1840, 520, 'v2 · the rule');
+place('ProposalV2-Recorded.dc.html', 0, -1900, 2200, 1240, 'v2 · A · recorded during the game');
+place('ProposalV2-AddedAtEnd.dc.html', 2280, -1900, 2560, 1300, 'v2 · B · nothing recorded');
 let x = 0;
 for (const f of ['Dec15-CountUp.dc.html', 'Dec15-Deductions.dc.html', 'Dec15-SettleUp.dc.html', 'Dec15-Settled.dc.html']) { place(f, x, 1900, wOf(f), 920, f.replace('.dc.html', '')); x += wOf(f) + 80; }
 x = 0;
@@ -349,6 +505,7 @@ const canvas = {
   v: 3, createdOnFiles: { v: 1, at: new Date().toISOString() }, title: 'Game end audit — the last two real nights',
   launch: { view: 'canvas' }, pages: [], boards: layout, order,
   notes: {
+    tv2: { x: 0, y: -2840, text: 'Proposed v2 — after the owner\u2019s comments, 18 December', kind: 'title1', maxW: 4840 },
     t0: { x: 0, y: -300, text: 'Game end — the audit and the proposal', kind: 'title1', maxW: 5140 },
     t1: { x: 0, y: 1640, text: '15 December — the last game, as the app draws it', kind: 'title1', maxW: 5140 },
     t2: { x: 0, y: 3000, text: '12 December — the one before', kind: 'title1', maxW: 5140 },

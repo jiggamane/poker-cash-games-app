@@ -4068,5 +4068,3043 @@
     "float": true
    }
   ]
+ },
+ {
+  "key": "dec15-added",
+  "label": "15 December, rules added at the end",
+  "currency": "₾",
+  "stakes": "₾5 / ₾5",
+  "started": "14:14",
+  "ended": "22:59",
+  "roundingMode": null,
+  "entries": 53,
+  "buyins": 50,
+  "reconciliation": {
+   "chipsOnTable": 53000,
+   "counted": 53000,
+   "difference": 0,
+   "reconciled": true
+  },
+  "totalOffTable": 3600,
+  "rounding": {
+   "on": false,
+   "worst": 0
+  },
+  "players": [
+   {
+    "name": "Andro",
+    "boughtIn": 500,
+    "gross": 13600,
+    "credited": 0,
+    "final": 11560
+   },
+   {
+    "name": "Goga",
+    "boughtIn": 9000,
+    "gross": -9000,
+    "credited": 0,
+    "final": -9000
+   },
+   {
+    "name": "Levani",
+    "boughtIn": 1000,
+    "gross": 3200,
+    "credited": 0,
+    "final": 2720
+   },
+   {
+    "name": "Nika",
+    "boughtIn": 7000,
+    "gross": 2000,
+    "credited": 0,
+    "final": 1700
+   },
+   {
+    "name": "Oto",
+    "boughtIn": 4500,
+    "gross": -500,
+    "credited": 0,
+    "final": -500
+   },
+   {
+    "name": "Rati",
+    "boughtIn": 14000,
+    "gross": -11700,
+    "credited": 0,
+    "final": -11700
+   },
+   {
+    "name": "Shono",
+    "boughtIn": 11000,
+    "gross": -2800,
+    "credited": 0,
+    "final": -2800
+   },
+   {
+    "name": "Vahicka",
+    "boughtIn": 6000,
+    "gross": 5200,
+    "credited": 3600,
+    "final": 8020
+   }
+  ],
+  "deductions": [
+   {
+    "rule": "kitchen",
+    "total": 1200,
+    "charges": [
+     {
+      "playerId": "Andro",
+      "amount": 680
+     },
+     {
+      "playerId": "Vahicka",
+      "amount": 260
+     },
+     {
+      "playerId": "Levani",
+      "amount": 160
+     },
+     {
+      "playerId": "Nika",
+      "amount": 100
+     }
+    ],
+    "credits": [
+     {
+      "playerId": "Vahicka",
+      "amount": 1200
+     }
+    ]
+   },
+   {
+    "rule": "kitty",
+    "total": 2400,
+    "charges": [
+     {
+      "playerId": "Andro",
+      "amount": 1360
+     },
+     {
+      "playerId": "Vahicka",
+      "amount": 520
+     },
+     {
+      "playerId": "Levani",
+      "amount": 320
+     },
+     {
+      "playerId": "Nika",
+      "amount": 200
+     }
+    ],
+    "credits": [
+     {
+      "playerId": "Vahicka",
+      "amount": 2400
+     }
+    ]
+   }
+  ],
+  "transfers": [
+   [
+    "Rati",
+    "Andro",
+    11560
+   ],
+   [
+    "Rati",
+    "Vahicka",
+    140
+   ],
+   [
+    "Goga",
+    "Vahicka",
+    7880
+   ],
+   [
+    "Goga",
+    "Levani",
+    1120
+   ],
+   [
+    "Shono",
+    "Nika",
+    1700
+   ],
+   [
+    "Shono",
+    "Levani",
+    1100
+   ],
+   [
+    "Oto",
+    "Levani",
+    500
+   ]
+  ],
+  "stored": {
+   "totalOffTable": null,
+   "transfers": []
+  },
+  "matchesStored": false,
+  "gameResults": [
+   {
+    "player": {
+     "playerId": "Andro",
+     "name": "Andro",
+     "boughtIn": 500,
+     "endedWith": 14100,
+     "grossResult": 13600,
+     "roundedBy": 0,
+     "charged": 2040,
+     "credited": 0,
+     "finalPosition": 11560
+    },
+    "game": 13600
+   },
+   {
+    "player": {
+     "playerId": "Vahicka",
+     "name": "Vahicka",
+     "boughtIn": 6000,
+     "endedWith": 11200,
+     "grossResult": 5200,
+     "roundedBy": 0,
+     "charged": 780,
+     "credited": 3600,
+     "finalPosition": 8020
+    },
+    "game": 5200
+   },
+   {
+    "player": {
+     "playerId": "Levani",
+     "name": "Levani",
+     "boughtIn": 1000,
+     "endedWith": 4200,
+     "grossResult": 3200,
+     "roundedBy": 0,
+     "charged": 480,
+     "credited": 0,
+     "finalPosition": 2720
+    },
+    "game": 3200
+   },
+   {
+    "player": {
+     "playerId": "Nika",
+     "name": "Nika",
+     "boughtIn": 7000,
+     "endedWith": 9000,
+     "grossResult": 2000,
+     "roundedBy": 0,
+     "charged": 300,
+     "credited": 0,
+     "finalPosition": 1700
+    },
+    "game": 2000
+   },
+   {
+    "player": {
+     "playerId": "Oto",
+     "name": "Oto",
+     "boughtIn": 4500,
+     "endedWith": 4000,
+     "grossResult": -500,
+     "roundedBy": 0,
+     "charged": 0,
+     "credited": 0,
+     "finalPosition": -500
+    },
+    "game": -500
+   },
+   {
+    "player": {
+     "playerId": "Shono",
+     "name": "Shono",
+     "boughtIn": 11000,
+     "endedWith": 8200,
+     "grossResult": -2800,
+     "roundedBy": 0,
+     "charged": 0,
+     "credited": 0,
+     "finalPosition": -2800
+    },
+    "game": -2800
+   },
+   {
+    "player": {
+     "playerId": "Goga",
+     "name": "Goga",
+     "boughtIn": 9000,
+     "endedWith": 0,
+     "grossResult": -9000,
+     "roundedBy": 0,
+     "charged": 0,
+     "credited": 0,
+     "finalPosition": -9000
+    },
+    "game": -9000
+   },
+   {
+    "player": {
+     "playerId": "Rati",
+     "name": "Rati",
+     "boughtIn": 14000,
+     "endedWith": 2300,
+     "grossResult": -11700,
+     "roundedBy": 0,
+     "charged": 0,
+     "credited": 0,
+     "finalPosition": -11700
+    },
+    "game": -11700
+   }
+  ],
+  "formula": [
+   [
+    "Andro",
+    [
+     {
+      "player": {
+       "playerId": "Andro",
+       "name": "Andro",
+       "boughtIn": 500,
+       "endedWith": 14100,
+       "grossResult": 13600,
+       "roundedBy": 0,
+       "charged": 2040,
+       "credited": 0,
+       "finalPosition": 11560
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": 13600
+       },
+       {
+        "key": "bill",
+        "label": "food",
+        "amount": -680
+       },
+       {
+        "key": "kitty",
+        "label": "piggy",
+        "amount": -1360
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": 13600,
+        "kind": "game",
+        "word": null
+       },
+       {
+        "key": "bill-charge",
+        "amount": -680,
+        "kind": "charge",
+        "word": null
+       },
+       {
+        "key": "kitty-charge",
+        "amount": -1360,
+        "kind": "charge",
+        "word": null
+       }
+      ],
+      "net": 11560,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Vahicka",
+       "name": "Vahicka",
+       "boughtIn": 6000,
+       "endedWith": 11200,
+       "grossResult": 5200,
+       "roundedBy": 0,
+       "charged": 780,
+       "credited": 3600,
+       "finalPosition": 8020
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": 5200
+       },
+       {
+        "key": "bill",
+        "label": "food",
+        "amount": 940
+       },
+       {
+        "key": "kitty",
+        "label": "piggy",
+        "amount": -520
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": 5200,
+        "kind": "game",
+        "word": null
+       },
+       {
+        "key": "bill-charge",
+        "amount": -260,
+        "kind": "charge",
+        "word": null
+       },
+       {
+        "key": "kitty-charge",
+        "amount": -520,
+        "kind": "charge",
+        "word": null
+       },
+       {
+        "key": "bill-paid",
+        "amount": 1200,
+        "kind": "compensation",
+        "word": "paid"
+       }
+      ],
+      "net": 5620,
+      "held": 2400
+     },
+     {
+      "player": {
+       "playerId": "Levani",
+       "name": "Levani",
+       "boughtIn": 1000,
+       "endedWith": 4200,
+       "grossResult": 3200,
+       "roundedBy": 0,
+       "charged": 480,
+       "credited": 0,
+       "finalPosition": 2720
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": 3200
+       },
+       {
+        "key": "bill",
+        "label": "food",
+        "amount": -160
+       },
+       {
+        "key": "kitty",
+        "label": "piggy",
+        "amount": -320
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": 3200,
+        "kind": "game",
+        "word": null
+       },
+       {
+        "key": "bill-charge",
+        "amount": -160,
+        "kind": "charge",
+        "word": null
+       },
+       {
+        "key": "kitty-charge",
+        "amount": -320,
+        "kind": "charge",
+        "word": null
+       }
+      ],
+      "net": 2720,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Nika",
+       "name": "Nika",
+       "boughtIn": 7000,
+       "endedWith": 9000,
+       "grossResult": 2000,
+       "roundedBy": 0,
+       "charged": 300,
+       "credited": 0,
+       "finalPosition": 1700
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": 2000
+       },
+       {
+        "key": "bill",
+        "label": "food",
+        "amount": -100
+       },
+       {
+        "key": "kitty",
+        "label": "piggy",
+        "amount": -200
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": 2000,
+        "kind": "game",
+        "word": null
+       },
+       {
+        "key": "bill-charge",
+        "amount": -100,
+        "kind": "charge",
+        "word": null
+       },
+       {
+        "key": "kitty-charge",
+        "amount": -200,
+        "kind": "charge",
+        "word": null
+       }
+      ],
+      "net": 1700,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Oto",
+       "name": "Oto",
+       "boughtIn": 4500,
+       "endedWith": 4000,
+       "grossResult": -500,
+       "roundedBy": 0,
+       "charged": 0,
+       "credited": 0,
+       "finalPosition": -500
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": -500
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": -500,
+        "kind": "game",
+        "word": null
+       }
+      ],
+      "net": -500,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Shono",
+       "name": "Shono",
+       "boughtIn": 11000,
+       "endedWith": 8200,
+       "grossResult": -2800,
+       "roundedBy": 0,
+       "charged": 0,
+       "credited": 0,
+       "finalPosition": -2800
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": -2800
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": -2800,
+        "kind": "game",
+        "word": null
+       }
+      ],
+      "net": -2800,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Goga",
+       "name": "Goga",
+       "boughtIn": 9000,
+       "endedWith": 0,
+       "grossResult": -9000,
+       "roundedBy": 0,
+       "charged": 0,
+       "credited": 0,
+       "finalPosition": -9000
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": -9000
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": -9000,
+        "kind": "game",
+        "word": null
+       }
+      ],
+      "net": -9000,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Rati",
+       "name": "Rati",
+       "boughtIn": 14000,
+       "endedWith": 2300,
+       "grossResult": -11700,
+       "roundedBy": 0,
+       "charged": 0,
+       "credited": 0,
+       "finalPosition": -11700
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": -11700
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": -11700,
+        "kind": "game",
+        "word": null
+       }
+      ],
+      "net": -11700,
+      "held": 0
+     }
+    ]
+   ],
+   [
+    "Goga",
+    [
+     {
+      "player": {
+       "playerId": "Andro",
+       "name": "Andro",
+       "boughtIn": 500,
+       "endedWith": 14100,
+       "grossResult": 13600,
+       "roundedBy": 0,
+       "charged": 2040,
+       "credited": 0,
+       "finalPosition": 11560
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": 13600
+       },
+       {
+        "key": "bill",
+        "label": "food",
+        "amount": -680
+       },
+       {
+        "key": "kitty",
+        "label": "piggy",
+        "amount": -1360
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": 13600,
+        "kind": "game",
+        "word": null
+       },
+       {
+        "key": "bill-charge",
+        "amount": -680,
+        "kind": "charge",
+        "word": null
+       },
+       {
+        "key": "kitty-charge",
+        "amount": -1360,
+        "kind": "charge",
+        "word": null
+       }
+      ],
+      "net": 11560,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Vahicka",
+       "name": "Vahicka",
+       "boughtIn": 6000,
+       "endedWith": 11200,
+       "grossResult": 5200,
+       "roundedBy": 0,
+       "charged": 780,
+       "credited": 3600,
+       "finalPosition": 8020
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": 5200
+       },
+       {
+        "key": "bill",
+        "label": "food",
+        "amount": 940
+       },
+       {
+        "key": "kitty",
+        "label": "piggy",
+        "amount": -520
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": 5200,
+        "kind": "game",
+        "word": null
+       },
+       {
+        "key": "bill-charge",
+        "amount": -260,
+        "kind": "charge",
+        "word": null
+       },
+       {
+        "key": "kitty-charge",
+        "amount": -520,
+        "kind": "charge",
+        "word": null
+       },
+       {
+        "key": "bill-paid",
+        "amount": 1200,
+        "kind": "compensation",
+        "word": "paid"
+       }
+      ],
+      "net": 5620,
+      "held": 2400
+     },
+     {
+      "player": {
+       "playerId": "Levani",
+       "name": "Levani",
+       "boughtIn": 1000,
+       "endedWith": 4200,
+       "grossResult": 3200,
+       "roundedBy": 0,
+       "charged": 480,
+       "credited": 0,
+       "finalPosition": 2720
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": 3200
+       },
+       {
+        "key": "bill",
+        "label": "food",
+        "amount": -160
+       },
+       {
+        "key": "kitty",
+        "label": "piggy",
+        "amount": -320
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": 3200,
+        "kind": "game",
+        "word": null
+       },
+       {
+        "key": "bill-charge",
+        "amount": -160,
+        "kind": "charge",
+        "word": null
+       },
+       {
+        "key": "kitty-charge",
+        "amount": -320,
+        "kind": "charge",
+        "word": null
+       }
+      ],
+      "net": 2720,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Nika",
+       "name": "Nika",
+       "boughtIn": 7000,
+       "endedWith": 9000,
+       "grossResult": 2000,
+       "roundedBy": 0,
+       "charged": 300,
+       "credited": 0,
+       "finalPosition": 1700
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": 2000
+       },
+       {
+        "key": "bill",
+        "label": "food",
+        "amount": -100
+       },
+       {
+        "key": "kitty",
+        "label": "piggy",
+        "amount": -200
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": 2000,
+        "kind": "game",
+        "word": null
+       },
+       {
+        "key": "bill-charge",
+        "amount": -100,
+        "kind": "charge",
+        "word": null
+       },
+       {
+        "key": "kitty-charge",
+        "amount": -200,
+        "kind": "charge",
+        "word": null
+       }
+      ],
+      "net": 1700,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Oto",
+       "name": "Oto",
+       "boughtIn": 4500,
+       "endedWith": 4000,
+       "grossResult": -500,
+       "roundedBy": 0,
+       "charged": 0,
+       "credited": 0,
+       "finalPosition": -500
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": -500
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": -500,
+        "kind": "game",
+        "word": null
+       }
+      ],
+      "net": -500,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Shono",
+       "name": "Shono",
+       "boughtIn": 11000,
+       "endedWith": 8200,
+       "grossResult": -2800,
+       "roundedBy": 0,
+       "charged": 0,
+       "credited": 0,
+       "finalPosition": -2800
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": -2800
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": -2800,
+        "kind": "game",
+        "word": null
+       }
+      ],
+      "net": -2800,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Goga",
+       "name": "Goga",
+       "boughtIn": 9000,
+       "endedWith": 0,
+       "grossResult": -9000,
+       "roundedBy": 0,
+       "charged": 0,
+       "credited": 0,
+       "finalPosition": -9000
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": -9000
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": -9000,
+        "kind": "game",
+        "word": null
+       }
+      ],
+      "net": -9000,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Rati",
+       "name": "Rati",
+       "boughtIn": 14000,
+       "endedWith": 2300,
+       "grossResult": -11700,
+       "roundedBy": 0,
+       "charged": 0,
+       "credited": 0,
+       "finalPosition": -11700
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": -11700
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": -11700,
+        "kind": "game",
+        "word": null
+       }
+      ],
+      "net": -11700,
+      "held": 0
+     }
+    ]
+   ],
+   [
+    "Levani",
+    [
+     {
+      "player": {
+       "playerId": "Andro",
+       "name": "Andro",
+       "boughtIn": 500,
+       "endedWith": 14100,
+       "grossResult": 13600,
+       "roundedBy": 0,
+       "charged": 2040,
+       "credited": 0,
+       "finalPosition": 11560
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": 13600
+       },
+       {
+        "key": "bill",
+        "label": "food",
+        "amount": -680
+       },
+       {
+        "key": "kitty",
+        "label": "piggy",
+        "amount": -1360
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": 13600,
+        "kind": "game",
+        "word": null
+       },
+       {
+        "key": "bill-charge",
+        "amount": -680,
+        "kind": "charge",
+        "word": null
+       },
+       {
+        "key": "kitty-charge",
+        "amount": -1360,
+        "kind": "charge",
+        "word": null
+       }
+      ],
+      "net": 11560,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Vahicka",
+       "name": "Vahicka",
+       "boughtIn": 6000,
+       "endedWith": 11200,
+       "grossResult": 5200,
+       "roundedBy": 0,
+       "charged": 780,
+       "credited": 3600,
+       "finalPosition": 8020
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": 5200
+       },
+       {
+        "key": "bill",
+        "label": "food",
+        "amount": 940
+       },
+       {
+        "key": "kitty",
+        "label": "piggy",
+        "amount": -520
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": 5200,
+        "kind": "game",
+        "word": null
+       },
+       {
+        "key": "bill-charge",
+        "amount": -260,
+        "kind": "charge",
+        "word": null
+       },
+       {
+        "key": "kitty-charge",
+        "amount": -520,
+        "kind": "charge",
+        "word": null
+       },
+       {
+        "key": "bill-paid",
+        "amount": 1200,
+        "kind": "compensation",
+        "word": "paid"
+       }
+      ],
+      "net": 5620,
+      "held": 2400
+     },
+     {
+      "player": {
+       "playerId": "Levani",
+       "name": "Levani",
+       "boughtIn": 1000,
+       "endedWith": 4200,
+       "grossResult": 3200,
+       "roundedBy": 0,
+       "charged": 480,
+       "credited": 0,
+       "finalPosition": 2720
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": 3200
+       },
+       {
+        "key": "bill",
+        "label": "food",
+        "amount": -160
+       },
+       {
+        "key": "kitty",
+        "label": "piggy",
+        "amount": -320
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": 3200,
+        "kind": "game",
+        "word": null
+       },
+       {
+        "key": "bill-charge",
+        "amount": -160,
+        "kind": "charge",
+        "word": null
+       },
+       {
+        "key": "kitty-charge",
+        "amount": -320,
+        "kind": "charge",
+        "word": null
+       }
+      ],
+      "net": 2720,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Nika",
+       "name": "Nika",
+       "boughtIn": 7000,
+       "endedWith": 9000,
+       "grossResult": 2000,
+       "roundedBy": 0,
+       "charged": 300,
+       "credited": 0,
+       "finalPosition": 1700
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": 2000
+       },
+       {
+        "key": "bill",
+        "label": "food",
+        "amount": -100
+       },
+       {
+        "key": "kitty",
+        "label": "piggy",
+        "amount": -200
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": 2000,
+        "kind": "game",
+        "word": null
+       },
+       {
+        "key": "bill-charge",
+        "amount": -100,
+        "kind": "charge",
+        "word": null
+       },
+       {
+        "key": "kitty-charge",
+        "amount": -200,
+        "kind": "charge",
+        "word": null
+       }
+      ],
+      "net": 1700,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Oto",
+       "name": "Oto",
+       "boughtIn": 4500,
+       "endedWith": 4000,
+       "grossResult": -500,
+       "roundedBy": 0,
+       "charged": 0,
+       "credited": 0,
+       "finalPosition": -500
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": -500
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": -500,
+        "kind": "game",
+        "word": null
+       }
+      ],
+      "net": -500,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Shono",
+       "name": "Shono",
+       "boughtIn": 11000,
+       "endedWith": 8200,
+       "grossResult": -2800,
+       "roundedBy": 0,
+       "charged": 0,
+       "credited": 0,
+       "finalPosition": -2800
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": -2800
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": -2800,
+        "kind": "game",
+        "word": null
+       }
+      ],
+      "net": -2800,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Goga",
+       "name": "Goga",
+       "boughtIn": 9000,
+       "endedWith": 0,
+       "grossResult": -9000,
+       "roundedBy": 0,
+       "charged": 0,
+       "credited": 0,
+       "finalPosition": -9000
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": -9000
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": -9000,
+        "kind": "game",
+        "word": null
+       }
+      ],
+      "net": -9000,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Rati",
+       "name": "Rati",
+       "boughtIn": 14000,
+       "endedWith": 2300,
+       "grossResult": -11700,
+       "roundedBy": 0,
+       "charged": 0,
+       "credited": 0,
+       "finalPosition": -11700
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": -11700
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": -11700,
+        "kind": "game",
+        "word": null
+       }
+      ],
+      "net": -11700,
+      "held": 0
+     }
+    ]
+   ],
+   [
+    "Nika",
+    [
+     {
+      "player": {
+       "playerId": "Andro",
+       "name": "Andro",
+       "boughtIn": 500,
+       "endedWith": 14100,
+       "grossResult": 13600,
+       "roundedBy": 0,
+       "charged": 2040,
+       "credited": 0,
+       "finalPosition": 11560
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": 13600
+       },
+       {
+        "key": "bill",
+        "label": "food",
+        "amount": -680
+       },
+       {
+        "key": "kitty",
+        "label": "piggy",
+        "amount": -1360
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": 13600,
+        "kind": "game",
+        "word": null
+       },
+       {
+        "key": "bill-charge",
+        "amount": -680,
+        "kind": "charge",
+        "word": null
+       },
+       {
+        "key": "kitty-charge",
+        "amount": -1360,
+        "kind": "charge",
+        "word": null
+       }
+      ],
+      "net": 11560,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Vahicka",
+       "name": "Vahicka",
+       "boughtIn": 6000,
+       "endedWith": 11200,
+       "grossResult": 5200,
+       "roundedBy": 0,
+       "charged": 780,
+       "credited": 3600,
+       "finalPosition": 8020
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": 5200
+       },
+       {
+        "key": "bill",
+        "label": "food",
+        "amount": 940
+       },
+       {
+        "key": "kitty",
+        "label": "piggy",
+        "amount": -520
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": 5200,
+        "kind": "game",
+        "word": null
+       },
+       {
+        "key": "bill-charge",
+        "amount": -260,
+        "kind": "charge",
+        "word": null
+       },
+       {
+        "key": "kitty-charge",
+        "amount": -520,
+        "kind": "charge",
+        "word": null
+       },
+       {
+        "key": "bill-paid",
+        "amount": 1200,
+        "kind": "compensation",
+        "word": "paid"
+       }
+      ],
+      "net": 5620,
+      "held": 2400
+     },
+     {
+      "player": {
+       "playerId": "Levani",
+       "name": "Levani",
+       "boughtIn": 1000,
+       "endedWith": 4200,
+       "grossResult": 3200,
+       "roundedBy": 0,
+       "charged": 480,
+       "credited": 0,
+       "finalPosition": 2720
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": 3200
+       },
+       {
+        "key": "bill",
+        "label": "food",
+        "amount": -160
+       },
+       {
+        "key": "kitty",
+        "label": "piggy",
+        "amount": -320
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": 3200,
+        "kind": "game",
+        "word": null
+       },
+       {
+        "key": "bill-charge",
+        "amount": -160,
+        "kind": "charge",
+        "word": null
+       },
+       {
+        "key": "kitty-charge",
+        "amount": -320,
+        "kind": "charge",
+        "word": null
+       }
+      ],
+      "net": 2720,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Nika",
+       "name": "Nika",
+       "boughtIn": 7000,
+       "endedWith": 9000,
+       "grossResult": 2000,
+       "roundedBy": 0,
+       "charged": 300,
+       "credited": 0,
+       "finalPosition": 1700
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": 2000
+       },
+       {
+        "key": "bill",
+        "label": "food",
+        "amount": -100
+       },
+       {
+        "key": "kitty",
+        "label": "piggy",
+        "amount": -200
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": 2000,
+        "kind": "game",
+        "word": null
+       },
+       {
+        "key": "bill-charge",
+        "amount": -100,
+        "kind": "charge",
+        "word": null
+       },
+       {
+        "key": "kitty-charge",
+        "amount": -200,
+        "kind": "charge",
+        "word": null
+       }
+      ],
+      "net": 1700,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Oto",
+       "name": "Oto",
+       "boughtIn": 4500,
+       "endedWith": 4000,
+       "grossResult": -500,
+       "roundedBy": 0,
+       "charged": 0,
+       "credited": 0,
+       "finalPosition": -500
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": -500
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": -500,
+        "kind": "game",
+        "word": null
+       }
+      ],
+      "net": -500,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Shono",
+       "name": "Shono",
+       "boughtIn": 11000,
+       "endedWith": 8200,
+       "grossResult": -2800,
+       "roundedBy": 0,
+       "charged": 0,
+       "credited": 0,
+       "finalPosition": -2800
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": -2800
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": -2800,
+        "kind": "game",
+        "word": null
+       }
+      ],
+      "net": -2800,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Goga",
+       "name": "Goga",
+       "boughtIn": 9000,
+       "endedWith": 0,
+       "grossResult": -9000,
+       "roundedBy": 0,
+       "charged": 0,
+       "credited": 0,
+       "finalPosition": -9000
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": -9000
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": -9000,
+        "kind": "game",
+        "word": null
+       }
+      ],
+      "net": -9000,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Rati",
+       "name": "Rati",
+       "boughtIn": 14000,
+       "endedWith": 2300,
+       "grossResult": -11700,
+       "roundedBy": 0,
+       "charged": 0,
+       "credited": 0,
+       "finalPosition": -11700
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": -11700
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": -11700,
+        "kind": "game",
+        "word": null
+       }
+      ],
+      "net": -11700,
+      "held": 0
+     }
+    ]
+   ],
+   [
+    "Oto",
+    [
+     {
+      "player": {
+       "playerId": "Andro",
+       "name": "Andro",
+       "boughtIn": 500,
+       "endedWith": 14100,
+       "grossResult": 13600,
+       "roundedBy": 0,
+       "charged": 2040,
+       "credited": 0,
+       "finalPosition": 11560
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": 13600
+       },
+       {
+        "key": "bill",
+        "label": "food",
+        "amount": -680
+       },
+       {
+        "key": "kitty",
+        "label": "piggy",
+        "amount": -1360
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": 13600,
+        "kind": "game",
+        "word": null
+       },
+       {
+        "key": "bill-charge",
+        "amount": -680,
+        "kind": "charge",
+        "word": null
+       },
+       {
+        "key": "kitty-charge",
+        "amount": -1360,
+        "kind": "charge",
+        "word": null
+       }
+      ],
+      "net": 11560,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Vahicka",
+       "name": "Vahicka",
+       "boughtIn": 6000,
+       "endedWith": 11200,
+       "grossResult": 5200,
+       "roundedBy": 0,
+       "charged": 780,
+       "credited": 3600,
+       "finalPosition": 8020
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": 5200
+       },
+       {
+        "key": "bill",
+        "label": "food",
+        "amount": 940
+       },
+       {
+        "key": "kitty",
+        "label": "piggy",
+        "amount": -520
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": 5200,
+        "kind": "game",
+        "word": null
+       },
+       {
+        "key": "bill-charge",
+        "amount": -260,
+        "kind": "charge",
+        "word": null
+       },
+       {
+        "key": "kitty-charge",
+        "amount": -520,
+        "kind": "charge",
+        "word": null
+       },
+       {
+        "key": "bill-paid",
+        "amount": 1200,
+        "kind": "compensation",
+        "word": "paid"
+       }
+      ],
+      "net": 5620,
+      "held": 2400
+     },
+     {
+      "player": {
+       "playerId": "Levani",
+       "name": "Levani",
+       "boughtIn": 1000,
+       "endedWith": 4200,
+       "grossResult": 3200,
+       "roundedBy": 0,
+       "charged": 480,
+       "credited": 0,
+       "finalPosition": 2720
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": 3200
+       },
+       {
+        "key": "bill",
+        "label": "food",
+        "amount": -160
+       },
+       {
+        "key": "kitty",
+        "label": "piggy",
+        "amount": -320
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": 3200,
+        "kind": "game",
+        "word": null
+       },
+       {
+        "key": "bill-charge",
+        "amount": -160,
+        "kind": "charge",
+        "word": null
+       },
+       {
+        "key": "kitty-charge",
+        "amount": -320,
+        "kind": "charge",
+        "word": null
+       }
+      ],
+      "net": 2720,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Nika",
+       "name": "Nika",
+       "boughtIn": 7000,
+       "endedWith": 9000,
+       "grossResult": 2000,
+       "roundedBy": 0,
+       "charged": 300,
+       "credited": 0,
+       "finalPosition": 1700
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": 2000
+       },
+       {
+        "key": "bill",
+        "label": "food",
+        "amount": -100
+       },
+       {
+        "key": "kitty",
+        "label": "piggy",
+        "amount": -200
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": 2000,
+        "kind": "game",
+        "word": null
+       },
+       {
+        "key": "bill-charge",
+        "amount": -100,
+        "kind": "charge",
+        "word": null
+       },
+       {
+        "key": "kitty-charge",
+        "amount": -200,
+        "kind": "charge",
+        "word": null
+       }
+      ],
+      "net": 1700,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Oto",
+       "name": "Oto",
+       "boughtIn": 4500,
+       "endedWith": 4000,
+       "grossResult": -500,
+       "roundedBy": 0,
+       "charged": 0,
+       "credited": 0,
+       "finalPosition": -500
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": -500
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": -500,
+        "kind": "game",
+        "word": null
+       }
+      ],
+      "net": -500,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Shono",
+       "name": "Shono",
+       "boughtIn": 11000,
+       "endedWith": 8200,
+       "grossResult": -2800,
+       "roundedBy": 0,
+       "charged": 0,
+       "credited": 0,
+       "finalPosition": -2800
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": -2800
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": -2800,
+        "kind": "game",
+        "word": null
+       }
+      ],
+      "net": -2800,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Goga",
+       "name": "Goga",
+       "boughtIn": 9000,
+       "endedWith": 0,
+       "grossResult": -9000,
+       "roundedBy": 0,
+       "charged": 0,
+       "credited": 0,
+       "finalPosition": -9000
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": -9000
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": -9000,
+        "kind": "game",
+        "word": null
+       }
+      ],
+      "net": -9000,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Rati",
+       "name": "Rati",
+       "boughtIn": 14000,
+       "endedWith": 2300,
+       "grossResult": -11700,
+       "roundedBy": 0,
+       "charged": 0,
+       "credited": 0,
+       "finalPosition": -11700
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": -11700
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": -11700,
+        "kind": "game",
+        "word": null
+       }
+      ],
+      "net": -11700,
+      "held": 0
+     }
+    ]
+   ],
+   [
+    "Rati",
+    [
+     {
+      "player": {
+       "playerId": "Andro",
+       "name": "Andro",
+       "boughtIn": 500,
+       "endedWith": 14100,
+       "grossResult": 13600,
+       "roundedBy": 0,
+       "charged": 2040,
+       "credited": 0,
+       "finalPosition": 11560
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": 13600
+       },
+       {
+        "key": "bill",
+        "label": "food",
+        "amount": -680
+       },
+       {
+        "key": "kitty",
+        "label": "piggy",
+        "amount": -1360
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": 13600,
+        "kind": "game",
+        "word": null
+       },
+       {
+        "key": "bill-charge",
+        "amount": -680,
+        "kind": "charge",
+        "word": null
+       },
+       {
+        "key": "kitty-charge",
+        "amount": -1360,
+        "kind": "charge",
+        "word": null
+       }
+      ],
+      "net": 11560,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Vahicka",
+       "name": "Vahicka",
+       "boughtIn": 6000,
+       "endedWith": 11200,
+       "grossResult": 5200,
+       "roundedBy": 0,
+       "charged": 780,
+       "credited": 3600,
+       "finalPosition": 8020
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": 5200
+       },
+       {
+        "key": "bill",
+        "label": "food",
+        "amount": 940
+       },
+       {
+        "key": "kitty",
+        "label": "piggy",
+        "amount": -520
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": 5200,
+        "kind": "game",
+        "word": null
+       },
+       {
+        "key": "bill-charge",
+        "amount": -260,
+        "kind": "charge",
+        "word": null
+       },
+       {
+        "key": "kitty-charge",
+        "amount": -520,
+        "kind": "charge",
+        "word": null
+       },
+       {
+        "key": "bill-paid",
+        "amount": 1200,
+        "kind": "compensation",
+        "word": "paid"
+       }
+      ],
+      "net": 5620,
+      "held": 2400
+     },
+     {
+      "player": {
+       "playerId": "Levani",
+       "name": "Levani",
+       "boughtIn": 1000,
+       "endedWith": 4200,
+       "grossResult": 3200,
+       "roundedBy": 0,
+       "charged": 480,
+       "credited": 0,
+       "finalPosition": 2720
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": 3200
+       },
+       {
+        "key": "bill",
+        "label": "food",
+        "amount": -160
+       },
+       {
+        "key": "kitty",
+        "label": "piggy",
+        "amount": -320
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": 3200,
+        "kind": "game",
+        "word": null
+       },
+       {
+        "key": "bill-charge",
+        "amount": -160,
+        "kind": "charge",
+        "word": null
+       },
+       {
+        "key": "kitty-charge",
+        "amount": -320,
+        "kind": "charge",
+        "word": null
+       }
+      ],
+      "net": 2720,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Nika",
+       "name": "Nika",
+       "boughtIn": 7000,
+       "endedWith": 9000,
+       "grossResult": 2000,
+       "roundedBy": 0,
+       "charged": 300,
+       "credited": 0,
+       "finalPosition": 1700
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": 2000
+       },
+       {
+        "key": "bill",
+        "label": "food",
+        "amount": -100
+       },
+       {
+        "key": "kitty",
+        "label": "piggy",
+        "amount": -200
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": 2000,
+        "kind": "game",
+        "word": null
+       },
+       {
+        "key": "bill-charge",
+        "amount": -100,
+        "kind": "charge",
+        "word": null
+       },
+       {
+        "key": "kitty-charge",
+        "amount": -200,
+        "kind": "charge",
+        "word": null
+       }
+      ],
+      "net": 1700,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Oto",
+       "name": "Oto",
+       "boughtIn": 4500,
+       "endedWith": 4000,
+       "grossResult": -500,
+       "roundedBy": 0,
+       "charged": 0,
+       "credited": 0,
+       "finalPosition": -500
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": -500
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": -500,
+        "kind": "game",
+        "word": null
+       }
+      ],
+      "net": -500,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Shono",
+       "name": "Shono",
+       "boughtIn": 11000,
+       "endedWith": 8200,
+       "grossResult": -2800,
+       "roundedBy": 0,
+       "charged": 0,
+       "credited": 0,
+       "finalPosition": -2800
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": -2800
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": -2800,
+        "kind": "game",
+        "word": null
+       }
+      ],
+      "net": -2800,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Goga",
+       "name": "Goga",
+       "boughtIn": 9000,
+       "endedWith": 0,
+       "grossResult": -9000,
+       "roundedBy": 0,
+       "charged": 0,
+       "credited": 0,
+       "finalPosition": -9000
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": -9000
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": -9000,
+        "kind": "game",
+        "word": null
+       }
+      ],
+      "net": -9000,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Rati",
+       "name": "Rati",
+       "boughtIn": 14000,
+       "endedWith": 2300,
+       "grossResult": -11700,
+       "roundedBy": 0,
+       "charged": 0,
+       "credited": 0,
+       "finalPosition": -11700
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": -11700
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": -11700,
+        "kind": "game",
+        "word": null
+       }
+      ],
+      "net": -11700,
+      "held": 0
+     }
+    ]
+   ],
+   [
+    "Shono",
+    [
+     {
+      "player": {
+       "playerId": "Andro",
+       "name": "Andro",
+       "boughtIn": 500,
+       "endedWith": 14100,
+       "grossResult": 13600,
+       "roundedBy": 0,
+       "charged": 2040,
+       "credited": 0,
+       "finalPosition": 11560
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": 13600
+       },
+       {
+        "key": "bill",
+        "label": "food",
+        "amount": -680
+       },
+       {
+        "key": "kitty",
+        "label": "piggy",
+        "amount": -1360
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": 13600,
+        "kind": "game",
+        "word": null
+       },
+       {
+        "key": "bill-charge",
+        "amount": -680,
+        "kind": "charge",
+        "word": null
+       },
+       {
+        "key": "kitty-charge",
+        "amount": -1360,
+        "kind": "charge",
+        "word": null
+       }
+      ],
+      "net": 11560,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Vahicka",
+       "name": "Vahicka",
+       "boughtIn": 6000,
+       "endedWith": 11200,
+       "grossResult": 5200,
+       "roundedBy": 0,
+       "charged": 780,
+       "credited": 3600,
+       "finalPosition": 8020
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": 5200
+       },
+       {
+        "key": "bill",
+        "label": "food",
+        "amount": 940
+       },
+       {
+        "key": "kitty",
+        "label": "piggy",
+        "amount": -520
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": 5200,
+        "kind": "game",
+        "word": null
+       },
+       {
+        "key": "bill-charge",
+        "amount": -260,
+        "kind": "charge",
+        "word": null
+       },
+       {
+        "key": "kitty-charge",
+        "amount": -520,
+        "kind": "charge",
+        "word": null
+       },
+       {
+        "key": "bill-paid",
+        "amount": 1200,
+        "kind": "compensation",
+        "word": "paid"
+       }
+      ],
+      "net": 5620,
+      "held": 2400
+     },
+     {
+      "player": {
+       "playerId": "Levani",
+       "name": "Levani",
+       "boughtIn": 1000,
+       "endedWith": 4200,
+       "grossResult": 3200,
+       "roundedBy": 0,
+       "charged": 480,
+       "credited": 0,
+       "finalPosition": 2720
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": 3200
+       },
+       {
+        "key": "bill",
+        "label": "food",
+        "amount": -160
+       },
+       {
+        "key": "kitty",
+        "label": "piggy",
+        "amount": -320
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": 3200,
+        "kind": "game",
+        "word": null
+       },
+       {
+        "key": "bill-charge",
+        "amount": -160,
+        "kind": "charge",
+        "word": null
+       },
+       {
+        "key": "kitty-charge",
+        "amount": -320,
+        "kind": "charge",
+        "word": null
+       }
+      ],
+      "net": 2720,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Nika",
+       "name": "Nika",
+       "boughtIn": 7000,
+       "endedWith": 9000,
+       "grossResult": 2000,
+       "roundedBy": 0,
+       "charged": 300,
+       "credited": 0,
+       "finalPosition": 1700
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": 2000
+       },
+       {
+        "key": "bill",
+        "label": "food",
+        "amount": -100
+       },
+       {
+        "key": "kitty",
+        "label": "piggy",
+        "amount": -200
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": 2000,
+        "kind": "game",
+        "word": null
+       },
+       {
+        "key": "bill-charge",
+        "amount": -100,
+        "kind": "charge",
+        "word": null
+       },
+       {
+        "key": "kitty-charge",
+        "amount": -200,
+        "kind": "charge",
+        "word": null
+       }
+      ],
+      "net": 1700,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Oto",
+       "name": "Oto",
+       "boughtIn": 4500,
+       "endedWith": 4000,
+       "grossResult": -500,
+       "roundedBy": 0,
+       "charged": 0,
+       "credited": 0,
+       "finalPosition": -500
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": -500
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": -500,
+        "kind": "game",
+        "word": null
+       }
+      ],
+      "net": -500,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Shono",
+       "name": "Shono",
+       "boughtIn": 11000,
+       "endedWith": 8200,
+       "grossResult": -2800,
+       "roundedBy": 0,
+       "charged": 0,
+       "credited": 0,
+       "finalPosition": -2800
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": -2800
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": -2800,
+        "kind": "game",
+        "word": null
+       }
+      ],
+      "net": -2800,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Goga",
+       "name": "Goga",
+       "boughtIn": 9000,
+       "endedWith": 0,
+       "grossResult": -9000,
+       "roundedBy": 0,
+       "charged": 0,
+       "credited": 0,
+       "finalPosition": -9000
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": -9000
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": -9000,
+        "kind": "game",
+        "word": null
+       }
+      ],
+      "net": -9000,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Rati",
+       "name": "Rati",
+       "boughtIn": 14000,
+       "endedWith": 2300,
+       "grossResult": -11700,
+       "roundedBy": 0,
+       "charged": 0,
+       "credited": 0,
+       "finalPosition": -11700
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": -11700
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": -11700,
+        "kind": "game",
+        "word": null
+       }
+      ],
+      "net": -11700,
+      "held": 0
+     }
+    ]
+   ],
+   [
+    "Vahicka",
+    [
+     {
+      "player": {
+       "playerId": "Andro",
+       "name": "Andro",
+       "boughtIn": 500,
+       "endedWith": 14100,
+       "grossResult": 13600,
+       "roundedBy": 0,
+       "charged": 2040,
+       "credited": 0,
+       "finalPosition": 11560
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": 13600
+       },
+       {
+        "key": "bill",
+        "label": "food",
+        "amount": -680
+       },
+       {
+        "key": "kitty",
+        "label": "piggy",
+        "amount": -1360
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": 13600,
+        "kind": "game",
+        "word": null
+       },
+       {
+        "key": "bill-charge",
+        "amount": -680,
+        "kind": "charge",
+        "word": null
+       },
+       {
+        "key": "kitty-charge",
+        "amount": -1360,
+        "kind": "charge",
+        "word": null
+       }
+      ],
+      "net": 11560,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Vahicka",
+       "name": "Vahicka",
+       "boughtIn": 6000,
+       "endedWith": 11200,
+       "grossResult": 5200,
+       "roundedBy": 0,
+       "charged": 780,
+       "credited": 3600,
+       "finalPosition": 8020
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": 5200
+       },
+       {
+        "key": "bill",
+        "label": "food",
+        "amount": 940
+       },
+       {
+        "key": "kitty",
+        "label": "piggy",
+        "amount": -520
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": 5200,
+        "kind": "game",
+        "word": null
+       },
+       {
+        "key": "bill-charge",
+        "amount": -260,
+        "kind": "charge",
+        "word": null
+       },
+       {
+        "key": "kitty-charge",
+        "amount": -520,
+        "kind": "charge",
+        "word": null
+       },
+       {
+        "key": "bill-paid",
+        "amount": 1200,
+        "kind": "compensation",
+        "word": "paid"
+       }
+      ],
+      "net": 5620,
+      "held": 2400
+     },
+     {
+      "player": {
+       "playerId": "Levani",
+       "name": "Levani",
+       "boughtIn": 1000,
+       "endedWith": 4200,
+       "grossResult": 3200,
+       "roundedBy": 0,
+       "charged": 480,
+       "credited": 0,
+       "finalPosition": 2720
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": 3200
+       },
+       {
+        "key": "bill",
+        "label": "food",
+        "amount": -160
+       },
+       {
+        "key": "kitty",
+        "label": "piggy",
+        "amount": -320
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": 3200,
+        "kind": "game",
+        "word": null
+       },
+       {
+        "key": "bill-charge",
+        "amount": -160,
+        "kind": "charge",
+        "word": null
+       },
+       {
+        "key": "kitty-charge",
+        "amount": -320,
+        "kind": "charge",
+        "word": null
+       }
+      ],
+      "net": 2720,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Nika",
+       "name": "Nika",
+       "boughtIn": 7000,
+       "endedWith": 9000,
+       "grossResult": 2000,
+       "roundedBy": 0,
+       "charged": 300,
+       "credited": 0,
+       "finalPosition": 1700
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": 2000
+       },
+       {
+        "key": "bill",
+        "label": "food",
+        "amount": -100
+       },
+       {
+        "key": "kitty",
+        "label": "piggy",
+        "amount": -200
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": 2000,
+        "kind": "game",
+        "word": null
+       },
+       {
+        "key": "bill-charge",
+        "amount": -100,
+        "kind": "charge",
+        "word": null
+       },
+       {
+        "key": "kitty-charge",
+        "amount": -200,
+        "kind": "charge",
+        "word": null
+       }
+      ],
+      "net": 1700,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Oto",
+       "name": "Oto",
+       "boughtIn": 4500,
+       "endedWith": 4000,
+       "grossResult": -500,
+       "roundedBy": 0,
+       "charged": 0,
+       "credited": 0,
+       "finalPosition": -500
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": -500
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": -500,
+        "kind": "game",
+        "word": null
+       }
+      ],
+      "net": -500,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Shono",
+       "name": "Shono",
+       "boughtIn": 11000,
+       "endedWith": 8200,
+       "grossResult": -2800,
+       "roundedBy": 0,
+       "charged": 0,
+       "credited": 0,
+       "finalPosition": -2800
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": -2800
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": -2800,
+        "kind": "game",
+        "word": null
+       }
+      ],
+      "net": -2800,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Goga",
+       "name": "Goga",
+       "boughtIn": 9000,
+       "endedWith": 0,
+       "grossResult": -9000,
+       "roundedBy": 0,
+       "charged": 0,
+       "credited": 0,
+       "finalPosition": -9000
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": -9000
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": -9000,
+        "kind": "game",
+        "word": null
+       }
+      ],
+      "net": -9000,
+      "held": 0
+     },
+     {
+      "player": {
+       "playerId": "Rati",
+       "name": "Rati",
+       "boughtIn": 14000,
+       "endedWith": 2300,
+       "grossResult": -11700,
+       "roundedBy": 0,
+       "charged": 0,
+       "credited": 0,
+       "finalPosition": -11700
+      },
+      "terms": [
+       {
+        "key": "game",
+        "label": "game",
+        "amount": -11700
+       }
+      ],
+      "caption": [
+       {
+        "key": "game",
+        "amount": -11700,
+        "kind": "game",
+        "word": null
+       }
+      ],
+      "net": -11700,
+      "held": 0
+     }
+    ]
+   ]
+  ],
+  "outcomes": [
+   {
+    "ruleId": "kitchen",
+    "name": "Kitchen & drinks",
+    "destination": "bill",
+    "total": 1200,
+    "paidTo": [
+     {
+      "playerId": "Vahicka",
+      "name": "Vahicka",
+      "amount": 1200
+     }
+    ],
+    "float": false
+   },
+   {
+    "ruleId": "kitty",
+    "name": "Group piggy bank",
+    "destination": "kitty",
+    "total": 2400,
+    "paidTo": [
+     {
+      "playerId": "Vahicka",
+      "name": "Vahicka",
+      "amount": 2400
+     }
+    ],
+    "float": true
+   }
+  ]
  }
 ]
