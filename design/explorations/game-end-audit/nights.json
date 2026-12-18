@@ -1,0 +1,45 @@
+{
+  "_source": "The live project's two settled nights, read 18 December 2026 (session, ledger_entry, final_count, settlement). Amounts as stored. Names are the group's own.",
+  "nights": [
+    {
+      "key": "dec15", "label": "15 December", "currency": "₾", "stakes": "₾5 / ₾5",
+      "started": "14:14", "ended": "22:59", "roundingMode": null,
+      "rules": [],
+      "entries": [
+        ["buyin","Andro",500],["buyin","Oto",500],["buyin","Rati",500],["buyin","Shono",500],["buyin","Goga",500],
+        ["rebuy","Rati",500],["rebuy","Rati",500],["rebuy","Goga",500],["rebuy","Shono",1000],["buyin","Vahicka",1000],
+        ["rebuy","Vahicka",500],["rebuy","Vahicka",500],["buyin","Nika",500],["rebuy","Shono",1500],["rebuy","Nika",500],
+        ["rebuy","Nika",500],["rebuy","Vahicka",1000],["rebuy","Rati",500],["rebuy","Nika",500],["rebuy","Rati",500],
+        ["rebuy","Nika",1000],["rebuy","Vahicka",1000],["rebuy","Rati",1000],["rebuy","Vahicka",1000],["rebuy","Shono",1000],
+        ["rebuy","Shono",1000],["rebuy","Shono",2000],["rebuy","Vahicka",1000],["rebuy","Goga",1500],["rebuy","Shono",2000],
+        ["rebuy","Rati",1000],["rebuy","Goga",2500],["rebuy","Oto",1000],["rebuy","Shono",2000],["rebuy","Nika",1000],
+        ["rebuy","Nika",1000],["rebuy","Rati",1000],["rebuy","Nika",2000],["rebuy","Rati",1000],["buyin","Levani",1000],
+        ["rebuy","Oto",1000],["rebuy","Oto",1000],["rebuy","Rati",1000],["rebuy","Oto",500],["rebuy","Goga",2500],
+        ["rebuy","Rati",1500],["rebuy","Rati",2500],["rebuy","Oto",500],["rebuy","Goga",1500],["rebuy","Rati",2500],
+        ["expense",null,1200,{"coveredBy":"unpaid"}],["void",null,0,{"corrects":51}],["expense",null,1200,{"payer":"Vahicka"}]
+      ],
+      "counts": {"Andro":14100,"Vahicka":11200,"Nika":9000,"Shono":8200,"Levani":4200,"Oto":4000,"Rati":2300,"Goga":0},
+      "stored": {"totalOffTable":0,"transfers":[["Rati","Andro",11700],["Goga","Vahicka",5200],["Goga","Levani",3200],["Goga","Nika",600],["Shono","Andro",1900],["Shono","Nika",900],["Oto","Nika",500]]}
+    },
+    {
+      "key": "dec12", "label": "12 December", "currency": "$", "stakes": "$5 / $5",
+      "started": "13:29", "ended": "23:19", "roundingMode": "tens",
+      "rules": [
+        {"id":"kitchen","name":"Kitchen & drinks","basis":"gross","split":"by_percent","active":true,"amount":170,"charge":"winners_only","sortOrder":1,"amountKind":"fixed","destination":"bill","collector":"Andro"},
+        {"id":"kitty","name":"Group piggy bank","basis":"gross","split":"evenly","active":true,"amount":10,"charge":"winners_only","sortOrder":2,"amountKind":"percent","destination":"kitty","collector":"Vahicka"}
+      ],
+      "entries": [
+        ["buyin","Andro",500],["buyin","Oto",500],["buyin","Rati",500],["buyin","Levani",500],["buyin","Shono",500],["buyin","Vahicka",500],
+        ["rebuy","Vahicka",500],["rebuy","Shono",500],["rebuy","Oto",500],["rebuy","Oto",500],["rebuy","Shono",500],["rebuy","Levani",500],
+        ["rebuy","Levani",500],["rebuy","Levani",500],["rebuy","Levani",500],["rebuy","Oto",500],["rebuy","Shono",1500],["rebuy","Oto",500],
+        ["rebuy","Oto",500],["rebuy","Vahicka",500],["rebuy","Vahicka",500],["rebuy","Andro",1000],["rebuy","Shono",2000],["rebuy","Vahicka",1000],
+        ["rebuy","Oto",1000],["rebuy","Oto",1500],["rebuy","Andro",1500],["rebuy","Rati",500],["rebuy","Shono",2000],["rebuy","Rati",500],
+        ["rebuy","Rati",500],["rebuy","Oto",500],["rebuy","Rati",1000],["rebuy","Shono",1500],["rebuy","Andro",2000],["rebuy","Rati",1000],
+        ["rebuy","Andro",2000],["rebuy","Andro",2000],["rebuy","Shono",1500],["rebuy","Andro",1000],["rebuy","Andro",1000],["rebuy","Shono",1000],
+        ["rebuy","Andro",1000],["rebuy","Andro",500],["expense",null,1400,{"payer":"Vahicka","note":"Food"}]
+      ],
+      "counts": {"Levani":21000,"Oto":8000,"Vahicka":5600,"Rati":2600,"Shono":1800,"Andro":0},
+      "stored": {"totalOffTable":3710,"transfers":[["Andro","Levani",12500],["Shono","Vahicka",5890],["Shono","Levani",3030],["Shono","Oto",280],["Rati","Oto",1400]]}
+    }
+  ]
+}
