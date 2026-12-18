@@ -10,6 +10,7 @@ import {
   resolveLedger,
   resultFormula,
   settle,
+  settledRows,
   type Deduction,
   type Money,
   type MoneyRule,
@@ -28,18 +29,23 @@ import { RoundingBar } from '../src/components/RoundingBar';
 import { Screen } from '../src/components/Screen';
 import { SpendList } from '../src/components/SpendList';
 import { Step } from '../src/components/Step';
+import { SessionRow } from '../src/components/SessionViews';
 import { moneyColor, useTheme } from '../src/design/useTheme';
 import { cappedFigure } from '../src/design/tokens';
 import { z } from '../src/design/scale';
 import {
   clearManualCharges,
+  closeNight,
   nameOf,
   settlementOf,
   spendsOf,
   useNight,
 } from '../src/lib/nightStore';
 import { useIsAdmin } from '../src/lib/whoIsReading';
-import { PAYMENTS_HIDDEN } from '../src/lib/hidden';
+import { GAME_END_V3, PAYMENTS_HIDDEN } from '../src/lib/hidden';
+
+/* Two steps since v3 — Deductions closes the night (`GAME_END_V3`). */
+const STEP = GAME_END_V3 ? '2 of 2' : '2 of 3';
 import { rulesShown } from '../src/lib/rulesShown';
 
 /**
@@ -138,7 +144,7 @@ export default function Deductions() {
       <Screen
         title="Not yet"
         backTo="Count up"
-        trailing={<Step label="2 of 3" />}
+        trailing={<Step label={STEP} />}
         bar={[{ label: 'Back to the count', onPress: () => router.dismissTo('/count-up') }]}
       >
         {/* The board's `para()`, on the sheet rather than on the ink. */}
@@ -166,7 +172,7 @@ export default function Deductions() {
       <Screen
         title="A rule will not settle"
         backTo="Count up"
-        trailing={<Step label="2 of 3" />}
+        trailing={<Step label={STEP} />}
         bar={[{ label: "Open tonight's rules", onPress: () => router.push('/money-rules') }]}
       >
         <View style={styles.body}>
@@ -184,6 +190,8 @@ export default function Deductions() {
   const { deductions, players } = result.value;
   /* Every rule that is on, the ones that took nothing included — B149. */
   const shown = rulesShown(night.rules, deductions);
+  /* v3: the scores are shown once anything comes off; until then the note says nothing does. */
+  const anything = deductions.some((d) => d.total > 0);
   const billIn = deductions.some((d) => d.destination === 'bill' && d.total > 0);
 
   /* "$120 back to Marek, $50 to Lena · $126 to the piggy bank" — where the money
@@ -244,7 +252,7 @@ export default function Deductions() {
     <Screen
       title="Deductions"
       backTo="Count up"
-      trailing={<Step label="2 of 3" />}
+      trailing={<Step label={STEP} />}
       /*
        * THE BAR, since the full board — and that is a reversal. In the app it
        * was an outlined button, deliberately not the filled primary, because
@@ -260,12 +268,36 @@ export default function Deductions() {
        * not a new string, but not a signed-off label for this bar either.
        * Flagged in `docs/screens.md`.
        */
-      bar={[
-        {
-          label: PAYMENTS_HIDDEN ? 'Settle up' : 'See who pays whom',
-          onPress: () => router.push('/settle-up'),
-        },
-      ]}
+      bar={
+        GAME_END_V3
+          ? /*
+             * v3: THE NIGHT CLOSES HERE — Settle up's own bar and its own call,
+             * moved one screen back. Not on the phone that is not recording it
+             * (`hold.ts`, as Settle up), and not for a reader who is not the host.
+             */
+            night.hold === 'away' || !admin
+            ? undefined
+            : [
+                {
+                  label: 'Close the session',
+                  onPress: () => {
+                    void closeNight().then(
+                      () => {
+                        router.dismissTo('/');
+                        router.push('/settled');
+                      },
+                      () => {},
+                    );
+                  },
+                },
+              ]
+          : [
+              {
+                label: PAYMENTS_HIDDEN ? 'Settle up' : 'See who pays whom',
+                onPress: () => router.push('/settle-up'),
+              },
+            ]
+      }
     >
       <View style={styles.body}>
       {/*
@@ -291,6 +323,14 @@ export default function Deductions() {
        * became a lifted card like every other group) — and it is recomputed
        * from the engine every time a figure below it changes.
        */}
+      {/* v3 (`GAME_END_V3`): with nothing coming off, the scores would be the
+          standings Count up already showed, so the screen opens on its own
+          existing sentence instead, above the bill and the two ways to add. */}
+      {GAME_END_V3 && !anything && (
+        <Text style={[styles.note, { color: t.muted }]}>Nothing comes off tonight</Text>
+      )}
+      {(!GAME_END_V3 || anything) && (
+        <>
       <SectionLabel
         text="Everyone after deductions"
         right={
@@ -317,6 +357,23 @@ export default function Deductions() {
        * printed; a person with ONE term has no line at all, because `−$500`
        * under a `−$500` is the figure explaining itself.
        */}
+      {GAME_END_V3 ? (
+        /*
+         * v3: THE SETTLED NIGHT'S OWN ROW — `SessionRow` over `settledRows`,
+         * the call `/settled` makes — so what a room reads here is, figure for
+         * figure and mark for mark, what it will read once the night is closed:
+         * a fronter's share and their money back stay two terms, never netted.
+         * Each row is wrapped in E3's own preview test id, which the night pass
+         * reads.
+         */
+        <Card>
+          {settledRows(result.value, 'final').map((row, i, all) => (
+            <View key={row.player.playerId} testID="e3-preview-row">
+              <SessionRow rank={i + 1} row={row} view="finalDetailed" last={i === all.length - 1} gameMark />
+            </View>
+          ))}
+        </Card>
+      ) : (
       <Card>
         {rows.map(({ player: p, terms, net }, i) => {
           const [game, ...rest] = terms;
@@ -384,6 +441,7 @@ export default function Deductions() {
           );
         })}
       </Card>
+      )}
 
       {/*
        * ⚠ ONE WORD OF DRAWN COPY CHANGED, and only because the screen it
@@ -401,6 +459,8 @@ export default function Deductions() {
                second is the honest half of a drawn string, not a new one. */
             'Provisional until the host settles.'}
       </Text>
+        </>
+      )}
 
       {/*
        * THE STEP, UNDER THE PEOPLE IT MOVES — the same row E2 and E4 draw, the
@@ -436,6 +496,8 @@ export default function Deductions() {
        * room will ask. The total that used to head this sentence is what has
        * been dropped; the sentence is what the total was hanging off.
        */}
+      {/* v3 drops this line: every figure in it is a block's own total, one card below. */}
+      {!GAME_END_V3 && (
       <Text style={[styles.note, { color: t.muted }]}>
         {billIn
           ? destinations
@@ -443,6 +505,7 @@ export default function Deductions() {
             ? 'Nothing comes off tonight'
             : `${destinations} · the bill is not in yet`}
       </Text>
+      )}
 
       {shown.map((d, i) => (
         <Block
@@ -615,6 +678,43 @@ function Block({
   const editable = admin && ruleId !== undefined;
 
   return (
+    <>
+      {GAME_END_V3 && (
+        /*
+         * v3: THE RULE OPENS AS THE BILL DOES — owner, board comment, 18
+         * December: the name wrapped to two lines beside the pill and the
+         * total. A section label with the figure at its right, as THE BILL
+         * below it, and the edit is the pencil the share rows carry, after the
+         * figure. Its spoken label is unchanged. A rule that took nothing is
+         * this label alone (B149).
+         */
+        <SectionLabel
+          text={perPerson && rule !== undefined ? `${deduction.name} · ${rateLabel(rule)}` : deduction.name}
+          quiet
+          right={
+            <View style={styles.labelRight}>
+              <Text style={[styles.labelTotal, { color: empty ? t.muted : t.text }]} numberOfLines={1} {...cappedFigure}>
+                {empty ? '—' : formatMoney(deduction.total)}
+              </Text>
+              {editable && (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`${deduction.name} · change the rule`}
+                  onPress={() =>
+                    ruleId !== undefined &&
+                    router.push({ pathname: '/rule', params: { id: ruleId } })
+                  }
+                  hitSlop={12}
+                  style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
+                >
+                  <Icon name="pencil" color={t.muted} size={z(15)} />
+                </Pressable>
+              )}
+            </View>
+          }
+        />
+      )}
+      {!(GAME_END_V3 && idle) && (
     <Card>
       {/*
        * THE HEAD: the rule's name, a Change pill, and what it takes — the
@@ -624,6 +724,7 @@ function Block({
        * does not have is removed, not disabled, so a member gets the same head
        * with no pill on it.
        */}
+      {!GAME_END_V3 && (
       <View style={styles.blockTop}>
         <Text style={[styles.blockName, { color: t.text }]}>
           {perPerson && rule !== undefined ? `${deduction.name} · ${rateLabel(rule)}` : deduction.name}
@@ -648,9 +749,10 @@ function Block({
           {empty ? '—' : formatMoney(deduction.total)}
         </Text>
       </View>
+      )}
 
       {!perPerson && !idle && (
-        <Text style={[styles.blockNote, { color: t.muted }]}>
+        <Text style={[styles.blockNote, { color: t.muted }, GAME_END_V3 && styles.blockNoteFirst]}>
           {empty && deduction.destination === 'bill'
             ? 'Nothing on the bill yet. Add it and the split appears here.'
             : sentence(rule, deduction, night)}
@@ -730,6 +832,8 @@ function Block({
         )}
       </View>}
     </Card>
+      )}
+    </>
   );
 }
 
@@ -830,6 +934,11 @@ const styles = StyleSheet.create({
   change: { flexDirection: 'row', alignItems: 'center', gap: z(5), paddingVertical: z(6), paddingHorizontal: z(10), borderRadius: 999 },
   changeLabel: { fontSize: z(12.5), fontWeight: '600' },
   blockTotal: { flexShrink: 0, fontFamily: 'head', fontSize: z(16.5), fontWeight: '700', fontVariant: ['tabular-nums'] },
+  /* v3: the sentence is the card's first line, so it takes the card's top inset. */
+  blockNoteFirst: { marginTop: z(12) },
+  /* v3: the rule's label line — its figure as SectionLabel draws THE BILL's, then the pencil. */
+  labelRight: { flexDirection: 'row', alignItems: 'center', gap: z(10) },
+  labelTotal: { fontFamily: 'head', fontSize: z(13), fontWeight: '700', fontVariant: ['tabular-nums'] },
   blockNote: { fontSize: z(12.5), fontWeight: '400', lineHeight: z(18.1), marginBottom: z(4) },
 });
 

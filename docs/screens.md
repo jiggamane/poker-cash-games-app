@@ -3896,3 +3896,31 @@ state. They are written in the voice of X2c, name no code, group or host (the
 lock is a fact about the phone, not about any code), and want sign-off.
 ⚠ An old build calling the old way is refused (anon can no longer check), so
 codes go only to phones on this build or later.
+
+## The game end, v3 (owner, 18 December) — `GAME_END_V3`
+
+Built for that night's game from `design/explorations/game-end-audit/` (the
+board's "Proposed v3"). One switch in `src/lib/hidden.ts`; false puts the
+17 December flow back, and `scripts/ui-journeys.mjs` walks whichever it says.
+
+- **Count up → Deductions → the settled night.** Deductions' bar is
+  *Close the session*, Settle up's own words and `closeNight` call; steps read
+  *1 of 2* / *2 of 2*. `/settle-up` stays for E5 and for the transfer list.
+  ⚠ Settle up's sentence *"The piggy bank is set aside for the group."* has no
+  home under v3 (G4); the rule block names who holds it.
+- **The scores on Deductions are `SessionRow` over `settledRows`** — the settled
+  night's row, so a fronter reads `−160 +1,400` here as there, never `+1,240`.
+  Shown only when something comes off; otherwise *Nothing comes off tonight*
+  heads the screen (its existing line, moved up).
+- **The game figure keeps the chips-out mark on Deductions** (owner's board
+  comment), as Deductions drew it before. Not on `/settled`, which never had
+  it: at 360 its 16 points wrap the widest rows and the settled list's
+  eight-row budget in `ui-journeys.mjs` drops to seven.
+- **Each rule opens as THE BILL does** — `SectionLabel` with its figure, then the
+  share rows' pencil (owner's board comment: the name wrapped beside the pill).
+  The pencil keeps the pill's spoken label, which the night pass reads.
+- **The destinations line ("$X back to …") is gone** — every figure in it is a
+  block's total, one card down.
+- Open: G1 (B150), G2 (an unpaid bill reads as the holder's), G3 (SpendList's
+  empty line still says "worked out at settle-up"), G4 above, G5–G7 (B151).
+  **Not yet seen on a phone.**
