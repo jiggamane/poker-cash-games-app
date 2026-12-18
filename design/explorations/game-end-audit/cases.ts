@@ -120,6 +120,14 @@ add('base', '12 Dec as played', clone());
 { const n = clone(); add('manual-share', 'A share typed by hand (Levani pays 600 of the bill)', n, [], (rules) => {
   (rules[0] as any).manualCharges = [{ playerId: 'Levani', amount: money(600) }]; }); }
 
+
+/* "COLLECTED BY", every state the rule editor allows (owner, board comment 18 Dec). */
+{ const n = clone(); n.rules[1].collector = 'Vahicka';
+  add('collector-seated', 'Collected by: a player at the table', n); }
+{ const n = clone(); add('collector-unset', 'Collected by: left unset — the editor says "held by the group"', n, [], (rules) => { rules[1].collectorPlayerId = '' as any; }); }
+{ const n = clone(); add('collector-bill-unset', 'A bill rule made in the app: the editor hides Collected by, so it is unset', n, [], (rules) => { rules[0].collectorPlayerId = '' as any; }); }
+{ const n = clone(); add('collector-late', 'Collected by: someone not playing, on a rule added after the night opened', n, [], (rules) => { rules[1].collectorPlayerId = 'Nino' as any; }); }
+
 writeFileSync(join(here, 'cases.json'), JSON.stringify(cases, null, 1));
 for (const c of cases) {
   console.log(`\n## ${c.id} — ${c.what}`);

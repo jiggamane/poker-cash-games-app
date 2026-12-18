@@ -533,12 +533,11 @@ ${REUSE.map((r) => `<tr>${td(`<b>${r[0]}</b>`)}${td(r[1])}${td(r[2])}${td(r[3], 
 <div style="display: flex; flex-direction: column; gap: 8px">${tag('fix', 'Strings')}<div style="font-size: 15px; color: ${MUTED}; line-height: 1.6">No new string on any v3 phone. Step labels change from <i>1 of 3 / 2 of 3</i> to <i>1 of 2 / 2 of 2</i>. Two lines need copy only if G1 and G3 are fixed (Cases).</div></div>`)];
 
 /* The cases, each run through settle() off the 12 December night. */
-const terms = (c, who) => { const r = c.out.rows?.find((x) => x.name === who); return r ? `${sgn(r.net)} <span style="color: ${MUTED}">${r.terms.map((t) => t.replace(':bill', ' 🍴').replace(':kitty', ' piggy').replace(':host_fee', ' host').replace(':next_pot', ' next pot')).join(' · ')}</span>` : '—'; };
+const terms = (c, who) => { if (!c.out.ok) return `<span style="color: ${GAP}; font-weight: 700">refused</span> <span style="color: ${MUTED}">${esc(c.out.error)}</span>`; const r = c.out.rows?.find((x) => x.name === who); return r ? `${sgn(r.net)} <span style="color: ${MUTED}">${r.terms.map((t) => t.replace(':bill', ' 🍴').replace(':kitty', ' piggy').replace(':host_fee', ' host').replace(':next_pot', ' next pot')).join(' · ')}</span>` : '—'; };
 const CASES = [
   ['base', 'ok', 'Vahicka', 'Reference: the night as played.'],
   ['fronter-lost', 'ok', 'Shono', 'A loser who fronted: the fork carries the back alone, +1,400, under −7,800.'],
   ['fronter-away', 'ok', 'Nino', 'Fronted by someone who never sat down: they get a row with +1,400 on it.'],
-  ['piggy-away', 'ok', 'Vahicka', 'Piggy held by someone not playing: not a row (they had no night); the rule block and the settled DEDUCTIONS block name the holder.'],
   ['two-fronters', 'ok', 'Rati', 'Two spends, two fronters: each gets their own back, in the same pair.'],
   ['bill-everyone', 'ok', 'Rati', 'Bill shared by everyone: losers get the fork too.'],
   ['manual-share', 'ok', 'Levani', 'A typed share: the others re-split, rows follow.'],
@@ -551,6 +550,10 @@ const CASES = [
   ['written-off', 'ok', 'Oto', 'Short 20, written off on E5 (still on /settle-up, still reached from Count up): Unaccounted is a row, as on /settled.'],
   ['covered-kitty', 'ok', 'Levani', 'Paid out of the piggy bank: no fork on anyone; the bill block says so.'],
   ['covered-unpaid', 'gap', 'Andro', '<b>G2.</b> Not paid yet: the bill rule\'s holder (Andro) reads +1,400 on the fork, the same as a fronter, though nobody has paid anything yet. Existing engine behaviour and existing on /settled — but a room will read it as "Andro paid for food".'],
+  ['piggy-away', 'ok', 'Vahicka', '<b>Collected by someone not playing</b>, named when the night opened: they join the night off the table (<code>openNight</code>), are not a row, and the rule block and settled DEDUCTIONS block name them.'],
+  ['collector-unset', 'gap', 'Levani', '<b>G5. Collected by, left unset.</b> The rule editor offers it and says "Leave it unset and it is held by the group"; the engine refuses the night. v3 shows the existing <i>A rule will not settle</i> screen with the engine\'s sentence — honest, but the editor promised it would work.'],
+  ['collector-bill-unset', 'gap', 'Levani', '<b>G6. A bill rule added in the app.</b> The editor hides Collected by for bills, and <code>draftRule</code> starts it unset, so every bill rule made from <i>Change a rule and look again</i> stops the night the same way. This is exactly path B, adding the rules at the end.'],
+  ['collector-late', 'gap', 'Levani', '<b>G7. A non-player collector on a rule added after the night opened.</b> Only <code>openNight</code> adds a collector who is not seated to the night, so one chosen later is unknown to the engine and the night refuses.'],
   ['spend-no-bill-rule', 'gap', 'Vahicka', '<b>G1.</b> A spend and no bill rule — 15 December as played. The money vanishes: no row, no line, no settled trace, nobody pays the fronter back. Deductions says "Nothing comes off tonight" right above "Vahicka fronted it ₾1,200".'],
 ];
 const FLOW = [
@@ -562,7 +565,7 @@ const FLOW = [
   ['gap', 'G4 · the piggy-bank sentence', 'Settle up\'s only line, "The piggy bank is set aside for the group.", has no home once the step is gone. The rule block already says who holds it; drop it, or the owner places it.'],
 ];
 const verdict = (k) => tag(k === 'ok' ? 'keep' : 'gap', k === 'ok' ? 'covered' : 'gap');
-const [v3cW, v3cHtml] = [1760, page('v3 · the cases', 1760, 1720, `${head('Proposed v3 · coverage check', 'Every case the end of the night can meet', 'Seventeen money cases, each the 12 December night with one thing changed, run through <code>settle()</code> and read back with <code>settledRows()</code> — the call v3\'s score list makes (<code>cases.ts</code>, <code>cases.json</code>). Then six flow cases read off the screens. Four gaps; two are in the money.')}
+const [v3cW, v3cHtml] = [1760, page('v3 · the cases', 1760, 2140, `${head('Proposed v3 · coverage check', 'Every case the end of the night can meet', 'Twenty money cases, each the 12 December night with one thing changed, run through <code>settle()</code> and read back with <code>settledRows()</code> — the call v3\'s score list makes (<code>cases.ts</code>, <code>cases.json</code>). Then six flow cases read off the screens. Seven gaps; five are in the money, and three of those are the <i>Collected by</i> states.')}
 <table style="border-collapse: collapse; background: ${CARD}; border-radius: 14px; overflow: hidden">
 <tr>${th('')}${th('Case')}${th('One row, from the engine')}${th('What v3 shows')}</tr>
 ${CASES.map(([id, k, who, body]) => { const c = C.find((x) => x.id === id); return `<tr>${td(verdict(k))}${td(`<b>${esc(c.what)}</b>`, 'width: 300px')}${td(`<b>${who}</b> ${terms(c, who)}`, 'width: 420px; white-space: nowrap')}${td(body, `color: ${MUTED}`)}</tr>`; }).join('\n')}
@@ -576,7 +579,7 @@ ${FLOW.map(([k, t, b]) => `<tr>${td(verdict(k))}${td(`<b>${t}</b>`, 'width: 300p
 const files = [['Main.dc.html', mainW, 1500, mainHtml], ['RepeatMap.dc.html', mapW, 1000, mapHtml]];
 for (const [f, w, html] of boards) files.push([f, w, 920, html]);
 files.push(['Proposal.dc.html', propW, 1280, propHtml]);
-files.push(['V3-Recorded.dc.html', v3aW, 1180, v3aHtml], ['V3-AddedAtEnd.dc.html', v3bW, 1180, v3bHtml], ['V3-Reuse.dc.html', v3rW, 1060, v3rHtml], ['V3-Cases.dc.html', v3cW, 1900, v3cHtml]);
+files.push(['V3-Recorded.dc.html', v3aW, 1180, v3aHtml], ['V3-AddedAtEnd.dc.html', v3bW, 1180, v3bHtml], ['V3-Reuse.dc.html', v3rW, 1060, v3rHtml], ['V3-Cases.dc.html', v3cW, 2140, v3cHtml]);
 files.push(['ProposalV2-Rule.dc.html', 1840, 520, v2lHtml], ['ProposalV2-Recorded.dc.html', v2aW, 1240, v2aHtml], ['ProposalV2-AddedAtEnd.dc.html', v2bW, 1300, v2bHtml]);
 for (const [f, , , html] of files) writeFileSync(join(out, f), html);
 
@@ -589,7 +592,7 @@ place('Proposal.dc.html', 3040, 0, 2100, 1280, 'Proposed flow · v1');
 place('V3-Recorded.dc.html', 0, -6500, v3aW, 1180, 'v3 · A · recorded during the game');
 place('V3-AddedAtEnd.dc.html', 2220, -6500, v3bW, 1180, 'v3 · B · nothing or only a spend');
 place('V3-Reuse.dc.html', 0, -5200, v3rW, 1060, 'v3 · reuse');
-place('V3-Cases.dc.html', 1580, -5200, v3cW, 1720, 'v3 · the cases');
+place('V3-Cases.dc.html', 1580, -5200, v3cW, 2140, 'v3 · the cases');
 place('ProposalV2-Rule.dc.html', 0, -2540, 1840, 520, 'v2 · the rule');
 place('ProposalV2-Recorded.dc.html', 0, -1900, 2200, 1240, 'v2 · A · recorded during the game');
 place('ProposalV2-AddedAtEnd.dc.html', 2280, -1900, 2560, 1300, 'v2 · B · nothing recorded');
