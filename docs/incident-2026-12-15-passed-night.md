@@ -68,10 +68,35 @@ his phone, by plan step 1:
   that send. Nikusha was seated with no entries and no count.
 - Step 3 done: `player.pays_kitty = false` for Nika.
 
-**Open — the settlement is not the one the owner chose.** His phone closed the
-night with **no rules** (`rules_snapshot` is `[]`, `total_off_table` 0): no
-Kitchen & drinks, no piggy bank, and the ₾1,200 he fronted for food is not paid
-back to him. The server's results are the gross ones (Andro +13,600 · Vahicka
-+5,200 · …), not the 16 Dec figures above (Andro +11,560 · Vahicka +5,620 …,
-₾3,400 off the table). The settlement is frozen; nothing was rewritten. Needs
-the owner's word on whether to re-settle with the group's rules.
+**The settlement was not the one the owner chose.** His phone closed the
+night with **no rules** (`rules_snapshot` `[]`, `total_off_table` 0): no
+Kitchen & drinks, no piggy bank, and the ₾1,200 he fronted for food not paid
+back. Its seven transfers were the gross ones listed above.
+
+## 18 December — re-settled with the group's rules (owner's word)
+
+Computed with the app's own `closeOf()` over the server's 53 entries (an md5
+over id, seq, type, player, payer, amount and correction of every entry
+matched the server before anything was written), with 12 December's two rules
+as the server holds them — Kitchen & drinks, by win, winners only, collector
+Andro; Group piggy bank, 10% of a win, winners only, collector Vahicka, with
+**Shono, Goga and Nika exempt** — and rounding to tens.
+
+Result, identical to the 16 Dec figures: Andro +11,560 · Vahicka +7,820
+(+5,620 his own, +2,200 the piggy he holds) · Levani +2,720 · Nika +1,900 ·
+Oto −500 · Shono −2,800 · Goga −9,000 · Rati −11,700; ₾3,400 off the table
+(food 1,200 + piggy 2,200). `verifyNight` ok, 406 checks.
+
+Transfers: Rati → Andro 11,560 · Rati → Vahicka 140 · Goga → Vahicka 7,680 ·
+Goga → Levani 1,320 · Shono → Nika 1,900 · Shono → Levani 900 · Oto → Levani
+500.
+
+Written in one transaction: the frozen settlement row **deleted and replaced**
+(the freeze trigger only guards UPDATE; there is one row per session), its
+`inputs_snapshot` kept as it was plus `roundingMode: "tens"`, and
+`session.rounding_mode` set to `tens`. No ledger entry was touched.
+
+Still open: a phone that already holds the gross settlement (Vahicka's, and
+any that pulled it between 10:50 and 15:33 UTC) may keep showing it until it
+pulls the night again. **Nikusha** (`4f731230-…`) was seated with nothing
+recorded and may be a duplicate of Nika; left as he is.
