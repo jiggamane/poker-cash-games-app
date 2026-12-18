@@ -27,6 +27,7 @@ import { RoundingBar } from '../src/components/RoundingBar';
 import { TermBar } from '../src/components/TermBar';
 import { ActiveRow, FinishedSlab, PlayerGroup } from '../src/components/PlayerList';
 import { Screen } from '../src/components/Screen';
+import { GAME_END_V3 } from '../src/lib/hidden';
 import { Step } from '../src/components/Step';
 import { useTheme } from '../src/design/useTheme';
 import type { Theme } from '../src/design/tokens';
@@ -209,7 +210,7 @@ export default function CountUp() {
     <Screen
       title="Count up"
       backTo="Tonight"
-      trailing={<Step label="1 of 3" />}
+      trailing={<Step label={GAME_END_V3 ? '1 of 2' : '1 of 3'} />}
       /* On the ink, under the title: the board's `extra`, as Tonight's pot. */
       onInk={<BalanceBlock balance={balance} />}
       /* NEXT IS THE BAR (the full board), faint until every stack is in — the

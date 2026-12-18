@@ -49,6 +49,9 @@ import { launchOptions } from './chromium.mjs';
 
 /* Mirrors `apps/mobile/src/lib/hidden.ts`. See the leg that reads it. */
 const PAYMENTS_HIDDEN = true;
+/* Mirrors `GAME_END_V3` in the same file: Deductions closes the night, and
+   Settle up is walked only on the flow it replaces. */
+const GAME_END_V3 = true;
 
 const BASE = process.env.UI_CHECK_BASE ?? 'http://127.0.0.1:4321';
 /*
@@ -983,7 +986,8 @@ async function playANight(name, rebuys) {
     'a write-off goes on to the deductions',
     /* The section label is drawn upper-case, in the DOM as well. */
     (await page.locator(':text-matches("^Everyone after deductions$", "i"):visible').count()) === 1 &&
-      (await page.locator(':text-is("Close the session"):visible').count()) === 0,
+      /* Under v3 Deductions carries the close itself, so its bar is no sign of E4. */
+      (GAME_END_V3 || (await page.locator(':text-is("Close the session"):visible').count()) === 0),
     'writing the gap off skipped the deductions (B148)',
   );
   await page.getByLabel('Back to Count up').last().click({ timeout: 15_000 });
@@ -1264,52 +1268,61 @@ async function playANight(name, rebuys) {
   await page.getByLabel('Close').last().click();
   await page.waitForTimeout(900);
 
-  /* The bar's words follow `PAYMENTS_HIDDEN`; `last` because Home's pill says
-     the same two words and expo-router keeps it mounted underneath. */
-  if (PAYMENTS_HIDDEN) await tap('Settle up', { last: true });
-  else await tap('See who pays whom');
-  await stop('settle up');
-  /* B148: the nets are Deductions', one step back. Shown again here they were
-     the same list twice, and with payments hidden most of this screen. */
-  await holds(
-    'settle up does not repeat the nets',
-    (await page.locator(':text-matches("^Night.s net$", "i"):visible').count()) === 0,
-    'settle up draws the night\'s nets again, one screen after Deductions (B148)',
-  );
-  if (PAYMENTS_HIDDEN) {
-    await holds(
-      'payments are hidden: settle up lists no transfers and counts none',
-      (await page.locator(':text-matches("clears? the night"):visible').count()) === 0 &&
-        (await page.locator(':text("Nothing to move"):visible').count()) === 0,
-      'settle up still says how many transfers clear the night while PAYMENTS_HIDDEN is true',
-    );
-  }
-
   /*
-   * E4 SAYS WHERE THE FLOAT WENT, IN WORDS — frame `4a`'s own sentence, and the
-   * reader's only clue that part of what they are about to hand over is the
-   * group's money rather than somebody's winnings.
-   *
-   * TWO WAYS IT HAS ALREADY GONE WRONG. It read "The kitty is set aside for the
-   * group", which is the STORED value of the destination and a word no reader is
-   * ever meant to see; and it was driven off the collectors who are NOT at the
-   * table, so a night where a player holds the piggy bank said nothing about it
-   * at all. Both are B35. The sentence is asserted rather than the mechanism
-   * because the sentence is what a room reads.
+   * v3 (`GAME_END_V3`): THERE IS NO SETTLE UP STEP. Deductions' own bar closes
+   * the night, so the leg below — which walks E4 and asserts its sentence — is
+   * the flow v3 replaced, and runs only when the constant is false. E5 is still
+   * walked, above, on the write-off.
    */
-  /* VISIBLE ONLY, and this is the fault the first run of it found: expo-router
-     keeps the whole stack mounted, so an unscoped count reads the screen
-     UNDERNEATH — at the time, E3's preview grid, whose piggy-bank column head
-     said `KITTY` until 1 September. That grid is rows now and heads nothing,
-     but the mechanism is unchanged and so is the scoping: `:text()` matches the
-     smallest element holding the string, and `:visible` drops everything the
-     pushed screen is covering. */
-  await holds(
-    'settle up says the piggy bank is set aside',
-    (await page.locator(':text("is set aside for the group"):visible').count()) === 1 &&
-      (await page.locator(':text-matches("\\bkitty\\b", "i"):visible').count()) === 0,
-    'E4 does not name the piggy bank, or calls it the kitty',
-  );
+  if (!GAME_END_V3) {
+    /* The bar's words follow `PAYMENTS_HIDDEN`; `last` because Home's pill says
+       the same two words and expo-router keeps it mounted underneath. */
+    if (PAYMENTS_HIDDEN) await tap('Settle up', { last: true });
+    else await tap('See who pays whom');
+    await stop('settle up');
+    /* B148: the nets are Deductions', one step back. Shown again here they were
+       the same list twice, and with payments hidden most of this screen. */
+    await holds(
+      'settle up does not repeat the nets',
+      (await page.locator(':text-matches("^Night.s net$", "i"):visible').count()) === 0,
+      'settle up draws the night\'s nets again, one screen after Deductions (B148)',
+    );
+    if (PAYMENTS_HIDDEN) {
+      await holds(
+        'payments are hidden: settle up lists no transfers and counts none',
+        (await page.locator(':text-matches("clears? the night"):visible').count()) === 0 &&
+          (await page.locator(':text("Nothing to move"):visible').count()) === 0,
+        'settle up still says how many transfers clear the night while PAYMENTS_HIDDEN is true',
+      );
+    }
+
+    /*
+     * E4 SAYS WHERE THE FLOAT WENT, IN WORDS — frame `4a`'s own sentence, and the
+     * reader's only clue that part of what they are about to hand over is the
+     * group's money rather than somebody's winnings.
+     *
+     * TWO WAYS IT HAS ALREADY GONE WRONG. It read "The kitty is set aside for the
+     * group", which is the STORED value of the destination and a word no reader is
+     * ever meant to see; and it was driven off the collectors who are NOT at the
+     * table, so a night where a player holds the piggy bank said nothing about it
+     * at all. Both are B35. The sentence is asserted rather than the mechanism
+     * because the sentence is what a room reads.
+     */
+    /* VISIBLE ONLY, and this is the fault the first run of it found: expo-router
+       keeps the whole stack mounted, so an unscoped count reads the screen
+       UNDERNEATH — at the time, E3's preview grid, whose piggy-bank column head
+       said `KITTY` until 1 September. That grid is rows now and heads nothing,
+       but the mechanism is unchanged and so is the scoping: `:text()` matches the
+       smallest element holding the string, and `:visible` drops everything the
+       pushed screen is covering. */
+    await holds(
+      'settle up says the piggy bank is set aside',
+      (await page.locator(':text("is set aside for the group"):visible').count()) === 1 &&
+        (await page.locator(':text-matches("\\bkitty\\b", "i"):visible').count()) === 0,
+      'E4 does not name the piggy bank, or calls it the kitty',
+    );
+
+  }
 
   const largest = await biggest();
 

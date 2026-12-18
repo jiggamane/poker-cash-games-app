@@ -203,6 +203,44 @@ Locked by   hostedBy.test.ts (a hosted-elsewhere club reads as not host and
             supabase/test/05_member_read.sql (a member can read host_user_id)
 ```
 
+### B151 — a rule whose Collected by is unset stops the night, and every bill rule made in the app is one
+
+```
+Screen      E3 Deductions → "A rule will not settle"
+Seen        18 Dec, by the game-end audit's cases (design/explorations/
+            game-end-audit/cases.ts), run through settle(). Not on a phone.
+Actual      draftRule() starts every new rule with collectorPlayerId ''. The
+            rule editor says "Leave it unset and it is held by the group",
+            and hides Collected by for bills altogether — but settle() refuses
+            any active rule whose collector is not in night.players:
+            'names a collector () who is not in the player list'. So a rule
+            left unset, and EVERY bill rule added from the app, stops the
+            night. Same for a non-player collector chosen after the night
+            opened: only openNight() adds one to the night (G5–G7 on the
+            board).
+Expected    unset means held by the group, as the editor says; a bill rule
+            needs no collector unless a spend is unpaid.
+Fix         not yet — owner, 18 Dec: not now. Who holds an unset rule (the
+            host, or a group envelope) is the owner's decision.
+Workaround  put rules on the group before the night opens, with Collected by
+            chosen; if a night refuses, switch the rule off for tonight.
+Locked by   nothing yet; cases.ts reproduces it.
+```
+
+### B150 — a spend with no bill rule vanishes: nobody pays the fronter back
+
+```
+Screen      E3 Deductions, the settled night
+Seen        15 Dec, the live game: ₾1,200 of food fronted by one player, no
+            bill rule on the night. Found by the game-end audit, 18 Dec.
+Actual      the spend is on THE BILL ("X fronted it") while the screen says
+            "Nothing comes off tonight"; the settled night has no trace of it
+            and no transfer repays the fronter (G1 on the board).
+Expected    not decided — share it, or say plainly that nobody does.
+Fix         not yet (owner, 18 Dec: not now). Copy needed; not invented.
+Locked by   nothing yet; cases.ts reproduces it ('spend-no-bill-rule').
+```
+
 ### B149 — a switched-on rule that took $0 is missing from Deductions
 
 ```

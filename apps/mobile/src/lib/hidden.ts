@@ -23,3 +23,33 @@
  * comes back while this is true.
  */
 export const PAYMENTS_HIDDEN = true;
+
+/**
+ * THE GAME END, V3 — owner, 18 December, for that night's game.
+ *
+ * `design/explorations/game-end-audit/` is the audit and the board; v3 is the
+ * flow it ended on, and every piece of it is one the app already drew:
+ *
+ *   · Deductions' score list is the settled night's own row (`SessionRow` over
+ *     `settledRows`), so the fork, the piggy and a fronter's `−160 +1,400` read
+ *     exactly as they will on `/settled`. Shown only once something comes off;
+ *     until then the screen's existing note says nothing does.
+ *   · The game figure on that row keeps the chips-out mark Deductions drew
+ *     (on Deductions only; the settled night never had it, and at 360 it costs
+ *     the settled list its eighth row).
+ *   · Each rule opens as THE BILL does — a section label with its figure — and
+ *     the edit is the share rows' pencil, after the figure.
+ *   · Deductions closes the night itself, with Settle up's own bar and call.
+ *     `/settle-up` stays: E5 (*It doesn't add up*) is on it, and so is the
+ *     transfer list for the day `PAYMENTS_HIDDEN` comes off.
+ *
+ * False puts back the flow as it was on 17 December. `scripts/ui-journeys.mjs`
+ * carries the same name and walks whichever flow this says.
+ *
+ * ⚠ Not covered by v3, and open on the board's Cases artboard: a spend with no
+ * bill rule vanishes (G1); an unpaid bill reads as the holder's (G2); a rule
+ * whose Collected by is unset, every bill rule made in the app, and a
+ * non-player collector chosen after the night opened all stop the night
+ * (G5–G7). Those are not new with v3.
+ */
+export const GAME_END_V3 = true;

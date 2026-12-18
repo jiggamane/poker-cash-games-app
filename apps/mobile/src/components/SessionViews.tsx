@@ -109,6 +109,7 @@ export function SessionRow({
   onPress,
   onSpends,
   last = false,
+  gameMark = false,
 }: {
   /**
    * 1-based, the list's own order. Kept for the callers; since the full board
@@ -123,6 +124,8 @@ export function SessionRow({
   onPress?: () => void;
   /** The tinted group's own tap, which opens the deductions instead. */
   onSpends?: () => void;
+  /** The chips-out mark before the game figure — Deductions' (v3), not `/settled`'s. */
+  gameMark?: boolean;
 }) {
   const t = useTheme();
   const spends = row.terms.filter((x) => x.kind === 'spend' || x.kind === 'back');
@@ -171,7 +174,7 @@ export function SessionRow({
           kit's row `meta` — and the evening at its right, under the net — the
           row's `under`. */}
       <View style={styles.annotation}>
-        {asGame && <GameTerm amount={row.atTheTable} theme={t} />}
+        {asGame && <GameTerm amount={row.atTheTable} theme={t} mark={gameMark} />}
 
         {chips.map((term) => (
           <SpendPair key={termKey(term)} term={term} theme={t} size={z(12)} figure={z(12)} />
@@ -249,16 +252,31 @@ export function SessionRow({
  *
  * UNMARKED, like every term on this line — see `SpendPair`.
  */
-function GameTerm({ amount, theme: t }: { amount: Money; theme: Theme }) {
-  return (
+function GameTerm({ amount, theme: t, mark = false }: { amount: Money; theme: Theme; mark?: boolean }) {
+  const figure = (
     <Text
-      testID="session-game"
+      {...(mark ? {} : { testID: 'session-game' })}
       style={[styles.pairFigure, tabular, { color: t.muted, fontSize: z(12) }]}
       numberOfLines={1}
       {...cappedFigure}
     >
       {formatSignedToFitUnmarked(amount, ROW_FITS)}
     </Text>
+  );
+  /*
+   * THE CHIPS-OUT MARK IN FRONT OF IT, ON DEDUCTIONS ONLY — v3, owner, board
+   * comment, 18 December: "there is supposed to be icon for that value". It is
+   * the mark Deductions drew before this row replaced its own. NOT ON THE
+   * SETTLED NIGHT, which never drew it: its 16 points wrap the widest rows at
+   * 360 and the settled list's eight-row budget (ui-journeys) goes to seven.
+   * The test id moves to the pair, so a pass reads it as one term, not two.
+   */
+  if (!mark) return figure;
+  return (
+    <View testID="session-game" style={styles.gameTerm}>
+      <Icon name="chipsOut" color={t.muted} size={z(12)} />
+      {figure}
+    </View>
   );
 }
 
@@ -722,6 +740,8 @@ const termKey = (term: SettledTerm): string =>
   term.destination === null ? term.kind : `${term.kind}:${term.destination}`;
 
 const styles = StyleSheet.create({
+  /* v3: the chips-out mark and the game figure, one term. */
+  gameTerm: { flexDirection: 'row', alignItems: 'center', gap: z(4) },
   /*
    * THE KIT'S ROW — `min-height 44`, `8px 0`, a hairline under it (drawn by the
    * row, not here, since the card's last row has none) — with its two lines 3
