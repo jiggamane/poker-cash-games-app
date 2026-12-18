@@ -1,0 +1,54 @@
+[
+ {
+  "name": "01-tonight",
+  "text": "Tonight\n8h 50m\nYou’re recording · started 03:11\nOn the table\n₾53k\n8 seated\nSTILL PLAYING · 8\nHide\nRati\n₾14k\nShono\n₾11k\nGoga\n₾9,000\nNika\n₾7,000\nVahicka\n₾6,000\nOto\n₾4,500\nLevani\n₾1,000\nAndro\n₾500\nTable admin\nseat · cash out · end\nRebuy\nBill"
+ },
+ {
+  "name": "02-dock",
+  "text": "Tonight\n8h 50m\nYou’re recording · started 03:11\nOn the table\n₾53k\n8 seated\nSTILL PLAYING · 8\nHide\nRati\n₾14k\nShono\n₾11k\nGoga\n₾9,000\nNika\n₾7,000\nVahicka\n₾6,000\nOto\n₾4,500\nLevani\n₾1,000\nAndro\n₾500\nTable admin\nSeat a player\nCash out a player\nMoney rules\nEnd this poker night\nHold 1.5s · counting starts, no rebuys\nRebuy\nBill"
+ },
+ {
+  "name": "03-count-up-empty",
+  "text": "Count up\n1 of 2\n−₾53,000\n0%\nIn play · 8 players\n₾53,000\n0 counted, 8 still to count\n₾0\nSTILL TO COUNT · 8\nAndro\nin ₾500\n—\nVahicka\nin ₾6,000\n—\nNika\nin ₾7,000\n—\nShono\nin ₾11,000\n—\nLevani\nin ₾1,000\n—\nOto\nin ₾4,500\n—\nRati\nin ₾14,000\n—\nGoga\nin ₾9,000\n—\nCOUNTED · 0\nRounding · off\nto the dollar\nEnded · 12:01\nsame night\nNext"
+ },
+ {
+  "name": "03-count-up-empty-2",
+  "text": "Count up\n1 of 2\n−₾53,000\n0%\nIn play · 8 players\n₾53,000\n0 counted, 8 still to count\n₾0\nSTILL TO COUNT · 8\nAndro\nin ₾500\n—\nVahicka\nin ₾6,000\n—\nNika\nin ₾7,000\n—\nShono\nin ₾11,000\n—\nLevani\nin ₾1,000\n—\nOto\nin ₾4,500\n—\nRati\nin ₾14,000\n—\nGoga\nin ₾9,000\n—\nCOUNTED · 0\nRounding · off\nto the dollar\nEnded · 12:01\nsame night\nNext"
+ },
+ {
+  "name": "04-count-up-one",
+  "text": "Count up\n1 of 2\n−₾38,900\n27%\nIn play · 8 players\n₾53,000\n1 counted, 7 still to count\n₾14,100\nSTILL TO COUNT · 7\nVahicka\nin ₾6,000\n—\nNika\nin ₾7,000\n—\nShono\nin ₾11,000\n—\nLevani\nin ₾1,000\n—\nOto\nin ₾4,500\n—\nRati\nin ₾14,000\n—\nGoga\nin ₾9,000\n—\nCOUNTED · 1\nAndro\ncounted ₾14,100\n+₾13,600\nRounding · off\nto the dollar\nEnded · 12:01\nsame night\nNext"
+ },
+ {
+  "name": "05-count-up-done",
+  "text": "Count up\n1 of 2\nBalanced\n₾53,000\nin play\nSTILL TO COUNT · 0\nCOUNTED · 8\nAndro\ncounted ₾14,100\n+₾13,600\nVahicka\ncounted ₾11,200\n+₾5,200\nLevani\ncounted ₾4,200\n+₾3,200\nNika\ncounted ₾9,000\n+₾2,000\nOto\ncounted ₾4,000\n−₾500\nShono\ncounted ₾8,200\n−₾2,800\nGoga\ncounted ₾0\n−₾9,000\nRati\ncounted ₾2,300\n−₾11,700\nRounding · off\nto the dollar\nEnded · 12:01\nsame night\nNext"
+ },
+ {
+  "name": "05-count-up-done-2",
+  "text": "Count up\n1 of 2\nBalanced\n₾53,000\nin play\nSTILL TO COUNT · 0\nCOUNTED · 8\nAndro\ncounted ₾14,100\n+₾13,600\nVahicka\ncounted ₾11,200\n+₾5,200\nLevani\ncounted ₾4,200\n+₾3,200\nNika\ncounted ₾9,000\n+₾2,000\nOto\ncounted ₾4,000\n−₾500\nShono\ncounted ₾8,200\n−₾2,800\nGoga\ncounted ₾0\n−₾9,000\nRati\ncounted ₾2,300\n−₾11,700\nRounding · off\nto the dollar\nEnded · 12:01\nsame night\nNext"
+ },
+ {
+  "name": "06-deductions",
+  "text": "Deductions\n2 of 2\nNothing comes off tonight\nTHE BILL\n₾0\nNothing added yet. Who pays it back is worked out at settle-up, never now.\nAdd a spend\nChange a rule and look again\nClose the session"
+ },
+ {
+  "name": "08-settled",
+  "text": "Fri 18 Dec\n03:11 → 12:01\nFinal, detailed\nAndro\n+₾13,600\n+13,600\nVahicka\n+₾5,200\n+5,200\nLevani\n+₾3,200\n+3,200\nNika\n+₾2,000\n+2,000\nOto\n−₾500\n−500\nShono\n−₾2,800\n−2,800\nGoga\n−₾9,000\n−9,000\nRati\n−₾11,700\n−11,700\nEnded · 12:01\nsame night"
+ },
+ {
+  "name": "08b-view-menu",
+  "text": "Fri 18 Dec\n03:11 → 12:01\nFinal, detailed\nFinal, detailed\nevery spend itemised\nFinal, grouped\nspends as one figure\nOn table\nchips in, chips out\nAndro\n+₾13,600\n+13,600\nVahicka\n+₾5,200\n+5,200\nLevani\n+₾3,200\n+3,200\nNika\n+₾2,000\n+2,000\nOto\n−₾500\n−500\nShono\n−₾2,800\n−2,800\nGoga\n−₾9,000\n−9,000\nRati\n−₾11,700\n−11,700\nEnded · 12:01\nsame night"
+ },
+ {
+  "name": "09-settled-final-grouped",
+  "text": "Fri 18 Dec\n03:11 → 12:01\nFinal, grouped\nAndro\n+₾13,600\n−500\n+14,100\nVahicka\n+₾5,200\n−6,000\n+11,200\nLevani\n+₾3,200\n−1,000\n+4,200\nNika\n+₾2,000\n−7,000\n+9,000\nOto\n−₾500\n−4,500\n+4,000\nShono\n−₾2,800\n−11,000\n+8,200\nGoga\n−₾9,000\n−9,000\n+0\nRati\n−₾11,700\n−14,000\n+2,300\nEnded · 12:01\nsame night"
+ },
+ {
+  "name": "09-settled-on-table",
+  "text": "Fri 18 Dec\n03:11 → 12:01\nOn table\nAndro\n+₾13,600\n−500\n+14,100\nbefore spends\nVahicka\n+₾5,200\n−6,000\n+11,200\nbefore spends\nLevani\n+₾3,200\n−1,000\n+4,200\nbefore spends\nNika\n+₾2,000\n−7,000\n+9,000\nbefore spends\nOto\n−₾500\n−4,500\n+4,000\nbefore spends\nShono\n−₾2,800\n−11,000\n+8,200\nbefore spends\nGoga\n−₾9,000\n−9,000\n+0\nbefore spends\nRati\n−₾11,700\n−14,000\n+2,300\nbefore spends\nCHIPS\nbalanced\nIn\n50 buy-ins\n₾53,000\nOut\n8 counted\n₾53,000\nEnded · 12:01\nsame night\nSee the final result"
+ },
+ {
+  "name": "09-settled-on-table-2",
+  "text": "Fri 18 Dec\n03:11 → 12:01\nOn table\nAndro\n+₾13,600\n−500\n+14,100\nbefore spends\nVahicka\n+₾5,200\n−6,000\n+11,200\nbefore spends\nLevani\n+₾3,200\n−1,000\n+4,200\nbefore spends\nNika\n+₾2,000\n−7,000\n+9,000\nbefore spends\nOto\n−₾500\n−4,500\n+4,000\nbefore spends\nShono\n−₾2,800\n−11,000\n+8,200\nbefore spends\nGoga\n−₾9,000\n−9,000\n+0\nbefore spends\nRati\n−₾11,700\n−14,000\n+2,300\nbefore spends\nCHIPS\nbalanced\nIn\n50 buy-ins\n₾53,000\nOut\n8 counted\n₾53,000\nEnded · 12:01\nsame night\nSee the final result"
+ }
+]

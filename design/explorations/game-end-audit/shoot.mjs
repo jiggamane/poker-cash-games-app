@@ -17,6 +17,9 @@ const { chromium } = require_('playwright');
 
 const key = process.argv[2];
 const light = process.argv.includes('--light');
+/* --v3: the prototype (prototype.py) is applied, so Deductions closes the night itself. */
+const v3 = process.argv.includes('--v3');
+const tag = v3 ? 'v3-' + key : key;
 const night = JSON.parse(fs.readFileSync(path.join(here, 'nights.json'), 'utf8')).nights.find((n) => n.key === key);
 const BASE = process.env.UI_CHECK_BASE ?? 'http://127.0.0.1:4321';
 const OUT = path.join(here, 'shots');
@@ -28,7 +31,7 @@ const page = await ctx.newPage();
 const log = [];
 async function shot(name) {
   await page.waitForTimeout(700);
-  const file = path.join(OUT, `${key}-${name}${light ? '-light' : ''}.png`);
+  const file = path.join(OUT, `${tag}-${name}${light ? '-light' : ''}.png`);
   await page.screenshot({ path: file });
   /* Every visible word on the screen, for the audit's inventory. */
   const text = await page.evaluate(() => document.body.innerText);
@@ -78,8 +81,10 @@ for (const [i, [nm, amt]] of order.entries()) {
 await shotAll('05-count-up-done');
 await tap('Next', { wait: 1500 });
 await shotAll('06-deductions');
-for (const w of ['Settle up', 'See who pays whom']) { if (await page.getByText(w, { exact: true }).count()) { await tap(w, { last: true, wait: 1500 }); break; } }
-await shotAll('07-settle-up');
+if (!v3) {
+  for (const w of ['Settle up', 'See who pays whom']) { if (await page.getByText(w, { exact: true }).count()) { await tap(w, { last: true, wait: 1500 }); break; } }
+  await shotAll('07-settle-up');
+}
 await tap('Close the session', { wait: 2200 });
 await shotAll('08-settled');
 const views = ['Final, grouped', 'On table'];
@@ -91,6 +96,6 @@ for (const [i, v] of views.entries()) {
     await shotAll(`09-settled-${v.toLowerCase().replace(/[^a-z]+/g, '-')}`);
   } catch (e) { console.log('  view', v, 'failed:', e.message.split('\n')[0]); }
 }
-fs.writeFileSync(path.join(OUT, `${key}${light ? '-light' : ''}-text.json`), JSON.stringify(log, null, 1));
+fs.writeFileSync(path.join(OUT, `${tag}${light ? '-light' : ''}-text.json`), JSON.stringify(log, null, 1));
 await browser.close();
 console.log('done');

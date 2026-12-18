@@ -103,3 +103,22 @@ reads both figures, never netted: Vahicka `−160 +1,400` (12 Dec), `−260
 +1,200` (15 Dec, added). The row's figure is `resultFormula().net`, not
 `finalPosition`, which also counts the piggy bank its holder only keeps
 (v1's drawn phone printed +$5,890 for Vahicka for exactly that reason; fixed).
+
+## v3 — photographed, and every case checked (18 December)
+
+The owner asked that nothing on the proposal be new UI, the score list least of
+all. So v3 is not drawn: `prototype.py` changes Deductions in the working tree
+only (score list = `SessionRow` over `settledRows()`, the settled night's own
+row; the bar closes the night with Settle up's `closeNight`), `shoot.mjs --v3`
+photographs it on four nights, and `git checkout apps/mobile` puts the app back.
+`dec15-bare` in `nights.json` is a what-if: 15 December with no spend.
+
+`cases.ts` runs 17 variations of 12 December through `settle()` and reads them
+back with `settledRows()` (→ `cases.json`). Gaps, on the board's Cases artboard:
+
+- **G1** a spend with no bill rule (15 Dec as played): the money vanishes, nobody
+  repays the fronter, and Deductions says "Nothing comes off tonight".
+- **G2** a bill `coveredBy: 'unpaid'`: the bill rule's holder reads `+1,400 back`
+  exactly like a fronter.
+- **G3** SpendList's empty line still says "worked out at settle-up".
+- **G4** Settle up's "The piggy bank is set aside for the group." has no home.

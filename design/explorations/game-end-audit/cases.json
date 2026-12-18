@@ -1,0 +1,932 @@
+[
+ {
+  "id": "base",
+  "what": "12 Dec as played",
+  "out": {
+   "ok": true,
+   "anything": true,
+   "rows": [
+    {
+     "name": "Levani",
+     "net": 15530,
+     "terms": [
+      "spend:bill 1120",
+      "spend:kitty 1850"
+     ]
+    },
+    {
+     "name": "Vahicka",
+     "net": 3580,
+     "terms": [
+      "spend:bill 160",
+      "back:bill 1400",
+      "spend:kitty 260"
+     ]
+    },
+    {
+     "name": "Oto",
+     "net": 1680,
+     "terms": [
+      "spend:bill 120",
+      "spend:kitty 200"
+     ]
+    },
+    {
+     "name": "Rati",
+     "net": -1400,
+     "terms": []
+    },
+    {
+     "name": "Shono",
+     "net": -9200,
+     "terms": []
+    },
+    {
+     "name": "Andro",
+     "net": -12500,
+     "terms": []
+    }
+   ],
+   "offRows": [],
+   "difference": 0,
+   "spendTotal": 1400,
+   "billShared": 1400
+  }
+ },
+ {
+  "id": "fronter-lost",
+  "what": "The bill fronted by a loser (Shono, −9,200), so winners-only never charges him",
+  "out": {
+   "ok": true,
+   "anything": true,
+   "rows": [
+    {
+     "name": "Levani",
+     "net": 15530,
+     "terms": [
+      "spend:bill 1120",
+      "spend:kitty 1850"
+     ]
+    },
+    {
+     "name": "Vahicka",
+     "net": 2180,
+     "terms": [
+      "spend:bill 160",
+      "spend:kitty 260"
+     ]
+    },
+    {
+     "name": "Oto",
+     "net": 1680,
+     "terms": [
+      "spend:bill 120",
+      "spend:kitty 200"
+     ]
+    },
+    {
+     "name": "Rati",
+     "net": -1400,
+     "terms": []
+    },
+    {
+     "name": "Shono",
+     "net": -7800,
+     "terms": [
+      "back:bill 1400"
+     ]
+    },
+    {
+     "name": "Andro",
+     "net": -12500,
+     "terms": []
+    }
+   ],
+   "offRows": [],
+   "difference": 0,
+   "spendTotal": 1400,
+   "billShared": 1400
+  }
+ },
+ {
+  "id": "fronter-away",
+  "what": "The bill fronted by someone who never sat down (Nino)",
+  "out": {
+   "ok": true,
+   "anything": true,
+   "rows": [
+    {
+     "name": "Levani",
+     "net": 15530,
+     "terms": [
+      "spend:bill 1120",
+      "spend:kitty 1850"
+     ]
+    },
+    {
+     "name": "Vahicka",
+     "net": 2180,
+     "terms": [
+      "spend:bill 160",
+      "spend:kitty 260"
+     ]
+    },
+    {
+     "name": "Oto",
+     "net": 1680,
+     "terms": [
+      "spend:bill 120",
+      "spend:kitty 200"
+     ]
+    },
+    {
+     "name": "Nino",
+     "net": 1400,
+     "terms": [
+      "back:bill 1400"
+     ]
+    },
+    {
+     "name": "Rati",
+     "net": -1400,
+     "terms": []
+    },
+    {
+     "name": "Shono",
+     "net": -9200,
+     "terms": []
+    },
+    {
+     "name": "Andro",
+     "net": -12500,
+     "terms": []
+    }
+   ],
+   "offRows": [],
+   "difference": 0,
+   "spendTotal": 1400,
+   "billShared": 1400
+  }
+ },
+ {
+  "id": "piggy-away",
+  "what": "The piggy bank held by someone not at the table",
+  "out": {
+   "ok": true,
+   "anything": true,
+   "rows": [
+    {
+     "name": "Levani",
+     "net": 15530,
+     "terms": [
+      "spend:bill 1120",
+      "spend:kitty 1850"
+     ]
+    },
+    {
+     "name": "Vahicka",
+     "net": 3580,
+     "terms": [
+      "spend:bill 160",
+      "back:bill 1400",
+      "spend:kitty 260"
+     ]
+    },
+    {
+     "name": "Oto",
+     "net": 1680,
+     "terms": [
+      "spend:bill 120",
+      "spend:kitty 200"
+     ]
+    },
+    {
+     "name": "Rati",
+     "net": -1400,
+     "terms": []
+    },
+    {
+     "name": "Shono",
+     "net": -9200,
+     "terms": []
+    },
+    {
+     "name": "Andro",
+     "net": -12500,
+     "terms": []
+    }
+   ],
+   "offRows": [
+    "Nino 2310"
+   ],
+   "difference": 0,
+   "spendTotal": 1400,
+   "billShared": 1400
+  }
+ },
+ {
+  "id": "covered-kitty",
+  "what": "The bill paid out of the piggy bank",
+  "out": {
+   "ok": true,
+   "anything": true,
+   "rows": [
+    {
+     "name": "Levani",
+     "net": 16650,
+     "terms": [
+      "spend:kitty 1850"
+     ]
+    },
+    {
+     "name": "Vahicka",
+     "net": 2340,
+     "terms": [
+      "spend:kitty 260"
+     ]
+    },
+    {
+     "name": "Oto",
+     "net": 1800,
+     "terms": [
+      "spend:kitty 200"
+     ]
+    },
+    {
+     "name": "Rati",
+     "net": -1400,
+     "terms": []
+    },
+    {
+     "name": "Shono",
+     "net": -9200,
+     "terms": []
+    },
+    {
+     "name": "Andro",
+     "net": -12500,
+     "terms": []
+    }
+   ],
+   "offRows": [],
+   "difference": 0,
+   "spendTotal": 1400,
+   "billShared": 0
+  }
+ },
+ {
+  "id": "covered-unpaid",
+  "what": "The bill not paid yet by anyone",
+  "out": {
+   "ok": true,
+   "anything": true,
+   "rows": [
+    {
+     "name": "Levani",
+     "net": 15530,
+     "terms": [
+      "spend:bill 1120",
+      "spend:kitty 1850"
+     ]
+    },
+    {
+     "name": "Vahicka",
+     "net": 2180,
+     "terms": [
+      "spend:bill 160",
+      "spend:kitty 260"
+     ]
+    },
+    {
+     "name": "Oto",
+     "net": 1680,
+     "terms": [
+      "spend:bill 120",
+      "spend:kitty 200"
+     ]
+    },
+    {
+     "name": "Rati",
+     "net": -1400,
+     "terms": []
+    },
+    {
+     "name": "Shono",
+     "net": -9200,
+     "terms": []
+    },
+    {
+     "name": "Andro",
+     "net": -11100,
+     "terms": [
+      "back:bill 1400"
+     ]
+    }
+   ],
+   "offRows": [],
+   "difference": 0,
+   "spendTotal": 1400,
+   "billShared": 1400
+  }
+ },
+ {
+  "id": "two-fronters",
+  "what": "Two spends, two fronters (a winner and a loser)",
+  "out": {
+   "ok": true,
+   "anything": true,
+   "rows": [
+    {
+     "name": "Levani",
+     "net": 15530,
+     "terms": [
+      "spend:bill 1120",
+      "spend:kitty 1850"
+     ]
+    },
+    {
+     "name": "Vahicka",
+     "net": 3080,
+     "terms": [
+      "spend:bill 160",
+      "back:bill 900",
+      "spend:kitty 260"
+     ]
+    },
+    {
+     "name": "Oto",
+     "net": 1680,
+     "terms": [
+      "spend:bill 120",
+      "spend:kitty 200"
+     ]
+    },
+    {
+     "name": "Rati",
+     "net": -900,
+     "terms": [
+      "back:bill 500"
+     ]
+    },
+    {
+     "name": "Shono",
+     "net": -9200,
+     "terms": []
+    },
+    {
+     "name": "Andro",
+     "net": -12500,
+     "terms": []
+    }
+   ],
+   "offRows": [],
+   "difference": 0,
+   "spendTotal": 1400,
+   "billShared": 1400
+  }
+ },
+ {
+  "id": "spend-no-bill-rule",
+  "what": "A spend on the night and no rule that shares a bill (15 Dec as played)",
+  "out": {
+   "ok": true,
+   "anything": true,
+   "rows": [
+    {
+     "name": "Levani",
+     "net": 16650,
+     "terms": [
+      "spend:kitty 1850"
+     ]
+    },
+    {
+     "name": "Vahicka",
+     "net": 2340,
+     "terms": [
+      "spend:kitty 260"
+     ]
+    },
+    {
+     "name": "Oto",
+     "net": 1800,
+     "terms": [
+      "spend:kitty 200"
+     ]
+    },
+    {
+     "name": "Rati",
+     "net": -1400,
+     "terms": []
+    },
+    {
+     "name": "Shono",
+     "net": -9200,
+     "terms": []
+    },
+    {
+     "name": "Andro",
+     "net": -12500,
+     "terms": []
+    }
+   ],
+   "offRows": [],
+   "difference": 0,
+   "spendTotal": 1400,
+   "billShared": 0
+  }
+ },
+ {
+  "id": "bill-rule-no-spend",
+  "what": "A bill rule on and nothing spent",
+  "out": {
+   "ok": true,
+   "anything": true,
+   "rows": [
+    {
+     "name": "Levani",
+     "net": 16650,
+     "terms": [
+      "spend:kitty 1850"
+     ]
+    },
+    {
+     "name": "Vahicka",
+     "net": 2340,
+     "terms": [
+      "spend:kitty 260"
+     ]
+    },
+    {
+     "name": "Oto",
+     "net": 1800,
+     "terms": [
+      "spend:kitty 200"
+     ]
+    },
+    {
+     "name": "Rati",
+     "net": -1400,
+     "terms": []
+    },
+    {
+     "name": "Shono",
+     "net": -9200,
+     "terms": []
+    },
+    {
+     "name": "Andro",
+     "net": -12500,
+     "terms": []
+    }
+   ],
+   "offRows": [],
+   "difference": 0,
+   "spendTotal": 0,
+   "billShared": 0
+  }
+ },
+ {
+  "id": "nothing",
+  "what": "No spend, piggy bank switched off",
+  "out": {
+   "ok": true,
+   "anything": false,
+   "rows": [
+    {
+     "name": "Levani",
+     "net": 18500,
+     "terms": []
+    },
+    {
+     "name": "Vahicka",
+     "net": 2600,
+     "terms": []
+    },
+    {
+     "name": "Oto",
+     "net": 2000,
+     "terms": []
+    },
+    {
+     "name": "Rati",
+     "net": -1400,
+     "terms": []
+    },
+    {
+     "name": "Shono",
+     "net": -9200,
+     "terms": []
+    },
+    {
+     "name": "Andro",
+     "net": -12500,
+     "terms": []
+    }
+   ],
+   "offRows": [],
+   "difference": 0,
+   "spendTotal": 0,
+   "billShared": 0
+  }
+ },
+ {
+  "id": "bill-everyone",
+  "what": "The bill split evenly over everyone, losers included",
+  "out": {
+   "ok": true,
+   "anything": true,
+   "rows": [
+    {
+     "name": "Levani",
+     "net": 16410,
+     "terms": [
+      "spend:bill 240",
+      "spend:kitty 1850"
+     ]
+    },
+    {
+     "name": "Vahicka",
+     "net": 3500,
+     "terms": [
+      "spend:bill 240",
+      "back:bill 1400",
+      "spend:kitty 260"
+     ]
+    },
+    {
+     "name": "Oto",
+     "net": 1570,
+     "terms": [
+      "spend:bill 230",
+      "spend:kitty 200"
+     ]
+    },
+    {
+     "name": "Rati",
+     "net": -1630,
+     "terms": [
+      "spend:bill 230"
+     ]
+    },
+    {
+     "name": "Shono",
+     "net": -9430,
+     "terms": [
+      "spend:bill 230"
+     ]
+    },
+    {
+     "name": "Andro",
+     "net": -12730,
+     "terms": [
+      "spend:bill 230"
+     ]
+    }
+   ],
+   "offRows": [],
+   "difference": 0,
+   "spendTotal": 1400,
+   "billShared": 1400
+  }
+ },
+ {
+  "id": "host-fee",
+  "what": "The 10% goes to the host as a fee (no glyph: the row says \"host\")",
+  "out": {
+   "ok": true,
+   "anything": true,
+   "rows": [
+    {
+     "name": "Levani",
+     "net": 15530,
+     "terms": [
+      "spend:bill 1120",
+      "spend:host_fee 1850"
+     ]
+    },
+    {
+     "name": "Vahicka",
+     "net": 3580,
+     "terms": [
+      "spend:bill 160",
+      "back:bill 1400",
+      "spend:host_fee 260"
+     ]
+    },
+    {
+     "name": "Oto",
+     "net": 1680,
+     "terms": [
+      "spend:bill 120",
+      "spend:host_fee 200"
+     ]
+    },
+    {
+     "name": "Rati",
+     "net": -1400,
+     "terms": []
+    },
+    {
+     "name": "Shono",
+     "net": -9200,
+     "terms": []
+    },
+    {
+     "name": "Andro",
+     "net": -12500,
+     "terms": []
+    }
+   ],
+   "offRows": [],
+   "difference": 0,
+   "spendTotal": 1400,
+   "billShared": 1400
+  }
+ },
+ {
+  "id": "next-pot",
+  "what": "The 10% is carried to the next pot (no glyph: \"next pot\")",
+  "out": {
+   "ok": true,
+   "anything": true,
+   "rows": [
+    {
+     "name": "Levani",
+     "net": 15530,
+     "terms": [
+      "spend:bill 1120",
+      "spend:next_pot 1850"
+     ]
+    },
+    {
+     "name": "Vahicka",
+     "net": 3580,
+     "terms": [
+      "spend:bill 160",
+      "back:bill 1400",
+      "spend:next_pot 260"
+     ]
+    },
+    {
+     "name": "Oto",
+     "net": 1680,
+     "terms": [
+      "spend:bill 120",
+      "spend:next_pot 200"
+     ]
+    },
+    {
+     "name": "Rati",
+     "net": -1400,
+     "terms": []
+    },
+    {
+     "name": "Shono",
+     "net": -9200,
+     "terms": []
+    },
+    {
+     "name": "Andro",
+     "net": -12500,
+     "terms": []
+    }
+   ],
+   "offRows": [],
+   "difference": 0,
+   "spendTotal": 1400,
+   "billShared": 1400
+  }
+ },
+ {
+  "id": "rounding",
+  "what": "Rounded to hundreds",
+  "out": {
+   "ok": true,
+   "anything": true,
+   "rows": [
+    {
+     "name": "Levani",
+     "net": 15500,
+     "terms": [
+      "spend:bill 1100",
+      "spend:kitty 1900"
+     ]
+    },
+    {
+     "name": "Vahicka",
+     "net": 3500,
+     "terms": [
+      "spend:bill 200",
+      "back:bill 1400",
+      "spend:kitty 300"
+     ]
+    },
+    {
+     "name": "Oto",
+     "net": 1700,
+     "terms": [
+      "spend:bill 100",
+      "spend:kitty 200"
+     ]
+    },
+    {
+     "name": "Rati",
+     "net": -1400,
+     "terms": []
+    },
+    {
+     "name": "Shono",
+     "net": -9200,
+     "terms": []
+    },
+    {
+     "name": "Andro",
+     "net": -12500,
+     "terms": []
+    }
+   ],
+   "offRows": [],
+   "difference": 0,
+   "spendTotal": 1400,
+   "billShared": 1400
+  }
+ },
+ {
+  "id": "no-winners",
+  "what": "Everyone ends level, a bill to share among winners only",
+  "out": {
+   "ok": true,
+   "anything": true,
+   "rows": [
+    {
+     "name": "Vahicka",
+     "net": 1170,
+     "terms": [
+      "spend:bill 230",
+      "back:bill 1400"
+     ]
+    },
+    {
+     "name": "Oto",
+     "net": -230,
+     "terms": [
+      "spend:bill 230"
+     ]
+    },
+    {
+     "name": "Rati",
+     "net": -230,
+     "terms": [
+      "spend:bill 230"
+     ]
+    },
+    {
+     "name": "Shono",
+     "net": -230,
+     "terms": [
+      "spend:bill 230"
+     ]
+    },
+    {
+     "name": "Andro",
+     "net": -240,
+     "terms": [
+      "spend:bill 240"
+     ]
+    },
+    {
+     "name": "Levani",
+     "net": -240,
+     "terms": [
+      "spend:bill 240"
+     ]
+    }
+   ],
+   "offRows": [],
+   "difference": 0,
+   "spendTotal": 1400,
+   "billShared": 1400
+  }
+ },
+ {
+  "id": "unbalanced",
+  "what": "Count short by 20 and not written off",
+  "out": {
+   "ok": false,
+   "error": "Counted chips do not match the table: off by -20. Settlement cannot run until the difference is zero."
+  }
+ },
+ {
+  "id": "written-off",
+  "what": "Count short by 20, written off on E5, then on to Deductions",
+  "out": {
+   "ok": true,
+   "anything": true,
+   "rows": [
+    {
+     "name": "Levani",
+     "net": 15530,
+     "terms": [
+      "spend:bill 1120",
+      "spend:kitty 1850"
+     ]
+    },
+    {
+     "name": "Vahicka",
+     "net": 3580,
+     "terms": [
+      "spend:bill 160",
+      "back:bill 1400",
+      "spend:kitty 260"
+     ]
+    },
+    {
+     "name": "Oto",
+     "net": 1660,
+     "terms": [
+      "spend:bill 120",
+      "spend:kitty 200"
+     ]
+    },
+    {
+     "name": "__unaccounted__",
+     "net": 20,
+     "terms": []
+    },
+    {
+     "name": "Rati",
+     "net": -1400,
+     "terms": []
+    },
+    {
+     "name": "Shono",
+     "net": -9200,
+     "terms": []
+    },
+    {
+     "name": "Andro",
+     "net": -12500,
+     "terms": []
+    }
+   ],
+   "offRows": [],
+   "difference": -20,
+   "spendTotal": 1400,
+   "billShared": 1400
+  }
+ },
+ {
+  "id": "manual-share",
+  "what": "A share typed by hand (Levani pays 600 of the bill)",
+  "out": {
+   "ok": true,
+   "anything": true,
+   "rows": [
+    {
+     "name": "Levani",
+     "net": 16050,
+     "terms": [
+      "spend:bill 600",
+      "spend:kitty 1850"
+     ]
+    },
+    {
+     "name": "Vahicka",
+     "net": 3290,
+     "terms": [
+      "spend:bill 450",
+      "back:bill 1400",
+      "spend:kitty 260"
+     ]
+    },
+    {
+     "name": "Oto",
+     "net": 1450,
+     "terms": [
+      "spend:bill 350",
+      "spend:kitty 200"
+     ]
+    },
+    {
+     "name": "Rati",
+     "net": -1400,
+     "terms": []
+    },
+    {
+     "name": "Shono",
+     "net": -9200,
+     "terms": []
+    },
+    {
+     "name": "Andro",
+     "net": -12500,
+     "terms": []
+    }
+   ],
+   "offRows": [],
+   "difference": 0,
+   "spendTotal": 1400,
+   "billShared": 1400
+  }
+ }
+]

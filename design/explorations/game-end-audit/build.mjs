@@ -481,10 +481,101 @@ ${arr()}
 ${box('Close the session', 'From either: the bar on Deductions. Then the settled night.')}
 </div>`)];
 
+/* ═══ v3: photographed from the app, nothing drawn by hand ═══════════════ */
+const C = JSON.parse(readFileSync(join(here, 'cases.json'), 'utf8'));
+const pcol = (label, kind, src, caption, note) => `<div style="display: flex; flex-direction: column; gap: 12px; width: ${PW + 36}px; flex: none">${tag(kind, label)}${phone(A[src], caption)}<div style="font-size: 14px; line-height: 1.45; color: ${MUTED}">${note}</div></div>`;
+const [v3aW, v3aHtml] = [2140, page('v3 · recorded during the game', 2140, 1180, `${head('Proposed v3 · 18 December · path A · photographs', 'Spends and rules were recorded during the game', 'Not drawn: the built app, with Deductions changed in one way — the score list is the settled night\'s own row (<code>SessionRow</code> over <code>settledRows()</code>), and its bar closes the night. Every element on these phones already ships somewhere in the app. The 12 December night, as played.')}
+<div style="display: flex; gap: 22px; align-items: flex-start">
+${pcol('1 · Count up', 'keep', 'v3-dec12-05', 'Count up, balanced — unchanged', 'The standings are the COUNTED list Count up already has: everyone, won or lost, biggest first. No new block.')}
+${arrow}
+${pcol('2 · Deductions', 'fix', 'v3-dec12-06a', 'Deductions — the settled row, on step 2', 'The final scores with the deductions in them, drawn by the component <code>/settled</code> draws them with: fork for the bill, coin for the piggy bank. <b>Vahicka −160 +1,400</b>, never netted.')}
+${pcol('2 · …scrolled', 'keep', 'v3-dec12-06b', 'The rule blocks — unchanged', 'Each rule as today: Change opens it, a share is tapped to type over it.')}
+${pcol('2 · …the foot', 'keep', 'v3-dec12-06c', 'THE BILL, Add a spend, Change a rule — unchanged', 'Add a spend and the rules link are the screen\'s existing ones. The rounding row is drawn only when the night rounds, as on <code>/settled</code>.')}
+${arrow}
+${pcol('3 · Settled', 'keep', 'v3-dec12-08', 'The settled night — unchanged', 'The same rows as step 2, now the record. Settle up is gone from the flow; its bar <i>Close the session</i> moved onto Deductions.')}
+</div>`)];
+
+const [v3bW, v3bHtml] = [2140, page('v3 · nothing recorded during the game', 2140, 1180, `${head('Proposed v3 · 18 December · path B · photographs', 'Nothing, or only a spend, was recorded during the game', 'Deductions shows the score list only once something comes off. Until then it is the existing note <i>Nothing comes off tonight</i> above the bill and the two existing ways to add — so no new box, no new buttons. 15 December, three ways.')}
+<div style="display: flex; gap: 22px; align-items: flex-start">
+${pcol('2a · nothing at all', 'keep', 'v3-dec15-bare-06', 'No spend, no rule (what-if)', 'Existing note, existing empty bill, Add a spend, and <i>Change a rule and look again</i> — which is where a rule is added. The standings are one screen back; they are not repeated.')}
+${pcol('2b · a spend, no rule', 'gap', 'v3-dec15-06', '15 December as played', '<b>Gap, case G1.</b> ₾1,200 fronted by Vahicka and no rule shares it: the screen says <i>Nothing comes off tonight</i>, the settled night shows no trace, and nobody pays Vahicka back. Needs a decision and one line of copy — see Cases.')}
+${arrow}
+${pcol('3 · after adding the rules', 'fix', 'v3-dec15-added-06a', 'The group\'s two rules added (what-if)', 'Becomes path A\'s screen. <b>Vahicka −260 +1,200</b> on the fork, −520 on the coin; Andro −680 −1,360; the losers pay nothing.')}
+${pcol('3 · …scrolled', 'keep', 'v3-dec15-added-06b', 'The rule blocks — unchanged', 'The same blocks as path A. From here a night that got its rules at the end looks like one that had them all along.')}
+${arrow}
+${pcol('4 · Settled', 'keep', 'v3-dec15-added-08', 'The settled night — unchanged', 'Identical rows to step 3.')}
+</div>`)];
+
+/* What each piece is, and where the app already draws it. */
+const REUSE = [
+  ['Standings after the count', 'Count up\'s COUNTED · N list', '<code>app/count-up.tsx</code>', 'unchanged'],
+  ['Final scores with deductions', '<code>SessionRow</code> over <code>settledRows(result, \'final\')</code>', '<code>/settled</code>, <code>/watch</code> (<code>NightResult</code>)', 'replaces Deductions\' own copy of the row'],
+  ['Fork / coin and the fronter\'s − +', '<code>SpendPair</code>, <code>SPEND_GLYPH</code> inside SessionRow', '<code>/settled</code>', 'replaces the netted +1,240'],
+  ['PREVIEW tag and the provisional line', 'Deductions\' own', '<code>app/deductions.tsx</code>', 'unchanged'],
+  ['Nothing to deduct', 'the note <i>Nothing comes off tonight</i>', '<code>app/deductions.tsx</code>', 'moved to the top, shown in place of the scores'],
+  ['Rules, each editable', '<code>Block</code> + Change pill', '<code>app/deductions.tsx</code>', 'unchanged'],
+  ['A rule that took nothing', 'em-dash rows (B149)', '<code>app/deductions.tsx</code>', 'unchanged'],
+  ['Add a spend', '<code>SpendList</code>', 'Deductions, Money rules', 'unchanged'],
+  ['Add or change a rule', 'CardRow <i>Change a rule and look again</i> → <code>/money-rules</code>', '<code>app/deductions.tsx</code>', 'unchanged'],
+  ['Rounding row', '<code>RoundingBar</code>, only when <code>rounding.on</code>', '<code>NightResult</code> on <code>/settled</code>', 'same condition as the settled night'],
+  ['Close', 'bar <i>Close the session</i> + <code>closeNight()</code>', '<code>app/settle-up.tsx</code>', 'moved onto Deductions; hidden on the away phone and for a watcher'],
+];
+const DROPPED = ['the purple warning box', 'side-by-side + Add a spend / + Add a rule', 'the spend line inside the rule card', 'a "Standings" label', '"Share it as the bill" button', 'the "$X back to …" destinations line (the block totals already say it)'];
+const th = (t) => `<th style="text-align: left; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: ${MUTED}; padding: 10px 14px; border-bottom: 2px solid ${LINE}">${t}</th>`;
+const td = (t, extra = '') => `<td style="padding: 11px 14px; border-bottom: 1px solid ${LINE}; font-size: 14.5px; line-height: 1.4; vertical-align: top; ${extra}">${t}</td>`;
+const [v3rW, v3rHtml] = [1500, page('v3 · every piece is one the app has', 1500, 1060, `${head('Proposed v3 · reuse', 'Every piece on the v3 phones is one the app already draws', 'The v2 phones were drawn by hand and approximated the app; five things on them did not exist anywhere. v3 is photographed, so this table is checkable: each row names the component and where it already ships.')}
+<table style="border-collapse: collapse; background: ${CARD}; border-radius: 14px; overflow: hidden">
+<tr>${th('On screen')}${th('Drawn by')}${th('Already on')}${th('In v3')}</tr>
+${REUSE.map((r) => `<tr>${td(`<b>${r[0]}</b>`)}${td(r[1])}${td(r[2])}${td(r[3], `color: ${MUTED}`)}</tr>`).join('\n')}
+</table>
+<div style="display: flex; flex-direction: column; gap: 8px">${tag('rep', 'Dropped — the first five exist nowhere in the app; the last repeated the blocks')}<div style="font-size: 15px; color: ${MUTED}; line-height: 1.6">${DROPPED.map(esc).join(' · ')}</div></div>
+<div style="display: flex; flex-direction: column; gap: 8px">${tag('fix', 'Strings')}<div style="font-size: 15px; color: ${MUTED}; line-height: 1.6">No new string on any v3 phone. Step labels change from <i>1 of 3 / 2 of 3</i> to <i>1 of 2 / 2 of 2</i>. Two lines need copy only if G1 and G3 are fixed (Cases).</div></div>`)];
+
+/* The cases, each run through settle() off the 12 December night. */
+const terms = (c, who) => { const r = c.out.rows?.find((x) => x.name === who); return r ? `${sgn(r.net)} <span style="color: ${MUTED}">${r.terms.map((t) => t.replace(':bill', ' 🍴').replace(':kitty', ' piggy').replace(':host_fee', ' host').replace(':next_pot', ' next pot')).join(' · ')}</span>` : '—'; };
+const CASES = [
+  ['base', 'ok', 'Vahicka', 'Reference: the night as played.'],
+  ['fronter-lost', 'ok', 'Shono', 'A loser who fronted: the fork carries the back alone, +1,400, under −7,800.'],
+  ['fronter-away', 'ok', 'Nino', 'Fronted by someone who never sat down: they get a row with +1,400 on it.'],
+  ['piggy-away', 'ok', 'Vahicka', 'Piggy held by someone not playing: not a row (they had no night); the rule block and the settled DEDUCTIONS block name the holder.'],
+  ['two-fronters', 'ok', 'Rati', 'Two spends, two fronters: each gets their own back, in the same pair.'],
+  ['bill-everyone', 'ok', 'Rati', 'Bill shared by everyone: losers get the fork too.'],
+  ['manual-share', 'ok', 'Levani', 'A typed share: the others re-split, rows follow.'],
+  ['rounding', 'ok', 'Levani', 'Rounding: shares come out rounded; the row is drawn because the night rounds.'],
+  ['no-winners', 'ok', 'Vahicka', 'Nobody won: the engine charges the winners-only bill to everyone, rows read normally.'],
+  ['host-fee', 'ok', 'Levani', 'A rule with no glyph: the pair says "host" in words, as /settled does.'],
+  ['next-pot', 'ok', 'Levani', 'Likewise "next pot".'],
+  ['bill-rule-no-spend', 'ok', 'Levani', 'Bill rule on, nothing spent: its block shows em-dash rows (B149); the piggy still comes off, so the scores show.'],
+  ['nothing', 'ok', 'Levani', 'Nothing comes off: the scores are not shown (they would repeat Count up); the note and the two ways to add are.'],
+  ['written-off', 'ok', 'Oto', 'Short 20, written off on E5 (still on /settle-up, still reached from Count up): Unaccounted is a row, as on /settled.'],
+  ['covered-kitty', 'ok', 'Levani', 'Paid out of the piggy bank: no fork on anyone; the bill block says so.'],
+  ['covered-unpaid', 'gap', 'Andro', '<b>G2.</b> Not paid yet: the bill rule\'s holder (Andro) reads +1,400 on the fork, the same as a fronter, though nobody has paid anything yet. Existing engine behaviour and existing on /settled — but a room will read it as "Andro paid for food".'],
+  ['spend-no-bill-rule', 'gap', 'Vahicka', '<b>G1.</b> A spend and no bill rule — 15 December as played. The money vanishes: no row, no line, no settled trace, nobody pays the fronter back. Deductions says "Nothing comes off tonight" right above "Vahicka fronted it ₾1,200".'],
+];
+const FLOW = [
+  ['ok', 'Count does not balance', 'Count up still goes to E5 (It doesn\'t add up) on /settle-up; writing off goes on to Deductions (B148). Unchanged.'],
+  ['ok', 'A rule the engine refuses', 'Deductions\' existing "A rule will not settle" screen. Unchanged.'],
+  ['ok', 'Watcher, or the phone not recording', 'No close bar: the same two conditions Settle up used.'],
+  ['ok', 'Nobody saw the transfers', 'PAYMENTS_HIDDEN is on (owner, 4 Dec), so Settle up showed only one sentence. If it is ever switched off, /settle-up comes back between Deductions and the close.'],
+  ['gap', 'G3 · stale copy', 'The empty bill reads "Who pays it back is worked out at settle-up, never now." There is no settle-up step in v3. Needs one word changed — not invented here.'],
+  ['gap', 'G4 · the piggy-bank sentence', 'Settle up\'s only line, "The piggy bank is set aside for the group.", has no home once the step is gone. The rule block already says who holds it; drop it, or the owner places it.'],
+];
+const verdict = (k) => tag(k === 'ok' ? 'keep' : 'gap', k === 'ok' ? 'covered' : 'gap');
+const [v3cW, v3cHtml] = [1760, page('v3 · the cases', 1760, 1720, `${head('Proposed v3 · coverage check', 'Every case the end of the night can meet', 'Seventeen money cases, each the 12 December night with one thing changed, run through <code>settle()</code> and read back with <code>settledRows()</code> — the call v3\'s score list makes (<code>cases.ts</code>, <code>cases.json</code>). Then six flow cases read off the screens. Four gaps; two are in the money.')}
+<table style="border-collapse: collapse; background: ${CARD}; border-radius: 14px; overflow: hidden">
+<tr>${th('')}${th('Case')}${th('One row, from the engine')}${th('What v3 shows')}</tr>
+${CASES.map(([id, k, who, body]) => { const c = C.find((x) => x.id === id); return `<tr>${td(verdict(k))}${td(`<b>${esc(c.what)}</b>`, 'width: 300px')}${td(`<b>${who}</b> ${terms(c, who)}`, 'width: 420px; white-space: nowrap')}${td(body, `color: ${MUTED}`)}</tr>`; }).join('\n')}
+</table>
+<table style="border-collapse: collapse; background: ${CARD}; border-radius: 14px; overflow: hidden">
+<tr>${th('')}${th('Flow case')}${th('What v3 does')}</tr>
+${FLOW.map(([k, t, b]) => `<tr>${td(verdict(k))}${td(`<b>${t}</b>`, 'width: 300px')}${td(b, `color: ${MUTED}`)}</tr>`).join('\n')}
+</table>`)];
+
 /* ═══ write the canvas ══════════════════════════════════════════════════ */
 const files = [['Main.dc.html', mainW, 1500, mainHtml], ['RepeatMap.dc.html', mapW, 1000, mapHtml]];
 for (const [f, w, html] of boards) files.push([f, w, 920, html]);
 files.push(['Proposal.dc.html', propW, 1280, propHtml]);
+files.push(['V3-Recorded.dc.html', v3aW, 1180, v3aHtml], ['V3-AddedAtEnd.dc.html', v3bW, 1180, v3bHtml], ['V3-Reuse.dc.html', v3rW, 1060, v3rHtml], ['V3-Cases.dc.html', v3cW, 1900, v3cHtml]);
 files.push(['ProposalV2-Rule.dc.html', 1840, 520, v2lHtml], ['ProposalV2-Recorded.dc.html', v2aW, 1240, v2aHtml], ['ProposalV2-AddedAtEnd.dc.html', v2bW, 1300, v2bHtml]);
 for (const [f, , , html] of files) writeFileSync(join(out, f), html);
 
@@ -494,6 +585,10 @@ const wOf = (f) => files.find((r) => r[0] === f)[1];
 place('Main.dc.html', 0, 0, 1440, 1500, 'The audit');
 place('RepeatMap.dc.html', 1520, 0, 1440, 1000, 'The repeat map');
 place('Proposal.dc.html', 3040, 0, 2100, 1280, 'Proposed flow · v1');
+place('V3-Recorded.dc.html', 0, -6500, v3aW, 1180, 'v3 · A · recorded during the game');
+place('V3-AddedAtEnd.dc.html', 2220, -6500, v3bW, 1180, 'v3 · B · nothing or only a spend');
+place('V3-Reuse.dc.html', 0, -5200, v3rW, 1060, 'v3 · reuse');
+place('V3-Cases.dc.html', 1580, -5200, v3cW, 1720, 'v3 · the cases');
 place('ProposalV2-Rule.dc.html', 0, -2540, 1840, 520, 'v2 · the rule');
 place('ProposalV2-Recorded.dc.html', 0, -1900, 2200, 1240, 'v2 · A · recorded during the game');
 place('ProposalV2-AddedAtEnd.dc.html', 2280, -1900, 2560, 1300, 'v2 · B · nothing recorded');
@@ -505,6 +600,7 @@ const canvas = {
   v: 3, createdOnFiles: { v: 1, at: new Date().toISOString() }, title: 'Game end audit — the last two real nights',
   launch: { view: 'canvas' }, pages: [], boards: layout, order,
   notes: {
+    tv3: { x: 0, y: -6800, text: 'Proposed v3 — photographed from the app, and every case checked, 18 December', kind: 'title1', maxW: 4360 },
     tv2: { x: 0, y: -2840, text: 'Proposed v2 — after the owner\u2019s comments, 18 December', kind: 'title1', maxW: 4840 },
     t0: { x: 0, y: -300, text: 'Game end — the audit and the proposal', kind: 'title1', maxW: 5140 },
     t1: { x: 0, y: 1640, text: '15 December — the last game, as the app draws it', kind: 'title1', maxW: 5140 },
