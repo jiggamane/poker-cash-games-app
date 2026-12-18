@@ -50,3 +50,28 @@ settled screen with these figures.
 
 Payment tracking is out of the app (`PAYMENTS_HIDDEN`); the owner does not
 want payment statuses recorded for this night.
+
+## 18 December — it arrived
+
+Vahicka's backup (exported 18 Dec 14:37 UTC) was sent over; by then it was not
+needed. The night had already reached the live project at **10:50 UTC** from
+his phone, by plan step 1:
+
+- session `dab55d51-…` `settled`; **53 entries, the same ids and amounts as the
+  backup**, including the unpaid ₾1,200 spend, its void, and the ₾1,200 spend
+  fronted by Vahicka. Counts ₾53,000 against ₾53,000 in.
+- settlement frozen, `verifyNight` ok (393 checks), seven transfers identical
+  to the backup's: Rati → Andro 11,700 · Goga → Vahicka 5,200 · Goga → Levani
+  3,200 · Goga → Nika 600 · Shono → Andro 1,900 · Shono → Nika 900 · Oto →
+  Nika 500.
+- Nika (`648186fa-…`) and **Nikusha** (`4f731230-…`) were created in Kaklebi by
+  that send. Nikusha was seated with no entries and no count.
+- Step 3 done: `player.pays_kitty = false` for Nika.
+
+**Open — the settlement is not the one the owner chose.** His phone closed the
+night with **no rules** (`rules_snapshot` is `[]`, `total_off_table` 0): no
+Kitchen & drinks, no piggy bank, and the ₾1,200 he fronted for food is not paid
+back to him. The server's results are the gross ones (Andro +13,600 · Vahicka
++5,200 · …), not the 16 Dec figures above (Andro +11,560 · Vahicka +5,620 …,
+₾3,400 off the table). The settlement is frozen; nothing was rewritten. Needs
+the owner's word on whether to re-settle with the group's rules.
