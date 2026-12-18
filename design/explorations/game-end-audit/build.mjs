@@ -506,6 +506,16 @@ ${arrow}
 ${pcol('4 · Settled', 'keep', 'v3-dec15-added-08', 'The settled night — unchanged', 'Identical rows to step 3.')}
 </div>`)];
 
+
+const [v3hW, v3hHtml] = [1820, page('v3 · the rule head, redesigned', 1820, 1180, `${head('Proposed v3 · after the owner\'s comment, 18 December', 'The rule head, redesigned from pieces the screen already has', 'The name wrapped to two lines beside the Change pill and the total. Each rule now opens the way THE BILL below it does — a section label with the figure at its right — and the edit is the pencil the share rows already carry, after the figure. The rule\'s sentence becomes the card\'s first line. A rule that took nothing is its label alone. No new component and no new string; the word Change is kept as the pencil\'s spoken label.')}
+<div style="display: flex; gap: 22px; align-items: flex-start">
+${pcol('Before', 'rep', 'v3-dec12-06c', 'The card head: name, pill, total in one line', 'Group piggy bank · 10% wraps to two lines; at a longer name or a bigger total it gets worse.')}
+${arrow}
+${pcol('After · top', 'fix', 'v3h-dec12-06a', 'KITCHEN & DRINKS $1,400 ✎', 'The label line, then the sentence and the shares in the card.')}
+${pcol('After · scrolled', 'fix', 'v3h-dec12-06b', 'GROUP PIGGY BANK · 10% $2,310 ✎', 'Rules and THE BILL now read as one list of labelled sections.')}
+${pcol('After · the foot', 'fix', 'v3h-dec12-06c', 'Unchanged below the rules', 'Add a spend, Change a rule and look again, rounding.')}
+</div>`)];
+
 /* What each piece is, and where the app already draws it. */
 const REUSE = [
   ['Standings after the count', 'Count up\'s COUNTED · N list', '<code>app/count-up.tsx</code>', 'unchanged'],
@@ -579,6 +589,7 @@ ${FLOW.map(([k, t, b]) => `<tr>${td(verdict(k))}${td(`<b>${t}</b>`, 'width: 300p
 const files = [['Main.dc.html', mainW, 1500, mainHtml], ['RepeatMap.dc.html', mapW, 1000, mapHtml]];
 for (const [f, w, html] of boards) files.push([f, w, 920, html]);
 files.push(['Proposal.dc.html', propW, 1280, propHtml]);
+files.push(['V3-RuleHead.dc.html', v3hW, 1180, v3hHtml]);
 files.push(['V3-Recorded.dc.html', v3aW, 1180, v3aHtml], ['V3-AddedAtEnd.dc.html', v3bW, 1180, v3bHtml], ['V3-Reuse.dc.html', v3rW, 1060, v3rHtml], ['V3-Cases.dc.html', v3cW, 2140, v3cHtml]);
 files.push(['ProposalV2-Rule.dc.html', 1840, 520, v2lHtml], ['ProposalV2-Recorded.dc.html', v2aW, 1240, v2aHtml], ['ProposalV2-AddedAtEnd.dc.html', v2bW, 1300, v2bHtml]);
 for (const [f, , , html] of files) writeFileSync(join(out, f), html);
@@ -591,6 +602,7 @@ place('RepeatMap.dc.html', 1520, 0, 1440, 1000, 'The repeat map');
 place('Proposal.dc.html', 3040, 0, 2100, 1280, 'Proposed flow · v1');
 place('V3-Recorded.dc.html', 0, -6500, v3aW, 1180, 'v3 · A · recorded during the game');
 place('V3-AddedAtEnd.dc.html', 2220, -6500, v3bW, 1180, 'v3 · B · nothing or only a spend');
+place('V3-RuleHead.dc.html', 4440, -6500, v3hW, 1180, 'v3 · the rule head, redesigned');
 place('V3-Reuse.dc.html', 0, -5200, v3rW, 1060, 'v3 · reuse');
 place('V3-Cases.dc.html', 1580, -5200, v3cW, 2140, 'v3 · the cases');
 place('ProposalV2-Rule.dc.html', 0, -2540, 1840, 520, 'v2 · the rule');
@@ -604,7 +616,7 @@ const canvas = {
   v: 3, createdOnFiles: { v: 1, at: new Date().toISOString() }, title: 'Game end audit — the last two real nights',
   launch: { view: 'canvas' }, pages: [], boards: layout, order,
   notes: {
-    tv3: { x: 0, y: -6800, text: 'Proposed v3 — photographed from the app, and every case checked, 18 December', kind: 'title1', maxW: 4360 },
+    tv3: { x: 0, y: -6800, text: 'Proposed v3 — photographed from the app, and every case checked, 18 December', kind: 'title1', maxW: 6260 },
     tv2: { x: 0, y: -2840, text: 'Proposed v2 — after the owner\u2019s comments, 18 December', kind: 'title1', maxW: 4840 },
     t0: { x: 0, y: -300, text: 'Game end — the audit and the proposal', kind: 'title1', maxW: 5140 },
     t1: { x: 0, y: 1640, text: '15 December — the last game, as the app draws it', kind: 'title1', maxW: 5140 },
