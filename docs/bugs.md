@@ -203,6 +203,29 @@ Locked by   hostedBy.test.ts (a hosted-elsewhere club reads as not host and
             supabase/test/05_member_read.sql (a member can read host_user_id)
 ```
 
+### B149 — a switched-on rule that took $0 is missing from Deductions
+
+```
+Screen      E3 Deductions
+Seen        17 Dec, owner: "no deductions visible", in the case of money
+            rules added to the game late.
+Actual      settle() leaves a rule out of `deductions` when it took $0 from
+            anybody (settlement.ts), and E3 also filtered out any non-bill
+            deduction of $0. A rule that is on and took nothing — added late,
+            typed at 0%, nobody qualified — was simply not on the screen where
+            tonight's rules are reviewed. (Also: `basisFor` indexed the
+            unfiltered list with the filtered list's index; harmless while
+            only $0 rules were dropped, wrong in principle.)
+Expected    every switched-on rule is on E3. One that took $0 is its head
+            alone — name, Change, em dash — no rows (owner, 18 Dec, chosen
+            against a row per player from before/after screenshots).
+Fix         rulesShown() adds each active rule the engine left out, after
+            the applied ones; Block draws a non-bill $0 rule head-only. The
+            engine is unchanged. Switched-off rules are still not drawn.
+Locked by   rulesShown.test.ts
+Not seen    on a phone.
+```
+
 ### B148 — a night that did not add up closes without anybody seeing the deductions, and Settle up repeats the nets
 
 ```
