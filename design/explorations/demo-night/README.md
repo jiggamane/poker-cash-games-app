@@ -60,6 +60,16 @@ with its band and a guide that points: a bubble with an arrow at one control at
 a time, seven steps over Tonight, Count up and Who pays whom. Row C is the
 earlier coach-card version, kept as the record.
 
+## 18 December: the guide, second round
+
+Asked for another design round with no brief, so this one fixes what the first
+left weak. A real spotlight: a scrim covers the screen and the one thing being
+explained is lifted above it. A control that must be tapped carries a tap
+ripple as well as its ring. Table admin opens, and its drawer is a step of its
+own with Cash out a player lit. The bubble is a white card with an ink keyline,
+so it reads as the guide and not as part of the ink bar. Eight steps, and each
+is also a still in the canvas's last row so a comment can name the step.
+
 ## Files
 
 - `build.mjs`: writes `index.html`, every phone light above dark. With
