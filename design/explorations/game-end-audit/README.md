@@ -74,3 +74,32 @@ is a draft** and listed under its phone.
   documented intent (*says `off` rather than vanishing*); the proposal keeps it
   on the record and drops it only in between.
 - Not seen on a phone: web build at 393 × 852.
+
+## v2, after the owner's comments (18 December)
+
+> when we finish count up, we need to show the standing … then at the next
+> screen, once we enter the deductions, if they were not yet there, then after
+> adding them, we need to make sure we show the final scores with the
+> deductions in them and in the UI that we currently use in the app … whoever
+> fronts this bill is shown the plus and the minus figures for that bill …
+> differentiate whether we've already had or not the bills and the deductions
+
+Three artboards above the v1 ones (`ProposalV2-*`):
+
+- **The rule.** Count up ends on the standings. Deductions asks one thing: is
+  anything to deduct on the night (a spend, or an active money rule)? Yes: it
+  opens on the final scores with the rules below. No: it says so and offers
+  *Add a spend* and *Add a rule*; once something is added it is the same screen
+  as Yes. *Close the session* from either.
+- **Path A, recorded during the game** (12 December as it happened).
+- **Path B, nothing recorded** (15 December): nothing at all; a spend with no
+  rule (what really happened); and after adding the group's usual two rules.
+  That last state is `dec15-added` in `nights.json`, settled by the engine. It
+  is never on the server.
+
+The final scores use `ScoreBreakdown`'s tray: the `food` and `piggy` glyphs
+from `Icon.tsx` on `offTable` / `offTableWash`. The fronter's fork and knife
+reads both figures, never netted: Vahicka `−160 +1,400` (12 Dec), `−260
++1,200` (15 Dec, added). The row's figure is `resultFormula().net`, not
+`finalPosition`, which also counts the piggy bank its holder only keeps
+(v1's drawn phone printed +$5,890 for Vahicka for exactly that reason; fixed).
