@@ -40,6 +40,7 @@ import {
 } from '../src/lib/nightStore';
 import { useIsAdmin } from '../src/lib/whoIsReading';
 import { PAYMENTS_HIDDEN } from '../src/lib/hidden';
+import { rulesShown } from '../src/lib/rulesShown';
 
 /**
  * Deductions — E3, step 2 of 3, and E3b when the bill is not in yet.
@@ -181,7 +182,8 @@ export default function Deductions() {
   }
 
   const { deductions, players } = result.value;
-  const active = deductions.filter((d) => d.total > 0 || d.destination === 'bill');
+  /* Every rule that is on, the ones that took nothing included — B149. */
+  const shown = rulesShown(night.rules, deductions);
   const billIn = deductions.some((d) => d.destination === 'bill' && d.total > 0);
 
   /* "$120 back to Marek, $50 to Lena · $126 to the piggy bank" — where the money
@@ -442,7 +444,7 @@ export default function Deductions() {
             : `${destinations} · the bill is not in yet`}
       </Text>
 
-      {active.map((d, i) => (
+      {shown.map((d, i) => (
         <Block
           key={d.ruleId}
           deduction={d}
@@ -582,6 +584,14 @@ function Block({
   const percent = rule?.amountKind === 'percent';
   const empty = deduction.total === 0;
   const byHand = (rule?.manualCharges ?? []).length;
+  /*
+   * A RULE THAT TOOK NOTHING IS ITS HEAD ALONE — B149, owner, 18 December.
+   * The name, Change and an em dash say it is on and took $0; a row per
+   * person would only repeat the dash, and under a winners-only rule would
+   * list the losers as if it charged them. The bill is not this: its rows
+   * stay in place for the tab that arrives late.
+   */
+  const idle = empty && deduction.destination !== 'bill';
 
   /*
    * THE RULE ITSELF, FROM ITS OWN BLOCK — 6 September.
@@ -639,9 +649,9 @@ function Block({
         </Text>
       </View>
 
-      {!perPerson && (
+      {!perPerson && !idle && (
         <Text style={[styles.blockNote, { color: t.muted }]}>
-          {empty
+          {empty && deduction.destination === 'bill'
             ? 'Nothing on the bill yet. Add it and the split appears here.'
             : sentence(rule, deduction, night)}
         </Text>
@@ -686,7 +696,7 @@ function Block({
        * instead, because then there is no sum behind it. Any other rule's rows
        * read as charges, which is what they are, with no line under the name.
        */}
-      <View>
+      {!idle && <View>
         {(deduction.charges.length > 0 ? deduction.charges : placeholders(night, rule)).map(
           (c, i, all) => {
             const byHandRow = handSet(rule, c.playerId);
@@ -718,7 +728,7 @@ function Block({
             );
           },
         )}
-      </View>
+      </View>}
     </Card>
   );
 }
