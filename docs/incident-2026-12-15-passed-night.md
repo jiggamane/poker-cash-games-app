@@ -100,3 +100,13 @@ Still open: a phone that already holds the gross settlement (Vahicka's, and
 any that pulled it between 10:50 and 15:33 UTC) may keep showing it until it
 pulls the night again. **Nikusha** (`4f731230-…`) was seated with nothing
 recorded and may be a duplicate of Nika; left as he is.
+
+## 18 December — Nikusha removed (owner: a duplicate of Nika)
+
+Nothing on the server pointed at him — no seat, entry, count, rule, payment,
+invite or pass — except this night's settlement, whose `inputs_snapshot` listed
+him among the players and in `timing.minutesByPlayer`, with no money. In one
+transaction the settlement row was replaced again with him taken out of those
+two lists (rules, transfers, total and verification copied unchanged) and his
+`player` row deleted. `closeOf` over the snapshot without him gives the same
+seven transfers and ₾3,400; verification ok. Kaklebi now has one Nika.
