@@ -62,3 +62,16 @@ export function hostLine(club: HostFacts | null, meId: string | undefined): stri
 
 /** Whether O1 may open a night in this group on this phone. */
 export const mayStartHere = (club: HostFacts | null): boolean => club?.hostedElsewhere !== true;
+
+/**
+ * Whether Home offers *Start a session* — B152.
+ *
+ * Home called the reader the host when the night on screen was held `here`,
+ * and that stays true after a passed night settles: on 19 December Vahicka's
+ * phone, holding the 15 December night it was passed, drew the start card
+ * under Kaklebi, and O1 — asking `mayStartHere`, the server's answer —
+ * closed the moment it opened. Home must never offer what O1 refuses, so the
+ * card asks O1's own question as well as the host one.
+ */
+export const offersStart = (club: HostFacts | null, host: boolean): boolean =>
+  host && mayStartHere(club);

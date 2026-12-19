@@ -203,6 +203,25 @@ Locked by   hostedBy.test.ts (a hosted-elsewhere club reads as not host and
             supabase/test/05_member_read.sql (a member can read host_user_id)
 ```
 
+### B152 — a member still holding a passed night is offered *Start a session*, and it closes as it opens
+
+```
+Screen      Home → O1 New session
+Seen        19 Dec, Vahicka's phone (reported by the owner): the start card is
+            there, tapping it opens nothing.
+Actual      Home reads the reader as host when the night on screen is held
+            `here`, and that stays true after the passed night has settled —
+            his phone still holds 15 December's. O1 asks the server's question
+            instead (`mayStartHere`: Kaklebi is hosted by Andro's account) and
+            closes itself, by design, since B134: no words are drawn for
+            refusing.
+Expected    no start card on a member's Home (the board's `home-member`); the
+            host opens the night and passes it.
+Fix         `offersStart` in hostedBy.ts: Home's start card asks O1's own
+            question as well as the host one.
+Locked by   hostedBy.test.ts "Home offers a start only where O1 will open".
+```
+
 ### B151 — a rule whose Collected by is unset stops the night, and every bill rule made in the app is one
 
 ```

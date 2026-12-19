@@ -18,7 +18,7 @@ import { useElapsed } from '../src/lib/elapsed';
 import { useOnline } from '../src/lib/online';
 import { useNotice } from '../src/lib/handover';
 import { canTakeGame, membershipOf } from '../src/lib/membership';
-import { hostLine, readsAsHost } from '../src/lib/hostedBy';
+import { hostLine, offersStart, readsAsHost } from '../src/lib/hostedBy';
 import { useMemberships } from '../src/lib/membershipStore';
 import { PassCard } from '../src/components/PassCard';
 import { toggleTheme } from '../src/lib/themeStore';
@@ -196,7 +196,9 @@ export default function ClubHome() {
           {loading ? (
             <CardSkeleton />
           ) : games.length === 0 ? (
-            host ? (
+            /* B152: only where O1 will open — `host` alone is true on a member's
+               phone still holding a passed night after it settled. */
+            offersStart(club, host) ? (
               <StartCard club={club} fresh={fresh} lapsed={!mayOpen} />
             ) : null
           ) : (
