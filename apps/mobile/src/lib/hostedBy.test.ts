@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hostLine, mayStartHere, readsAsHost, type HostFacts } from './hostedBy';
+import { hostLine, mayStartHere, offersStart, readsAsHost, type HostFacts } from './hostedBy';
 
 /**
  * B134 — a claimed member's phone offered *Start a session* in the host's
@@ -56,5 +56,18 @@ describe('who hosts the group on this phone — B134', () => {
   it('keeps the roster rule where the server has said nothing', () => {
     expect(readsAsHost(ownGroup, 'p-2')).toBe(false);
     expect(hostLine(ownGroup, 'p-2')).toBe('Hosted by Andro');
+  });
+});
+
+describe('Home offers a start only where O1 will open — B152', () => {
+  it('a member holding a passed night that has settled is offered no start', () => {
+    // `host` is true on Home there: the night on screen was held `here`.
+    expect(offersStart(vahickasKaklebi, true)).toBe(false);
+  });
+  it('the host of their own group is offered one', () => {
+    expect(offersStart(ownGroup, readsAsHost(ownGroup, 'seed-marek'))).toBe(true);
+  });
+  it('a reader who is not the host is offered none', () => {
+    expect(offersStart(ownGroup, false)).toBe(false);
   });
 });
