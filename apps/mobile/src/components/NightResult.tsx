@@ -10,7 +10,8 @@ import {
   type SettlementResult,
 } from '@poker-club/core';
 import { formatToFit } from '../lib/money';
-import { Card } from './Card';
+import { Card, SectionLabel } from './Card';
+import { GAME_END_V3 } from '../lib/hidden';
 import { RoundingBar } from './RoundingBar';
 import { ChipsBlock, DeductionsBlock, MENU_DIM, SessionRow } from './SessionViews';
 import { useTheme } from '../design/useTheme';
@@ -101,6 +102,10 @@ export function NightResult({
       <View style={[styles.stack, menuOpen && { opacity: MENU_DIM }]}>
         {/* ONE LIFTED CARD, the rows straight inside it — the night pass reads
             the block as the next sibling of the rows' own parent. */}
+        {GAME_END_V3 && !onTable && (
+          /* THE TOTAL IN PLAY, as `/settled` draws it (owner, 20 December). */
+          <SectionLabel text="In play" right={formatToFit(balance.boughtIn, ROW_FITS)} quiet />
+        )}
         <Card>
           {rows.map((row, i) => (
             <SessionRow
