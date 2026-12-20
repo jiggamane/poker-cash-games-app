@@ -22,6 +22,10 @@ node design/explorations/group-navigation/build.mjs --canvas <dir>   # + one .dc
 Published for review as the claude.ai canvas `BVk8QvxwiLa2Fro8iY8okW` (private
 to the owner).
 
+**Phones 8 to 10 are superseded** by `../roles-and-access/` (the same day),
+which takes that part further and changes two things: each right is one
+control with three positions, and a person can only be given more.
+
 ## What the draft decides
 
 - **Everything about a group is behind Home's *The group*:** fifteen things
