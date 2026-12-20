@@ -203,7 +203,7 @@ Locked by   hostedBy.test.ts (a hosted-elsewhere club reads as not host and
             supabase/test/05_member_read.sql (a member can read host_user_id)
 ```
 
-### B154 — a night that is passed arrives without its rules, and closes with no deductions
+### B155 — a night that is passed arrives without its rules, and closes with no deductions
 
 ```
 Screen      Tonight → E3 Deductions → E6, on the phone a night was passed to
@@ -220,7 +220,7 @@ Actual      a live night's rules never reach the server. The two standing
             all. Every watcher's copy is the same: scores, no deductions.
 Expected    the night is played under the same rules on whichever phone
             holds it.
-Fix         0038_night_rules.sql: `session.rules`, the rules an unsettled
+Fix         0039_night_rules.sql: `session.rules`, the rules an unsettled
             night is being played under, written when it opens and whenever
             they change (sessionRow, sessionPatch) and read by the pull ahead
             of the book's rules. And replaceNight keeps the rules this phone
@@ -228,17 +228,17 @@ Fix         0038_night_rules.sql: `session.rules`, the rules an unsettled
             night's own (a night passed by an older build, taken back).
 Locked by   syncRows.test.ts "a night carries its rules", pull.test.ts "an
             unsettled night is read under its own rules",
-            supabase/test/24_night_rules.sql
+            supabase/test/25_night_rules.sql
 ```
 
-### B155 — a phone keeps the settlement it pulled after the server's has been replaced
+### B156 — a phone keeps the settlement it pulled after the server's has been replaced
 
 ```
 Screen      E6 the settled night
 Seen        20 Dec, the owner's phone: 15 December reads with no deductions.
             The server has held ₾3,400 off the table since 18 Dec 15:34 UTC.
 Actual      the night reached the server at 10:50 UTC settled under no rules
-            (B154) and was re-settled with the group's rules at 15:34. A phone
+            (B155) and was re-settled with the group's rules at 15:34. A phone
             that pulled it in between froze the first answer, and nothing asks
             again: `importNights` skips a night the phone has, and `checkHolds`
             stops refreshing a watched night once the copy here is settled.

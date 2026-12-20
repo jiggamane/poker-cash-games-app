@@ -1,10 +1,10 @@
 import type { SettlementResult } from '@poker-club/core';
 
 /**
- * WHAT THE SERVER'S SETTLEMENT SAYS, against what this phone froze — B155.
+ * WHAT THE SERVER'S SETTLEMENT SAYS, against what this phone froze — B156.
  *
  * A settled night is supposed to be settled once. On 18 December one was not:
- * 15 December reached the server closed under no rules at all (B154), and five
+ * 15 December reached the server closed under no rules at all (B155), and five
  * hours later its settlement was replaced with the group's rules applied. A
  * phone that pulled it in between had frozen the first answer, and nothing in
  * the app ever asked again — `importNights` skips a night the phone holds, and

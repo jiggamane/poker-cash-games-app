@@ -53,7 +53,7 @@ export interface SessionOpenPayload {
      */
     tableName?: string | null;
     /**
-     * The rules the night opens under — B154, `0038_night_rules.sql`. The
+     * The rules the night opens under — B155, `0039_night_rules.sql`. The
      * night's own list, exemptions included, so a phone it is passed to plays
      * it under the same rules. Absent on an operation queued by an older build.
      */
@@ -130,7 +130,7 @@ export const sessionRow = (p: SessionOpenPayload, bookId: string): RowWrite => (
     rounding_mode: p.session.roundingMode ?? null,
     table_name: p.session.tableName ?? null,
     status: 'live',
-    // Only where the payload has them: a row queued before 0038 must not say
+    // Only where the payload has them: a row queued before 0039 must not say
     // "this night has no rules", which is a different fact from not saying.
     ...(p.session.rules === undefined ? {} : { rules: p.session.rules }),
   },
@@ -359,7 +359,7 @@ export interface SessionPatchPayload {
   tableName?: string | null;
   roundingMode?: RoundingMode | null;
   /**
-   * The rules the night is being played under NOW — B154. The whole list, as
+   * The rules the night is being played under NOW — B155. The whole list, as
    * the close will freeze it: an exemption and a hand-typed share have no
    * column on `money_rule` and travel here until the settlement carries them.
    */

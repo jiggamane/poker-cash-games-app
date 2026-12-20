@@ -1,9 +1,12 @@
 -- =============================================================================
--- 0038 — the rules a night is being played under travel with the night (B154)
+-- 0039 — the rules a night is being played under travel with the night (B155)
 -- =============================================================================
 -- APPLIED TO THE LIVE PROJECT 20 December 2026, before any build that reads or
 -- writes the column: the pull names it in its select, and a project without it
 -- would refuse every pull.
+-- It is in that project's migration history as `0038_night_rules`: it was
+-- applied an hour before `0038_can_open_games.sql` reached `main` from another
+-- session and took the number. Same statement, one column.
 --
 -- 15 December: Andro opened a night and passed it to Vahicka. Vahicka's phone
 -- read the night off the server, as a phone taking a night must — and the
@@ -32,4 +35,4 @@ alter table session
   constraint session_rules_is_a_list check (rules is null or jsonb_typeof(rules) = 'array');
 
 comment on column session.rules is
-  'The money rules this night is being played under, as the phone recording it holds them (B154). Null on a night opened before 0038. A settled night''s rules are settlement.rules_snapshot.';
+  'The money rules this night is being played under, as the phone recording it holds them (B155). Null on a night opened before 0039. A settled night''s rules are settlement.rules_snapshot.';

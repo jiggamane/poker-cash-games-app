@@ -1,5 +1,5 @@
 -- =============================================================================
--- A night carries its own rules while it is being played — 0038, B154
+-- A night carries its own rules while it is being played — 0039, B155
 -- =============================================================================
 -- What the app relies on, asserted rather than assumed:
 --

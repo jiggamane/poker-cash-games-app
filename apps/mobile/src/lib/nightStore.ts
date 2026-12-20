@@ -1875,7 +1875,7 @@ async function writeRules(rules: MoneyRule[]): Promise<void> {
   await queueRuleChanges(sessionId, groupName, before, ordered);
 
   /*
-   * AND THE NIGHT'S OWN COPY — B154, `0038_night_rules.sql`. `money_rule` is
+   * AND THE NIGHT'S OWN COPY — B155, `0039_night_rules.sql`. `money_rule` is
    * the book's list and takes neither a rule whose id is not a uuid (the two
    * every group starts with) nor an exemption nor a hand-typed share. Until
    * this line, a rule changed mid-game existed on this phone alone until the
@@ -2250,14 +2250,14 @@ export interface ImportedNight {
    */
   meId?: PlayerId | null;
   /**
-   * Whose rules `rules` are — B154. `night`: this night's own, off its
+   * Whose rules `rules` are — B155. `night`: this night's own, off its
    * settlement or its session row. `book`: the server holds none for the night
    * and these are the group's standing list, which on a night opened by a build
-   * before 0038 may well be empty. Absent reads as the night's own, which is
+   * before 0039 may well be empty. Absent reads as the night's own, which is
    * what a backup and a restore carry.
    */
   rulesFrom?: 'night' | 'book';
-  /** The server's own settled figures for this night — B155, `settledElsewhere.ts`. */
+  /** The server's own settled figures for this night — B156, `settledElsewhere.ts`. */
   serverAnswer?: ServerAnswer;
 }
 
@@ -2458,10 +2458,10 @@ export async function replaceNight(
 
   /*
    * THE RULES THIS PHONE HELD FOR THE NIGHT OUTLIVE A SERVER THAT HAS NONE —
-   * B154. Where the server carries the night's own rules (its settlement, or
-   * `session.rules` since 0038) they are the answer, exactly as every other
+   * B155. Where the server carries the night's own rules (its settlement, or
+   * `session.rules` since 0039) they are the answer, exactly as every other
    * row here is. Where it does not — a night opened or passed by a build from
-   * before 0038 — what came down is the book's standing list, which is not
+   * before 0039 — what came down is the book's standing list, which is not
    * about this night and is usually empty, and replacing the phone's rules with
    * it is how a host who took a night back would have closed it with no
    * deductions. The phone that opened the night is then the only place its
@@ -2554,7 +2554,7 @@ export async function takeServerCopy(n: ImportedNight): Promise<void> {
 
 /**
  * REPLACE this phone's SETTLED copy of a night with the server's, where the
- * server's settlement is no longer the one this phone froze — B155.
+ * server's settlement is no longer the one this phone froze — B156.
  *
  * The third exception to "a pull never overwrites", and the narrowest. Every
  * one of these has to hold, or the night is left exactly as it is:
@@ -2800,7 +2800,7 @@ async function queueTonight(): Promise<void> {
     status: night.status,
     tableName: night.tableName,
     roundingMode: night.roundingMode ?? null,
-    // B154: the whole list, every time — this op replaces the one before it in
+    // B155: the whole list, every time — this op replaces the one before it in
     // the queue, so a patch without the rules would un-say them.
     rules: night.rules,
   });

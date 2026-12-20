@@ -191,7 +191,7 @@ async function pullBook(
   // B133: the book's ids for a person this phone holds under its own, swapped home.
   const local = await toLocalIds(nights);
   const added = await importNights(local);
-  // B155: a settled night this phone already held, whose settlement the server
+  // B156: a settled night this phone already held, whose settlement the server
   // has since replaced. Never a reason to fail the pull that found it.
   await takeChangedSettlements(local).catch(() => 0);
   return { nights: added, players: roster.added };
@@ -227,7 +227,7 @@ function toImported(s: SessionRow, r: BookRows): ImportedNight {
   // snapshot it was settled with, and using today's rules instead would
   // restate a night the group has already been paid out on.
   //
-  // THEN THE RULES THE NIGHT IS BEING PLAYED UNDER — B154, 0038. A night not
+  // THEN THE RULES THE NIGHT IS BEING PLAYED UNDER — B155, 0039. A night not
   // yet settled has no snapshot, and until `session.rules` existed this fell
   // straight through to the book's list, which on the live project is empty:
   // the two standing rules never reach `money_rule`. A phone taking a night
@@ -518,7 +518,7 @@ interface SessionRow {
   default_buyin: number;
   rounding_mode: RoundingMode | null;
   table_name: string | null;
-  /** The night's own rules while it is being played — 0038. Null before it. */
+  /** The night's own rules while it is being played — 0039. Null before it. */
   rules?: unknown;
 }
 

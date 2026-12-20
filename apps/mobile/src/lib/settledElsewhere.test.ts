@@ -3,7 +3,7 @@ import type { Money } from '@poker-club/core';
 import { sameAnswer, serverAnswerOf } from './settledElsewhere';
 
 /**
- * B155 — the figures of 15 December, both times it was settled.
+ * B156 — the figures of 15 December, both times it was settled.
  *
  * The first is what Vahicka's phone sent at 10:50 UTC on the 18th, with no
  * rules; the second is what the server has held since 15:34.

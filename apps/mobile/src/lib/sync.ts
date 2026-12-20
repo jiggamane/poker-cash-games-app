@@ -131,7 +131,7 @@ export async function queueSessionOpen(args: {
         seatCount: Math.min(Math.max(args.players.length, 1), 30),
         roundingMode: args.roundingMode ?? null,
         tableName: args.tableName ?? null,
-        // B154: the night's own rules, on the night's own row.
+        // B155: the night's own rules, on the night's own row.
         rules: args.rules,
       },
     },

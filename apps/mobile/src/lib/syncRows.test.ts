@@ -437,10 +437,10 @@ describe('the session patch', () => {
 });
 
 /**
- * B154 — a night carries its rules. On 15 December a night was passed and the
+ * B155 — a night carries its rules. On 15 December a night was passed and the
  * phone that took it found none on the server: the two standing rules have ids
  * that are not uuids and never reach `money_rule`, and an exemption has no
- * column there. `session.rules` (0038) is the night's own list.
+ * column there. `session.rules` (0039) is the night's own list.
  */
 describe('a night carries its rules', () => {
   const rules = [
@@ -475,7 +475,7 @@ describe('a night carries its rules', () => {
     expect(sessionPatch({ sessionId: SESSION, rules }).patch).toEqual({ rules });
   });
 
-  it('an operation queued before 0038 does not say the night has none', () => {
+  it('an operation queued before 0039 does not say the night has none', () => {
     const w = sessionRow(
       { groupName: 'g', session: { id: SESSION, startedAt: 'x', defaultBuyIn: 500, seatCount: 5 } },
       BOOK,

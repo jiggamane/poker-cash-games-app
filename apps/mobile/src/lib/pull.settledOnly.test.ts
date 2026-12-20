@@ -82,7 +82,7 @@ describe('the automatic pull', () => {
 });
 
 /**
- * B154 — the night of 15 December was passed with no rules on the server, and
+ * B155 — the night of 15 December was passed with no rules on the server, and
  * the phone that took it closed it with no deductions. `money_rule` is empty in
  * this fixture, exactly as it is on the live project.
  */

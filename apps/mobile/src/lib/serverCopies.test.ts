@@ -141,7 +141,7 @@ describe('when to take it, and when to pull', () => {
 });
 
 /**
- * B155 — 15 December. It reached the server settled under no rules (B154), a
+ * B156 — 15 December. It reached the server settled under no rules (B155), a
  * phone pulled it, and five hours later the settlement was replaced with the
  * group's rules applied. The phone went on showing the scores with no
  * deductions, because nothing ever asked about a settled night again.
@@ -221,7 +221,7 @@ describe('a settlement the server has replaced', () => {
 });
 
 /**
- * B154 — the phone that opened a night keeps the rules it opened it with when
+ * B155 — the phone that opened a night keeps the rules it opened it with when
  * the server has none of the night's own to give back.
  */
 describe('a night replaced by a server that holds no rules for it', () => {

@@ -74,13 +74,13 @@ const NIGHT: Record<string, string> = {
   setPaid: 'payment.set',
 
   // --- the rules ---
-  saveRule: 'rule.upsert and session.patch (the night\'s own list, B154), through writeRules',
+  saveRule: 'rule.upsert and session.patch (the night\'s own list, B155), through writeRules',
   deleteRule: 'rule.delete and session.patch, through writeRules',
   toggleRule: 'rule.upsert and session.patch, through writeRules',
   setManualCharge:
     'session.patch, through writeRules: a hand-typed share is an answer about ONE ' +
     'night and money_rule belongs to the book, so it rides the night\'s own ' +
-    'session.rules (0038, B154) and then settlement.rules_snapshot at close',
+    'session.rules (0039, B155) and then settlement.rules_snapshot at close',
   clearManualCharges: 'session.patch, through writeRules: the same as setManualCharge',
 
   // --- local by design ---
@@ -122,7 +122,7 @@ const NIGHT: Record<string, string> = {
     'a queue holding rows the server already has (B140, serverCopies.ts)',
   takeChangedSettlements:
     'nothing: the server replaced a settlement this phone had already frozen, and ' +
-    'this takes the server\'s copy — only with nothing queued for the night (B155)',
+    'this takes the server\'s copy — only with nothing queued for the night (B156)',
 };
 
 const CLUB: Record<string, string> = {
