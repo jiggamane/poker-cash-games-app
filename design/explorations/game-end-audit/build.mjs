@@ -516,6 +516,21 @@ ${pcol('After · scrolled', 'fix', 'v3h-dec12-06b', 'GROUP PIGGY BANK · 10% $2,
 ${pcol('After · the foot', 'fix', 'v3h-dec12-06c', 'Unchanged below the rules', 'Add a spend, Change a rule and look again, rounding.')}
 </div>`)];
 
+
+/* ═══ the total in play, two ways (owner, 20 December) ═══════════════════ */
+const sep = `<div aria-hidden="true" style="flex: none; width: 2px; align-self: stretch; background: ${LINE}; margin: 0 6px"></div>`;
+const [totW, totHtml] = [2700, page('The total in play, two ways', 2700, 1240, `${head('Owner, 20 December · photographed from the app', 'The total in play on the game-end screens', 'All buy-ins combined. The app already states it in two places — Count up\'s <i>Balanced $39,000 in play</i> and the On table view\'s CHIPS block, <i>In · 44 buy-ins · $39,000</i> — and nowhere on Deductions or on the settled night\'s default view. Two ways to add it, each built from a piece the app already draws, with no new word: <i>in play</i> is Count up\'s, <i>44 buy-ins</i> is the chips block\'s. The figure is <code>balanceCheck().boughtIn</code>, the call both of those read.')}
+<div style="display: flex; gap: 22px; align-items: flex-start">
+${pcol('Today · Count up', 'keep', 'v3-dec12-05b', 'Balanced $39,000 in play', 'Where the host last sees it.')}
+${pcol('Today · On table', 'keep', 'dec12-09t', 'CHIPS · In · 44 buy-ins · $39,000', 'The only place on the settled night, one menu away.')}
+${sep}
+${pcol('A · Deductions', 'fix', 'tA-06', 'A row: In play · $39,000 | 44 buy-ins', 'A TermBar row in the card with Rounding, under the scores. Quiet, never in the way.')}
+${pcol('A · Settled', 'fix', 'tA-08', 'The same row, with Rounding and Ended', 'The record’s facts card: in play, the step, the end. Costs the list nothing — the eight-row budget is unchanged. On table already has the figure in CHIPS, so the row would be on the two Final views only.')}
+${sep}
+${pcol('B · Deductions', 'fix', 'tB-06', 'A label: IN PLAY · 44 BUY-INS | $39,000', 'A SectionLabel heading the screen, as THE BILL and the rule labels. The first thing read.')}
+${pcol('B · Settled', 'gap', 'tB-08', 'The label above the list', '<b>Prominent, but it costs a row:</b> the settled list’s eight-player budget (ui-journeys) has no slack, and a label above it leaves room for seven.')}
+</div>`)];
+
 /* What each piece is, and where the app already draws it. */
 const REUSE = [
   ['Standings after the count', 'Count up\'s COUNTED · N list', '<code>app/count-up.tsx</code>', 'unchanged'],
@@ -589,6 +604,7 @@ ${FLOW.map(([k, t, b]) => `<tr>${td(verdict(k))}${td(`<b>${t}</b>`, 'width: 300p
 const files = [['Main.dc.html', mainW, 1500, mainHtml], ['RepeatMap.dc.html', mapW, 1000, mapHtml]];
 for (const [f, w, html] of boards) files.push([f, w, 920, html]);
 files.push(['Proposal.dc.html', propW, 1280, propHtml]);
+files.push(['Total-InPlay.dc.html', totW, 1240, totHtml]);
 files.push(['V3-RuleHead.dc.html', v3hW, 1180, v3hHtml]);
 files.push(['V3-Recorded.dc.html', v3aW, 1180, v3aHtml], ['V3-AddedAtEnd.dc.html', v3bW, 1180, v3bHtml], ['V3-Reuse.dc.html', v3rW, 1060, v3rHtml], ['V3-Cases.dc.html', v3cW, 2140, v3cHtml]);
 files.push(['ProposalV2-Rule.dc.html', 1840, 520, v2lHtml], ['ProposalV2-Recorded.dc.html', v2aW, 1240, v2aHtml], ['ProposalV2-AddedAtEnd.dc.html', v2bW, 1300, v2bHtml]);
@@ -602,6 +618,7 @@ place('RepeatMap.dc.html', 1520, 0, 1440, 1000, 'The repeat map');
 place('Proposal.dc.html', 3040, 0, 2100, 1280, 'Proposed flow · v1');
 place('V3-Recorded.dc.html', 0, -6500, v3aW, 1180, 'v3 · A · recorded during the game');
 place('V3-AddedAtEnd.dc.html', 2220, -6500, v3bW, 1180, 'v3 · B · nothing or only a spend');
+place('Total-InPlay.dc.html', 0, -8500, totW, 1240, 'The total in play · A or B');
 place('V3-RuleHead.dc.html', 4440, -6500, v3hW, 1180, 'v3 · the rule head, redesigned');
 place('V3-Reuse.dc.html', 0, -5200, v3rW, 1060, 'v3 · reuse');
 place('V3-Cases.dc.html', 1580, -5200, v3cW, 2140, 'v3 · the cases');
@@ -616,6 +633,7 @@ const canvas = {
   v: 3, createdOnFiles: { v: 1, at: new Date().toISOString() }, title: 'Game end audit — the last two real nights',
   launch: { view: 'canvas' }, pages: [], boards: layout, order,
   notes: {
+    tt: { x: 0, y: -8800, text: 'The total in play — owner, 20 December', kind: 'title1', maxW: 2700 },
     tv3: { x: 0, y: -6800, text: 'Proposed v3 — photographed from the app, and every case checked, 18 December', kind: 'title1', maxW: 6260 },
     tv2: { x: 0, y: -2840, text: 'Proposed v2 — after the owner\u2019s comments, 18 December', kind: 'title1', maxW: 4840 },
     t0: { x: 0, y: -300, text: 'Game end — the audit and the proposal', kind: 'title1', maxW: 5140 },
