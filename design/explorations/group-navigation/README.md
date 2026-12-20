@@ -28,6 +28,8 @@ control with three positions, and a person can only be given more.
 
 **Phone 15 is superseded** by `../next-game/` (the same day).
 
+**Phones 4 to 7 are superseded** by `../players/` (the same day).
+
 ## What the draft decides
 
 - **Everything about a group is behind Home's *The group*:** fifteen things
