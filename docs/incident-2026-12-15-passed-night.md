@@ -131,3 +131,9 @@ The server was read again on 20 Dec and is right: ₾3,400 off the table, the
 seven transfers above. Nothing was written to this night. A phone shows it once
 it runs a build with the B156 fix and has pulled (on open, or Settings → Fetch
 my nights).
+
+## 20 December — seen right on the owner's phone
+
+Build 16 (`8bf0e24`, with B156's replaced-settlement pull) installed on the
+owner's phone: 15 December now reads the re-settled figures (Andro +₾11,560).
+Owner's word, 20 Dec. Vahicka's phone not yet checked.
