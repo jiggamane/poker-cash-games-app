@@ -203,6 +203,23 @@ Locked by   hostedBy.test.ts (a hosted-elsewhere club reads as not host and
             supabase/test/05_member_read.sql (a member can read host_user_id)
 ```
 
+### B155 — a night the server re-settled keeps its old figures on a phone that held it settled
+
+```
+Screen      Sessions, My stats, /settled
+Seen        20 Dec, owner's phone: 15 Dec reads +₾13,600 — the gross figure,
+            from Vahicka's no-rules close. The server has held the night
+            re-settled with the group's rules (+₾11,560) since 18 Dec.
+Actual      a pull never replaces a night the phone already has, and B140's
+            exception covers only a copy that is NOT settled here.
+Expected    the re-settled figures on every phone that holds the night.
+Fix         serverCopies.ts RESETTLED_ON_SERVER: a named night held settled
+            here is replaced by the server's copy when that copy was settled
+            under other rules or rounding — once, and never over anything
+            still queued for it.
+Locked by   serverCopies.test.ts "a night the server re-settled".
+```
+
 ### B154 — nobody but the host can open a game, and a member's phone never has the group's money rules
 
 ```

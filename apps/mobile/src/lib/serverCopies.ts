@@ -1,4 +1,4 @@
-import { localStatusOf, readOpenCount, takeServerCopy } from './nightStore';
+import { localStatusOf, localTermsOf, readOpenCount, takeServerCopy } from './nightStore';
 import { pullBooks, pullNight } from './pull';
 import { rekeyHostSeat } from './clubStore';
 import type { ImportedNight } from './nightStore';
@@ -28,6 +28,30 @@ export const SETTLED_ON_SERVER = [
   '1d3e06c7-2394-480b-bdc4-830f256c0ce3', // 12 Dec, recorded on Vahicka's phone
 ] as const;
 
+/**
+ * **Named nights the server RE-SETTLED** — B155. 15 December closed on
+ * Vahicka's phone with no rules; on 18 December the owner had it settled
+ * again on the server with the group's bill, piggy bank and rounding. A
+ * phone that already held it settled kept the gross figures for ever, because
+ * nothing replaces a settled night. These ids are taken again, once, when the
+ * server's copy was settled under other rules or rounding than the phone's —
+ * and never over anything this phone still has queued for the night.
+ */
+export const RESETTLED_ON_SERVER = [
+  'dab55d51-0063-484a-92de-214dcb876c2e', // 15 Dec, re-settled 18 Dec with the group's rules
+] as const;
+
+type LocalTerms = Awaited<ReturnType<typeof localTermsOf>>;
+
+/** Pure: whether a night held settled here should be replaced by the server's re-settled copy. */
+export const shouldRetake = (local: LocalTerms, server: ImportedNight | null): server is ImportedNight =>
+  local !== null &&
+  local.status === 'settled' &&
+  local.queued === 0 &&
+  server?.status === 'settled' &&
+  (JSON.stringify(local.rules) !== JSON.stringify(server.rules) ||
+    (local.roundingMode ?? null) !== (server.roundingMode ?? null));
+
 const EVERY = 10 * 60 * 1000;
 let lastPull = 0;
 
@@ -47,6 +71,12 @@ export async function takeSettledCopies(): Promise<void> {
     if (local === null || local === 'settled') continue;
     const got = await pullNight(id).catch(() => null);
     if (shouldTake(local, got?.night ?? null)) await takeServerCopy(got!.night);
+  }
+  for (const id of RESETTLED_ON_SERVER) {
+    const local = await localTermsOf(id);
+    if (local === null || local.status !== 'settled' || local.queued > 0) continue;
+    const got = await pullNight(id).catch(() => null);
+    if (shouldRetake(local, got?.night ?? null)) await takeServerCopy(got!.night);
   }
 }
 

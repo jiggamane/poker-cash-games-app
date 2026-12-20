@@ -116,6 +116,7 @@ const NIGHT: Record<string, string> = {
     'the server, and what it writes the phone already had once',
   refreshMyNights: 'reads only — the same read, into the store the two screens subscribe to',
   localStatusOf: 'reads only',
+  localTermsOf: 'reads only',
   readOpenCount: 'reads only',
   takeServerCopy:
     'nothing: it writes the server\'s own settled copy onto the phone, and forgets ' +

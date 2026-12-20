@@ -139,3 +139,57 @@ describe('when to take it, and when to pull', () => {
     expect(shouldPull(10 * 60_000 + 5, 10, 0)).toBe(false);
   });
 });
+
+describe('a night the server re-settled — B155', () => {
+  const kitty = {
+    id: 'kitty',
+    name: 'Group piggy bank',
+    active: true,
+    amountKind: 'percent',
+    amount: 10,
+    basis: 'gross',
+    charge: 'winners_only',
+    destination: 'kitty',
+    split: 'evenly',
+    collectorPlayerId: DANA,
+    sortOrder: 1,
+  } as unknown as ImportedNight['rules'][number];
+  const resettled = (id: string): ImportedNight => ({ ...settledCopy(id), rules: [kitty], roundingMode: 'tens' });
+
+  it('is taken over a copy settled here with other rules', async () => {
+    const { shouldRetake } = await import('./serverCopies');
+    const here = { status: 'settled' as const, rules: [], roundingMode: null, queued: 0 };
+    expect(shouldRetake(here, resettled(uuid(9)))).toBe(true);
+  });
+  it('is not taken again once the phone has it', async () => {
+    const { shouldRetake } = await import('./serverCopies');
+    const here = { status: 'settled' as const, rules: [kitty], roundingMode: 'tens' as const, queued: 0 };
+    expect(shouldRetake(here, resettled(uuid(9)))).toBe(false);
+  });
+  it('never over an unsettled night, a queue, or a server copy not settled', async () => {
+    const { shouldRetake } = await import('./serverCopies');
+    const here = { status: 'settled' as const, rules: [], roundingMode: null, queued: 0 };
+    expect(shouldRetake({ ...here, status: 'counting' }, resettled(uuid(9)))).toBe(false);
+    expect(shouldRetake({ ...here, queued: 2 }, resettled(uuid(9)))).toBe(false);
+    expect(shouldRetake(here, { ...resettled(uuid(9)), status: 'counting' })).toBe(false);
+    expect(shouldRetake(null, resettled(uuid(9)))).toBe(false);
+  });
+  it('replaces the settled copy here with the server\'s, rules and all', async () => {
+    const night = await store();
+    const id = await openHere(night);
+    await night.takeServerCopy(settledCopy(id));
+    await (await queue()).remove((await (await queue()).forSession(id)).map((i) => i.id));
+    expect((await night.localTermsOf(id))!.rules).toEqual([]);
+
+    await night.takeServerCopy(resettled(id));
+
+    const terms = (await night.localTermsOf(id))!;
+    expect(terms.status).toBe('settled');
+    expect(terms.rules).toEqual([kitty]);
+    expect(terms.roundingMode).toBe('tens');
+  });
+  it('names the 15 December night and nothing else', async () => {
+    const { RESETTLED_ON_SERVER } = await import('./serverCopies');
+    expect(RESETTLED_ON_SERVER).toEqual(['dab55d51-0063-484a-92de-214dcb876c2e']);
+  });
+});

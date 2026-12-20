@@ -2483,6 +2483,28 @@ export async function readOpenCount(): Promise<number> {
   return row?.n ?? 0;
 }
 
+/**
+ * What a night on this phone was settled under — its status, rules and
+ * rounding — or null if the phone does not hold it. B155: how a phone tells
+ * that the server has re-settled a night it already holds settled.
+ */
+export async function localTermsOf(
+  sessionId: string,
+): Promise<{ status: Night['status']; rules: MoneyRule[]; roundingMode: RoundingMode | null; queued: number } | null> {
+  const db = await getDb();
+  const row = await db.getFirstAsync<{ status: Night['status']; rules_json: string; rounding_mode: RoundingMode | null }>(
+    `SELECT status, rules_json, rounding_mode FROM night WHERE session_id = ?`,
+    sessionId,
+  );
+  if (row === null) return null;
+  return {
+    status: row.status,
+    rules: JSON.parse(row.rules_json) as MoneyRule[],
+    roundingMode: row.rounding_mode ?? null,
+    queued: await outbox.countFor(sessionId),
+  };
+}
+
 /** A night's status on this phone, or null if the phone does not hold it. */
 export async function localStatusOf(sessionId: string): Promise<Night['status'] | null> {
   const db = await getDb();
