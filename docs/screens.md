@@ -3941,3 +3941,11 @@ COPY NOT DRAWN. The row's label is the owner's own words ("can open games"),
 and no design cut has the row. It is a switch under *Pays into the piggy bank*,
 drawn only on the host's phone and never on the host's own row. A member it is
 on for sees *Start a session* on Home; nothing on their phone names the mark.
+
+## GR5 · Standing (B158, 20 December)
+
+Read-only on a group the server holds, showing the drawn values (Admin, Member,
+Name only). On a group that has never met the server it is still the *this is
+me* control, and its first tap now reads "Tap again: <name> is you on this
+phone" — COPY NOT DRAWN, mine, for review. "this is me" / "this is you" were
+already invented, flagged in `member.tsx`.

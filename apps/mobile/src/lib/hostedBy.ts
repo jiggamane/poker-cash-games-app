@@ -116,3 +116,15 @@ export const mayStartHere = (club: HostFacts | null): boolean =>
  */
 export const offersStart = (club: HostFacts | null, host: boolean): boolean =>
   mayStartHere(club) && (host || club?.opensGames === true);
+
+/**
+ * Whether GR5's Standing row may be tapped to say *this is me* — B158.
+ *
+ * Only on a group that has never met the server, and never on the row that
+ * already is. Where the server holds the group, who holds the phone is the
+ * account's claimed seat, and the row is read-only.
+ */
+export const standingIsEditable = (
+  club: { bookId?: string | null } | null,
+  member: { standing: string },
+): boolean => club?.bookId == null && member.standing !== 'admin';

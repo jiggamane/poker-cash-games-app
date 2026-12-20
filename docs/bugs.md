@@ -231,6 +231,26 @@ Locked by   syncRows.test.ts "a night carries its rules", pull.test.ts "an
             supabase/test/25_night_rules.sql
 ```
 
+### B158 — one tap on Standing makes somebody else "you", and reads as sharing admin
+
+```
+Screen      GR5 the player sheet
+Seen        20 Dec, the owner: tapping Standing on Vahicka's sheet closed it
+            and made Vahicka admin and Andro a member; tapping his own row put
+            it back. He had taken the row for sharing the admin role.
+Actual      "Standing · … this is me" (invented copy, never drawn) moved the
+            phone's own seat in one tap, no confirmation. It is local: the
+            server's host and claimed seats never moved. On a signed-in phone
+            it can only make the phone disagree with the server.
+Expected    who holds the phone comes from the account; who may run games is
+            *Can open games* (B154). The row is a statement, not a control.
+Fix         `standingIsEditable`: read-only (Admin / Member / Name only, the
+            drawn values) on a group the server holds. On a group that has
+            never met the server it stays, and asks twice — the first tap says
+            "Tap again: <name> is you on this phone".
+Locked by   hostedBy.test.ts "Standing on GR5".
+```
+
 ### B157 — the host cannot open a row of his own Players list after passing a night
 
 ```
