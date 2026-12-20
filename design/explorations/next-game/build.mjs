@@ -156,6 +156,7 @@ const SECTIONS = [
   ['day', 'The day', 'The game becomes the table: Start carries the count, and the people who said In are seated.'],
 ];
 const DECIDED = [
+  ['One game at a time', 'Owner, 20 December. The group has a next game or it has none; there is no list of dates and no calendar.'],
   ['The question lives on Home, as a card', 'With the three answers on it. One tap, changeable until the table opens, no confirmation.'],
   ['Three answers', 'In, Maybe, Can’t. Maybe is counted apart and never holds a seat.'],
   ['Setting a game is offered, not typed', 'The usual night, time and the places played before, as chips. Details on The group holds the usual night.'],
@@ -168,7 +169,6 @@ const DECIDED = [
   ['The admin’s Start a session never goes away', 'A game can be opened on any day; the next game sits under it until the day, when they are one card.'],
 ];
 const OPEN = [
-  ['One game at a time, or a calendar', 'Drawn as one: the next one. A group that plans a month ahead would want a list.'],
   ['Does the place belong here', 'The app has no idea of a place today. Drawn as a name with ’s; it could be free text, or left out.'],
   ['The reminder', 'Remind the group is the share sheet again. A notification to those with no answer needs a store build and the server sending it.'],
   ['The link in the message', 'Drawn as a web link that opens the game or invites. The app’s links are pokerclub:// today and open nothing without the app (finding 4 of the 6 December research).'],
