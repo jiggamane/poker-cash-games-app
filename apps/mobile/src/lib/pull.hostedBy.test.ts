@@ -16,6 +16,7 @@ vi.mock('./clubStore', () => ({
   setClubHost: async (clubId: string, elsewhere: boolean, name: string | null) => {
     stamped.push([clubId, elsewhere, name]);
   },
+  takeBookRules: async () => undefined,
 }));
 vi.mock('./identity', () => ({
   claimedSeatAmong: async () => null,

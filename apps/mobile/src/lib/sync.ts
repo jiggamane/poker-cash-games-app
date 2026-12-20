@@ -28,6 +28,7 @@ import {
   paymentRow,
   playerRow,
   playerTermsPatch,
+  playerOpensPatch,
   ruleDelete,
   ruleRow,
   seatRow,
@@ -43,6 +44,7 @@ import {
   type PaymentPayload,
   type PlayerPayload,
   type PlayerTermsPayload,
+  type PlayerOpensPayload,
   type RowDelete,
   type RowPatch,
   type RowWrite,
@@ -354,6 +356,23 @@ export async function queueSessionEnded(payload: SessionEndedPayload): Promise<v
     kind: 'session.ended',
     payload,
   });
+}
+
+/** Whether the host lets somebody open a game on their own — B154. */
+export async function queuePlayerOpens(clubId: string, opens: PlayerOpensPayload): Promise<void> {
+  if (!isUuid(clubId) || !isUuid(opens.playerId)) return;
+
+  await enqueueOp<PlayerOpensPayload>(outbox, {
+    id: `player-opens:${opens.playerId}`,
+    sessionId: clubId,
+    kind: 'player.opens',
+    payload: opens,
+  });
+}
+
+/** Whether this phone holds a change to that mark the server has not had yet. */
+export async function playerOpensQueued(playerId: string): Promise<boolean> {
+  return (await outbox.peek(`player-opens:${playerId}`)) != null;
 }
 
 /** Whether somebody pays the kitty, and whether they are still offered a seat. */
@@ -752,6 +771,8 @@ async function deliver(queued: OutboxItem, held: HoldRow | null): Promise<void> 
       return patch(sessionEndedPatch(item.payload as SessionEndedPayload));
     case 'player.terms':
       return patch(playerTermsPatch(item.payload as PlayerTermsPayload));
+    case 'player.opens':
+      return patch(playerOpensPatch(item.payload as PlayerOpensPayload));
     case 'rule.delete': {
       const p = item.payload as RuleDeletePayload & { groupName: string };
       return remove(ruleDelete(p, await bookFor(p.groupName)));

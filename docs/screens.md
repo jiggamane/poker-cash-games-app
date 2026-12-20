@@ -3924,3 +3924,10 @@ board's "Proposed v3"). One switch in `src/lib/hidden.ts`; false puts the
 - Open: G1 (B150), G2 (an unpaid bill reads as the holder's), G3 (SpendList's
   empty line still says "worked out at settle-up"), G4 above, G5–G7 (B151).
   **Not yet seen on a phone.**
+
+## GR5 · *Can open games* (B154, 20 December)
+
+COPY NOT DRAWN. The row's label is the owner's own words ("can open games"),
+and no design cut has the row. It is a switch under *Pays into the piggy bank*,
+drawn only on the host's phone and never on the host's own row. A member it is
+on for sees *Start a session* on Home; nothing on their phone names the mark.

@@ -138,6 +138,8 @@ const CLUB: Record<string, string> = {
   addMember: 'player.upsert',
   renameMember: 'player.upsert',
   setPaysKitty: 'player.terms',
+  setCanOpenGames: 'player.opens — only the host may send it (0038, B154)',
+  takeBookRules: 'nothing: this is the pull writing the host’s rules onto a member’s club (B154)',
   removeMember: 'player.terms — removed_at, never a delete',
   rosterIdFor: 'player.upsert, through addMember when the name is new',
   rekeyHostSeat:
@@ -197,6 +199,7 @@ describe('the queue sends every kind it knows', () => {
     'count.upsert',
     'entry.append',
     'payment.set',
+    'player.opens',
     'player.terms',
     'player.upsert',
     'rule.delete',

@@ -98,3 +98,17 @@ describe('the server saying this account hosts outranks the roster — B153', ()
     expect(readsAsHost({ ...vahickasKaklebi, bookId: 'book-kaklebi' }, 'p-vahicka')).toBe(false);
   });
 });
+
+describe('a member the host lets open games — B154', () => {
+  const marked: HostFacts = { ...vahickasKaklebi, bookId: 'book-kaklebi', opensGames: true };
+  it('is not the host, and is offered a start that O1 will open', () => {
+    expect(readsAsHost(marked, 'p-vahicka')).toBe(false);
+    expect(hostLine(marked, 'p-vahicka')).toBe('Hosted by Andro');
+    expect(mayStartHere(marked)).toBe(true);
+    expect(offersStart(marked, false)).toBe(true);
+  });
+  it('unmarked, is offered none and O1 will not open', () => {
+    expect(mayStartHere(vahickasKaklebi)).toBe(false);
+    expect(offersStart(vahickasKaklebi, false)).toBe(false);
+  });
+});

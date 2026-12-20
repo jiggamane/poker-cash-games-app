@@ -39,7 +39,7 @@ export const READS = {
    * reads the book keeps offering a seat to somebody the admin took off the
    * roster a month ago, and nothing on either screen says why they disagree.
    */
-  player: 'id, display_name, pays_kitty, removed_at',
+  player: 'id, display_name, pays_kitty, removed_at, can_open_games',
   money_rule: '*',
   session_seat: 'session_id, player_id',
   ledger_entry: '*',

@@ -31,7 +31,7 @@ describe('what the pull reads', () => {
   it('takes a player’s name and terms — never who claimed them', () => {
     // `claimed_by_user_id` is deliberately absent. A member reading the roster
     // has no business knowing which of the others have accounts.
-    expect(READS.player).toBe('id, display_name, pays_kitty, removed_at');
+    expect(READS.player).toBe('id, display_name, pays_kitty, removed_at, can_open_games');
     expect(READS.player).not.toContain('claimed_by');
   });
 

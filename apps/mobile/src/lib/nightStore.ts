@@ -1990,6 +1990,13 @@ export async function startNight(input: {
    * reaching across into another store's tables.
    */
   nameOfCollector?: (id: PlayerId) => string | undefined;
+  /**
+   * The host's book, when this phone opens a game in a group another account
+   * hosts — B154, `can_open_games`. The night is held `here` against that book
+   * before anything is queued, so every write resolves to the host's group
+   * rather than looking for one this account hosts (and refusing, B140).
+   */
+  inBook?: { id: string; groupName: string };
 }): Promise<void> {
   const db = await getDb();
   const sessionId = randomUUID();
@@ -2130,6 +2137,7 @@ export async function startNight(input: {
    * to put them in: the insert was refused, the queue halted at it, and every
    * night behind it stayed on the phone for ever.
    */
+  if (input.inBook !== undefined) await setHold(sessionId, 'here', input.inBook);
   await queueSessionOpen({
     sessionId,
     groupName: input.groupName,
@@ -2170,6 +2178,8 @@ export async function startNight(input: {
     rules: [...input.rules],
     roundingMode: input.roundingMode ?? null,
     ...(input.meId === undefined ? {} : { meId: input.meId }),
+    // B154: recorded here, in a group another account hosts.
+    ...(input.inBook === undefined ? {} : { hold: 'here' as Hold }),
     occurredAt: {},
     noteOf: {},
     seeded: false,

@@ -6,7 +6,15 @@ import { Button } from '../src/components/Button';
 import { Sheet } from '../src/components/Sheet';
 import { useTheme } from '../src/design/useTheme';
 import { radius, space, type } from '../src/design/tokens';
-import { applySeatName, makeAdmin, removeMember, renameMember, setPaysKitty, useClub } from '../src/lib/clubStore';
+import {
+  applySeatName,
+  makeAdmin,
+  removeMember,
+  renameMember,
+  setCanOpenGames,
+  setPaysKitty,
+  useClub,
+} from '../src/lib/clubStore';
 import { nameRefusal, useAdminName } from '../src/lib/account';
 import { sameName } from '../src/lib/rosterMerge';
 
@@ -208,6 +216,29 @@ export default function MemberSheet() {
             style={styles.switch}
           />
         </View>
+
+        {/*
+         * B154 · CAN OPEN GAMES. The host lets this person start a game in the
+         * group on their own (0038); the server refuses the change from anybody
+         * else, so only the host's own phone draws it, and not on the host's
+         * own row. It counts once they have claimed their seat.
+         *
+         * ⚠ COPY NOT DRAWN: the owner's words, 20 December — listed in
+         * `docs/screens.md`. No design cut has this row.
+         */}
+        {!club.hostedElsewhere && member.standing !== 'admin' && (
+          <View style={[styles.row, { borderBottomColor: t.hairline }]}>
+            <Text style={[styles.rowLabel, { color: t.text }]}>Can open games</Text>
+            <Switch
+              value={member.canOpenGames}
+              disabled={busy}
+              onValueChange={(on) => void setCanOpenGames(club.id, member.id, on)}
+              trackColor={{ true: t.win, false: t.quietOutline }}
+              thumbColor="#FFFFFF"
+              style={styles.switch}
+            />
+          </View>
+        )}
 
         <Pressable
           accessibilityRole="button"

@@ -431,6 +431,18 @@ export interface PlayerTermsPayload {
   removedAt: string | null;
 }
 
+/** Whether the host lets this person open a game on their own — B154. */
+export interface PlayerOpensPayload {
+  playerId: string;
+  canOpenGames: boolean;
+}
+
+export const playerOpensPatch = (p: PlayerOpensPayload): RowPatch => ({
+  table: 'player',
+  matchId: p.playerId,
+  patch: { can_open_games: p.canOpenGames },
+});
+
 export const playerTermsPatch = (p: PlayerTermsPayload): RowPatch => ({
   table: 'player',
   matchId: p.playerId,
