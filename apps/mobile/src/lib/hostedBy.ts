@@ -27,6 +27,8 @@ export interface HostFacts {
   hostedElsewhere: boolean;
   /** That host's name as the group knows them, when the server said. */
   hostName: string | null;
+  /** The server's book this club is, once a pull has matched it — B153. */
+  bookId?: string | null;
   members: ReadonlyArray<{ id: string; name: string; standing: string }>;
 }
 
@@ -38,6 +40,14 @@ export interface HostFacts {
  */
 export function readsAsHost(club: HostFacts | null, meId: string | undefined): boolean {
   if (club?.hostedElsewhere === true) return false;
+  /* B153: and the server's word counts the other way too. A club matched to a
+     book whose host is this account is this account's group, whatever the
+     roster's admin id and the night's `meId` say: on 20 December the owner's
+     phone read "Hosted by Andro" over his own Kaklebi, and offered no start,
+     because the night on screen carried another id for his seat (B132's
+     shape). The pull writes `hostedElsewhere` in the same pass that matches
+     the book, so a club with a book has had the server's answer. */
+  if (club?.hostedElsewhere === false && club.bookId != null) return true;
   const admin = club?.members.find((m) => m.standing === 'admin');
   return admin === undefined || meId === undefined || admin.id === meId;
 }

@@ -203,6 +203,28 @@ Locked by   hostedBy.test.ts (a hosted-elsewhere club reads as not host and
             supabase/test/05_member_read.sql (a member can read host_user_id)
 ```
 
+### B153 — the host's own phone reads "Hosted by Andro" over his own group, and offers no start
+
+```
+Screen      Home
+Seen        20 Dec, the owner's phone (screenshot): "Hosted by Andro" over
+            Kaklebi, no start card, no game open. Signed in as the account
+            that hosts Kaklebi on the server (`night_role` says host: true).
+Actual      readsAsHost() trusted the server only when it said ELSEWHERE.
+            Otherwise it fell back to the roster: admin.id === night.meId.
+            The night on screen is 15 December's, passed away and brought back
+            as the server's copy, and it carries another id for his seat than
+            the roster's admin (B132's shape) — so the host read as a member.
+            Most likely mechanism; the phone's rows were not read.
+Expected    a club matched to a book this account hosts is this account's
+            group, whatever the ids say.
+Fix         readsAsHost: hostedElsewhere === false on a club with a bookId
+            reads as the host. The old roster rule stays for a club that has
+            never met the server.
+Locked by   hostedBy.test.ts "the server saying this account hosts outranks
+            the roster".
+```
+
 ### B152 — a member still holding a passed night is offered *Start a session*, and it closes as it opens
 
 ```
