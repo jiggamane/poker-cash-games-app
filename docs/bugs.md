@@ -203,6 +203,56 @@ Locked by   hostedBy.test.ts (a hosted-elsewhere club reads as not host and
             supabase/test/05_member_read.sql (a member can read host_user_id)
 ```
 
+### B154 — a night that is passed arrives without its rules, and closes with no deductions
+
+```
+Screen      Tonight → E3 Deductions → E6, on the phone a night was passed to
+Seen        15 Dec, live (docs/incident-2026-12-15-passed-night.md): Vahicka's
+            phone closed the passed night with rules_snapshot [] and ₾0 off
+            the table. Owner, 20 Dec: "I see the scores but no deductions."
+Actual      a live night's rules never reach the server. The two standing
+            rules have the ids `kitchen` and `kitty`, which are not uuids, so
+            queueRule returns before queueing them (money_rule is EMPTY on the
+            live project), and an exemption or a hand-typed share has no column
+            there by design. The phone taking a night reads its rules off the
+            server (`toImported`: the settlement's snapshot, else money_rule),
+            finds none, and records and closes the night under no rules at
+            all. Every watcher's copy is the same: scores, no deductions.
+Expected    the night is played under the same rules on whichever phone
+            holds it.
+Fix         0038_night_rules.sql: `session.rules`, the rules an unsettled
+            night is being played under, written when it opens and whenever
+            they change (sessionRow, sessionPatch) and read by the pull ahead
+            of the book's rules. And replaceNight keeps the rules this phone
+            already held for the night when the server has none of the
+            night's own (a night passed by an older build, taken back).
+Locked by   syncRows.test.ts "a night carries its rules", pull.test.ts "an
+            unsettled night is read under its own rules",
+            supabase/test/24_night_rules.sql
+```
+
+### B155 — a phone keeps the settlement it pulled after the server's has been replaced
+
+```
+Screen      E6 the settled night
+Seen        20 Dec, the owner's phone: 15 December reads with no deductions.
+            The server has held ₾3,400 off the table since 18 Dec 15:34 UTC.
+Actual      the night reached the server at 10:50 UTC settled under no rules
+            (B154) and was re-settled with the group's rules at 15:34. A phone
+            that pulled it in between froze the first answer, and nothing asks
+            again: `importNights` skips a night the phone has, and `checkHolds`
+            stops refreshing a watched night once the copy here is settled.
+            The incident note listed it as still open.
+Expected    a settled night reads what the server's settlement says.
+Fix         the pull compares, for every settled night the phone already
+            holds settled, the server's stored answer (total off the table and
+            its transfers) with the phone's frozen one, and takes the server's
+            copy where they differ, nothing is queued for the night, and the
+            server's own inputs reproduce the server's answer
+            (`settledElsewhere.ts`, `takeChangedSettlement`).
+Locked by   settledElsewhere.test.ts
+```
+
 ### B153 — the host's own phone reads "Hosted by Andro" over his own group, and offers no start
 
 ```
