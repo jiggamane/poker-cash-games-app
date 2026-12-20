@@ -71,3 +71,30 @@ describe('Home offers a start only where O1 will open — B152', () => {
     expect(offersStart(ownGroup, false)).toBe(false);
   });
 });
+
+describe('the server saying this account hosts outranks the roster — B153', () => {
+  // 20 Dec, the owner's phone: his own Kaklebi, matched to the book he hosts,
+  // and the night on screen carrying another id for his seat than the admin's.
+  const ownersKaklebi: HostFacts = {
+    hostedElsewhere: false,
+    hostName: null,
+    bookId: 'book-kaklebi',
+    members: [
+      { id: 'p-andro', name: 'Andro', standing: 'admin' },
+      { id: 'p-vahicka', name: 'Vahicka', standing: 'name_only' },
+    ],
+  };
+  it('reads as the host whatever id the night gives him', () => {
+    expect(readsAsHost(ownersKaklebi, 'seed-marek')).toBe(true);
+    expect(hostLine(ownersKaklebi, 'seed-marek')).toBe('Your group');
+    expect(offersStart(ownersKaklebi, readsAsHost(ownersKaklebi, 'seed-marek'))).toBe(true);
+  });
+  it('a club that has never met the server keeps the old rule', () => {
+    const local = { ...ownersKaklebi, bookId: null };
+    expect(readsAsHost(local, 'seed-marek')).toBe(false);
+    expect(readsAsHost(local, 'p-andro')).toBe(true);
+  });
+  it('a group another account hosts is still not his', () => {
+    expect(readsAsHost({ ...vahickasKaklebi, bookId: 'book-kaklebi' }, 'p-vahicka')).toBe(false);
+  });
+});
