@@ -29,6 +29,8 @@ export interface HostFacts {
   hostName: string | null;
   /** The server's book this club is, once a pull has matched it — B153. */
   bookId?: string | null;
+  /** In a group another account hosts, that host lets this account open games — B154. */
+  opensGames?: boolean;
   members: ReadonlyArray<{ id: string; name: string; standing: string }>;
 }
 
@@ -70,8 +72,14 @@ export function hostLine(club: HostFacts | null, meId: string | undefined): stri
   return `Hosted by ${named ?? '—'}`;
 }
 
-/** Whether O1 may open a night in this group on this phone. */
-export const mayStartHere = (club: HostFacts | null): boolean => club?.hostedElsewhere !== true;
+/**
+ * Whether O1 may open a night in this group on this phone: the reader's own
+ * group, or one whose host marked them *Can open games* — B154, 0038. The
+ * server holds the same line (`may_open_in_book`); this only keeps a phone
+ * from offering what it would refuse.
+ */
+export const mayStartHere = (club: HostFacts | null): boolean =>
+  club?.hostedElsewhere !== true || club.opensGames === true;
 
 /**
  * Whether Home offers *Start a session* — B152.
@@ -81,7 +89,8 @@ export const mayStartHere = (club: HostFacts | null): boolean => club?.hostedEls
  * phone, holding the 15 December night it was passed, drew the start card
  * under Kaklebi, and O1 — asking `mayStartHere`, the server's answer —
  * closed the moment it opened. Home must never offer what O1 refuses, so the
- * card asks O1's own question as well as the host one.
+ * card asks O1's own question as well as the host one. And since B154 a member
+ * the host marked *Can open games* is offered it too: O1 opens for them.
  */
 export const offersStart = (club: HostFacts | null, host: boolean): boolean =>
-  host && mayStartHere(club);
+  mayStartHere(club) && (host || club?.opensGames === true);

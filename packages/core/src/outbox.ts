@@ -58,6 +58,12 @@ export type OpKind =
    * one phone and nowhere else.
    */
   | 'book.upsert'
+  /**
+   * Whether the host lets this person open a game in the group on their own —
+   * B154, `0038_can_open_games.sql`. Its own kind, not part of `player.terms`:
+   * only the host may send it, and the server refuses it from anybody else.
+   */
+  | 'player.opens'
   | 'session.patch'
   /**
    * The moment the cards stopped, corrected after the night was settled — B87.

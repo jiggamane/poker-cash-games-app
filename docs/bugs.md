@@ -203,6 +203,40 @@ Locked by   hostedBy.test.ts (a hosted-elsewhere club reads as not host and
             supabase/test/05_member_read.sql (a member can read host_user_id)
 ```
 
+### B154 — nobody but the host can open a game, and a member's phone never has the group's money rules
+
+```
+Screen      Home, O1 New session, GR5 the player sheet
+Seen        20 Dec, owner: "the way I expected it to work for him was that
+            he'll be free to start a game whenever he wants". And 15 Dec's
+            night closed with no bill and no piggy bank.
+Actual      1. Only the book's host could insert a session
+               (`session_host_insert`); a member ran a game only by being
+               passed it. Nothing in the app shares admin: "Standing · this
+               is me" names the phone's own row, locally.
+            2. A member's club, made by the pull, carried the roster and the
+               settings and no money rules, so a game opened or passed there
+               started with none. And the server holds none for Kaklebi: the
+               12 Dec rules lived on Vahicka's phone alone.
+Expected    the host marks a person "Can open games" and they start a game
+            on their own (owner, 20 Dec); a member's game plays by the
+            host's rules.
+Fix         0038_can_open_games.sql: player.can_open_games, set by the host
+            only; may_open_in_book(); a marked opener's session is born with
+            them as its writer, so everything a passed recorder may do, they
+            may. App: the switch on GR5 (host's phone, not the host's row),
+            `player.opens` in the queue, the pull reading the mark and the
+            reader's own seat, Home and O1 offering the start, the night held
+            `here` against the host's book from birth (never a second group,
+            B140). A member's club takes the book's rules on every pull, and
+            O1 inherits them rather than the phone's last game.
+Locked by   supabase/test/24_can_open_games.sql (db:verify);
+            hostedBy.test.ts "a member the host lets open games";
+            storageCoverage.test.ts (player.opens); pull.test.ts (the read).
+Open        not yet seen on a phone. The group's rules have to be set on the
+            host's phone for any game to carry them.
+```
+
 ### B153 — the host's own phone reads "Hosted by Andro" over his own group, and offers no start
 
 ```

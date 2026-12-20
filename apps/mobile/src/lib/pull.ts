@@ -8,7 +8,7 @@ import type {
 } from '@poker-club/core';
 import { isSupabaseConfigured, supabase } from './supabase';
 import { importNights, type ImportedNight } from './nightStore';
-import { importRoster, setClubHost } from './clubStore';
+import { importRoster, setClubHost, takeBookRules } from './clubStore';
 import { claimedSeatAmong, syncSeatsFromServer } from './identity';
 import { READS } from './pullReads';
 import { toLocalIds } from './playerAlias';
@@ -129,10 +129,31 @@ async function pullBook(
       name: p.display_name,
       paysKitty: p.pays_kitty,
       removedAt: p.removed_at,
+      ...(p.can_open_games === undefined ? {} : { canOpenGames: p.can_open_games }),
       adminName: chosen === null ? undefined : (chosen.get(p.id) ?? null),
     })),
   });
-  await setClubHost(roster.clubId, host.elsewhere, host.name);
+  /* B154: whether the host lets THIS account open a game here, read off its own
+     seat — and which seat that is, for the night it opens. */
+  const mine = meId === null ? undefined : people.find((p) => p.id === meId);
+  await setClubHost(roster.clubId, host.elsewhere, host.name, {
+    opensGames: host.elsewhere && mine?.can_open_games === true && mine.removed_at === null,
+    mySeatId: meId,
+  });
+  /*
+   * B154: a group another account hosts plays by THAT host's money rules. A
+   * member's phone never had them — the club it made from the pull carried the
+   * roster and the settings and no rules — so a game opened or passed there
+   * started with none: 15 December's night closed with no bill and no piggy
+   * bank. The book's rules are written onto the club as they stand, and never
+   * queued back: they are the host's.
+   */
+  if (host.elsewhere) {
+    const bookRules = await rows<RuleRow>('money_rule', (q) =>
+      q.select(READS.money_rule).eq('book_id', bookId).order('sort_order', { ascending: true }),
+    ).catch(() => null);
+    if (bookRules !== null) await takeBookRules(roster.clubId, bookRules.map(toRule));
+  }
 
   const sessions = await rows<SessionRow>('session', (q) =>
     q
@@ -320,6 +341,7 @@ export async function pullNight(
       name: p.display_name,
       paysKitty: p.pays_kitty,
       removedAt: p.removed_at,
+      ...(p.can_open_games === undefined ? {} : { canOpenGames: p.can_open_games }),
       adminName: chosen === null ? undefined : (chosen.get(p.id) ?? null),
     })),
   });
@@ -481,6 +503,8 @@ interface PlayerRow {
   display_name: string;
   pays_kitty: boolean;
   removed_at: string | null;
+  /** 0038. Who the host lets open a game here — B154. */
+  can_open_games?: boolean;
 }
 
 interface PaymentRow {

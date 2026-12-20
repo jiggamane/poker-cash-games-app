@@ -33,6 +33,7 @@ const member = (id: string, standing: Member['standing'] = 'member'): Member => 
   invited: false,
   paysKitty: true,
   adminName: null,
+  canOpenGames: false,
 });
 
 const free: Membership = { tier: 'free', hostNightUsed: false, hostNightRenewsOn: null, known: true };

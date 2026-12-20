@@ -28,6 +28,8 @@ import {
   drain,
   queueBook,
   queuePlayerTerms,
+  queuePlayerOpens,
+  playerOpensQueued,
   queueRosterPlayer,
   queueRule,
   queueRuleDelete,
@@ -69,6 +71,8 @@ export interface Member {
    * own name. R2 and R3 of `design/handoff-account-and-names/`.
    */
   adminName: string | null;
+  /** The host lets them open a game here on their own — B154. */
+  canOpenGames: boolean;
 }
 
 export interface Club {
@@ -121,6 +125,13 @@ export interface Club {
   hostedElsewhere: boolean;
   /** That host's name as the group knows them, when the server said. */
   hostName: string | null;
+  /**
+   * In a group another account hosts: whether that host lets THIS account
+   * open a game on its own — B154. Stamped by every pull, like the above.
+   */
+  opensGames: boolean;
+  /** This account's own seat in the group, as the server says — B154. */
+  mySeatId: string | null;
 }
 
 /** What the app falls back to when a club has said nothing. */
@@ -244,6 +255,11 @@ const getDb = (): Promise<SQLite.SQLiteDatabase> =>
       // hosts the book, with that host's name beside it.
       ['club', 'hosted_elsewhere INTEGER NOT NULL DEFAULT 0'],
       ['club', 'host_name TEXT'],
+      // B154 (0038): whom the host lets open a game; and, on a member's phone,
+      // whether that is this account, and which seat is its own.
+      ['club_member', 'can_open INTEGER NOT NULL DEFAULT 0'],
+      ['club', 'opens_games INTEGER NOT NULL DEFAULT 0'],
+      ['club', 'my_seat TEXT'],
     ] as const) {
       try {
         await db.execAsync(`ALTER TABLE ${table} ADD COLUMN ${column};`);
@@ -354,6 +370,8 @@ interface ClubRow {
   stakes_json: string | null;
   hosted_elsewhere?: number | null;
   host_name?: string | null;
+  opens_games?: number | null;
+  my_seat?: string | null;
 }
 
 interface MemberRow {
@@ -365,6 +383,7 @@ interface MemberRow {
   pays_kitty: number;
   removed: number;
   admin_name?: string | null;
+  can_open?: number | null;
 }
 
 /**
@@ -428,6 +447,8 @@ export async function loadClubs(seed?: {
       tableRules: readTableRules(c.table_rules_json ?? null),
       hostedElsewhere: c.hosted_elsewhere === 1,
       hostName: c.host_name ?? null,
+      opensGames: c.opens_games === 1,
+      mySeatId: c.my_seat ?? null,
       members: members
         .filter((m) => m.club_id === c.id)
         .map((m) => ({
@@ -437,6 +458,7 @@ export async function loadClubs(seed?: {
           invited: m.invited === 1,
           paysKitty: m.pays_kitty === 1,
           adminName: m.admin_name ?? null,
+          canOpenGames: m.can_open === 1,
         })),
     })),
     currentId: state.currentId ?? rows[0]?.id ?? null,
@@ -699,6 +721,17 @@ export async function setClubBuyIn(clubId: string, amount: Money): Promise<void>
  * skips a rule it can see is unchanged because it is called on every keystroke's
  * worth of edit rather than on a Save.
  */
+/**
+ * The host's money rules, written onto a club in a group another account
+ * hosts — B154. Nothing is queued: they are the host's to change, and the
+ * server would refuse them from this phone.
+ */
+export async function takeBookRules(clubId: string, rules: readonly MoneyRule[]): Promise<void> {
+  const db = await getDb();
+  await db.runAsync(`UPDATE club SET rules_json = ? WHERE id = ?`, JSON.stringify(rules), clubId);
+  await loadClubs();
+}
+
 export async function setClubRules(clubId: string, rules: readonly MoneyRule[]): Promise<void> {
   const club = state.clubs.find((c) => c.id === clubId);
   const before = club?.rules ?? [];
@@ -1109,6 +1142,8 @@ export async function importRoster(book: {
       removedAt?: string | null;
       /** 0030. Undefined where the server could not say (no 0030 there). */
       adminName?: string | null;
+      /** 0038. Undefined where the server could not say. */
+      canOpenGames?: boolean;
     }
   >;
 }): Promise<RosterImport> {
@@ -1227,6 +1262,21 @@ export async function importRoster(book: {
     }
   }
 
+  /*
+   * B154: who the host lets open a game. The server's answer comes down on
+   * every pull, unless this phone holds a change to it that has not gone up —
+   * then the phone's is the newer answer, as with the group's settings.
+   */
+  for (const p of book.players) {
+    if (p.canOpenGames === undefined || (await playerOpensQueued(p.id))) continue;
+    await db.runAsync(
+      `UPDATE club_member SET can_open = ? WHERE club_id = ? AND id = ?`,
+      p.canOpenGames ? 1 : 0,
+      clubId,
+      p.id,
+    );
+  }
+
   // Whether or not anybody was added: the club may have just been made, or
   // just been stamped, and every screen below Home reads this state.
   await loadClubs();
@@ -1244,17 +1294,39 @@ export async function setClubHost(
   clubId: string,
   hostedElsewhere: boolean,
   hostName: string | null,
+  /** B154: whether the host lets this account open a game here, and its seat. */
+  reader: { opensGames: boolean; mySeatId: string | null } = { opensGames: false, mySeatId: null },
 ): Promise<void> {
   const db = await getDb();
   await db.runAsync(
-    `UPDATE club SET hosted_elsewhere = ?, host_name = CASE WHEN ? = 0 THEN NULL ELSE COALESCE(?, host_name) END
+    `UPDATE club SET hosted_elsewhere = ?, host_name = CASE WHEN ? = 0 THEN NULL ELSE COALESCE(?, host_name) END,
+            opens_games = ?, my_seat = COALESCE(?, my_seat)
       WHERE id = ?`,
     hostedElsewhere ? 1 : 0,
     hostedElsewhere ? 1 : 0,
     hostName,
+    reader.opensGames ? 1 : 0,
+    reader.mySeatId,
     clubId,
   );
   await loadClubs();
+}
+
+/**
+ * Let somebody open a game in this group on their own, or stop — B154. The
+ * host's to decide: the server refuses it from anybody else (0038).
+ */
+export async function setCanOpenGames(clubId: string, id: PlayerId, on: boolean): Promise<void> {
+  const db = await getDb();
+  await db.runAsync(
+    `UPDATE club_member SET can_open = ? WHERE club_id = ? AND id = ?`,
+    on ? 1 : 0,
+    clubId,
+    id,
+  );
+  await loadClubs();
+  await queuePlayerOpens(clubId, { playerId: id, canOpenGames: on });
+  push();
 }
 
 // ---------------------------------------------------------------------------
@@ -1307,7 +1379,12 @@ export async function inheritedFor(club: Club): Promise<Inherited> {
   if (last?.buy_in != null) {
     return {
       buyIn: last.buy_in as Money,
-      rules: last.rules_json ? (JSON.parse(last.rules_json) as MoneyRule[]) : club.rules,
+      /* B154: in a group another account hosts, the host's rules as the server
+         holds them — not whatever this phone last ran a game with. */
+      rules:
+        !club.hostedElsewhere && last.rules_json
+          ? (JSON.parse(last.rules_json) as MoneyRule[])
+          : club.rules,
       /*
        * The middle layer answers only for what it recorded. A club_last_game
        * row written before rounding existed says nothing about it, and reading

@@ -20,6 +20,7 @@ vi.mock('./nightStore', () => ({
 vi.mock('./clubStore', () => ({
   importRoster: async () => ({ clubId: 'club', added: 0 }),
   setClubHost: async () => undefined,
+  takeBookRules: async () => undefined,
 }));
 vi.mock('./identity', () => ({
   claimedSeatAmong: async () => null,

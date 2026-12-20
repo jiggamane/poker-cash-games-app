@@ -272,7 +272,11 @@ export default function NewNight() {
    * row on the player sheet; this says so before the night starts rather than
    * after it ends.
    */
-  const me = club.members.find((m) => m.standing === 'admin');
+  /* B154: in a group another account hosts, "you" is this account's own seat
+     there, as the server says — the roster's admin row is the host's. */
+  const me = club.hostedElsewhere
+    ? club.members.find((m) => m.id === club.mySeatId)
+    : club.members.find((m) => m.standing === 'admin');
 
   /*
    * THE PRIMARY SAYS HOW MANY ARE SEATED — O1c-2, cut 10 September, and it
@@ -320,6 +324,11 @@ export default function NewNight() {
         // The club's roster is where a non-playing collector gets their name.
         nameOfCollector: (id) => club.members.find((m) => m.id === id)?.name,
         ...(me === undefined ? {} : { meId: me.id }),
+        // B154: a game opened in a group another account hosts goes into
+        // that host's book — never one of this account's own (B140).
+        ...(club.hostedElsewhere && club.bookId !== null
+          ? { inBook: { id: club.bookId, groupName: club.name } }
+          : {}),
       });
       // What the night actually ran with becomes the next night's suggestion,
       // and only that — the club's own setting is untouched.
