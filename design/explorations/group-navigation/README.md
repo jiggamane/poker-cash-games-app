@@ -26,6 +26,8 @@ to the owner).
 which takes that part further and changes two things: each right is one
 control with three positions, and a person can only be given more.
 
+**Phone 15 is superseded** by `../next-game/` (the same day).
+
 ## What the draft decides
 
 - **Everything about a group is behind Home's *The group*:** fifteen things
