@@ -6979,3 +6979,675 @@ begin
           now());
 end;
 $$;
+
+-- ===== 0035_live_nights_for_the_table.sql =============================================
+
+-- =============================================================================
+-- 0035 — a night being played is read by the table, not by the whole group
+-- =============================================================================
+--
+-- Owner, 13 December: "live watching should be available only to those in
+-- play (or game admins)".
+--
+-- Until now every member of a book read every night in it, live ones included
+-- (`*_member_read`, 0007). A settled night stays that way: it is the group's
+-- history, and a member's stats are read from it. A night NOT YET SETTLED —
+-- live or being counted — is read only by:
+--
+--   * the host of the book,
+--   * whoever is recording it (`session.writer_user_id`, 0016/0020),
+--   * either side of a hand-off of it (`night_pass`, 0020), or whoever took it
+--     with a code (`night_handover`, 0016) — the game admins,
+--   * a member in play at it: their claimed seat is seated there
+--     (`session_seat`), or named on one of its entries (`ledger_entry`).
+--
+-- The rule is one function, `can_see_night`, and each member policy on a
+-- night's tables becomes that function: one definition, so the six tables
+-- cannot disagree about who is at the table. Security definer, like
+-- `is_book_member` beside it, so it reads `session_seat` and `player` without
+-- their own policies — which would ask this function again.
+--
+-- What it does not touch: writing (`can_write_session`), the host's own read
+-- policies, `night_role` and `night_pass_read` (who records it, no money), and
+-- the book's roster and rules, which are the group's.
+-- =============================================================================
+
+create or replace function public.can_see_night(target_session_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select auth.uid() is not null and exists (
+    select 1
+      from session s
+     where s.id = target_session_id
+       and (
+         is_book_host(s.book_id)
+         or s.writer_user_id = auth.uid()
+         or (s.status = 'settled' and is_book_member(s.book_id))
+         or exists (
+           select 1
+             from session_seat ss
+             join player p on p.id = ss.player_id
+            where ss.session_id = s.id
+              and p.claimed_by_user_id = auth.uid()
+         )
+         -- In play by the money, too: a buy-in names the player even where a
+         -- seat row is missing, and nobody with money on the table is kept out.
+         or exists (
+           select 1
+             from ledger_entry le
+             join player p on p.id = le.player_id
+            where le.session_id = s.id
+              and p.claimed_by_user_id = auth.uid()
+         )
+         or exists (
+           select 1
+             from night_pass np
+            where np.session_id = s.id
+              and (np.from_user = auth.uid() or np.to_user = auth.uid())
+         )
+         -- And by 0016's codes, which some nights moved by before 0020.
+         or exists (
+           select 1
+             from night_handover h
+            where h.session_id = s.id
+              and h.redeemed_by = auth.uid()
+         )
+       )
+  );
+$$;
+
+revoke all on function public.can_see_night(uuid) from public, anon;
+grant execute on function public.can_see_night(uuid) to authenticated;
+
+drop policy if exists session_member_read on public.session;
+create policy session_member_read on public.session
+  for select to authenticated using (can_see_night(id));
+
+drop policy if exists session_seat_member_read on public.session_seat;
+create policy session_seat_member_read on public.session_seat
+  for select to authenticated using (can_see_night(session_id));
+
+drop policy if exists ledger_entry_member_read on public.ledger_entry;
+create policy ledger_entry_member_read on public.ledger_entry
+  for select to authenticated using (can_see_night(session_id));
+
+drop policy if exists final_count_member_read on public.final_count;
+create policy final_count_member_read on public.final_count
+  for select to authenticated using (can_see_night(session_id));
+
+drop policy if exists settlement_member_read on public.settlement;
+create policy settlement_member_read on public.settlement
+  for select to authenticated using (can_see_night(session_id));
+
+drop policy if exists transfer_payment_member_read on public.transfer_payment;
+create policy transfer_payment_member_read on public.transfer_payment
+  for select to authenticated using (can_see_night(session_id));
+
+-- ===== 0036_four_character_invites.sql =============================================
+
+-- =============================================================================
+-- 0036 — an invite code is four characters
+-- =============================================================================
+--
+-- Owner, 13 December: "change the inv code format to 4 symbols". A seat's
+-- invite was ten characters from 0007's alphabet of thirty — no I, L, O, U, 0
+-- or 1 — and is now four from the same thirty: 810,000 codes.
+--
+-- WHAT THAT COSTS, written down because it is the whole trade. Ten characters
+-- could not be guessed; four can be, given time. Every refusal is already padded
+-- to 150 ms (`pad_refusal`, 0009) and says nothing about why, and a group has a
+-- handful of unclaimed codes at once, each dying in thirty days. What is not
+-- here is a cap on attempts per account — the next thing to add if a group ever
+-- has many codes out.
+--
+-- ONLY THE SEAT'S INVITE. `new_invite_code()` also makes 0016's night codes and
+-- 0022's promo codes; those stay ten. A code already issued keeps working at
+-- whatever length it was made: `redeem_player_invite` matches what is stored.
+--
+-- A code is unique across every invite ever made (`player_invite_code_key`), so
+-- at four characters a fresh one can collide with an old one: it is drawn again.
+-- =============================================================================
+
+create or replace function public.new_seat_code()
+returns text
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  alphabet constant text := '23456789ABCDEFGHJKMNPQRSTVWXYZ';
+  bytes    bytea;
+  out      text;
+  i        int;
+  tries    int := 0;
+begin
+  loop
+    bytes := gen_random_bytes(4);
+    out := '';
+    for i in 0..3 loop
+      out := out || substr(alphabet, (get_byte(bytes, i) % length(alphabet)) + 1, 1);
+    end loop;
+    exit when not exists (select 1 from player_invite where code = out);
+    tries := tries + 1;
+    if tries > 50 then
+      raise exception 'No free invite code — try again.';
+    end if;
+  end loop;
+  return out;
+end;
+$$;
+
+revoke all on function public.new_seat_code() from public, anon, authenticated;
+
+create or replace function public.create_player_invite(target_player_id uuid)
+returns text
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  target_book uuid;
+  already     uuid;
+  code        text;
+begin
+  select p.book_id into target_book from player p where p.id = target_player_id;
+  if target_book is null then
+    raise exception 'No such player.';
+  end if;
+
+  if not is_book_host(target_book) then
+    raise exception 'Only the host can invite somebody to their book.';
+  end if;
+
+  select p.claimed_by_user_id into already from player p where p.id = target_player_id;
+  if already is not null then
+    raise exception 'That player has already been claimed.';
+  end if;
+
+  update player_invite
+     set revoked_at = now()
+   where player_id = target_player_id
+     and claimed_at is null
+     and revoked_at is null;
+
+  -- Drawn until free, and drawn again if another invite took it in between.
+  loop
+    code := new_seat_code();
+    begin
+      insert into player_invite (book_id, player_id, code, created_by)
+      values (target_book, target_player_id, code, auth.uid());
+      exit;
+    exception
+      when unique_violation then
+        null;
+    end;
+  end loop;
+
+  return code;
+end;
+$$;
+
+-- ===== 0037_four_tries.sql =============================================
+
+-- =============================================================================
+-- Four tries at a code (owner, 13 December: "lets limit the number of code
+-- entry attempts to 4")
+-- =============================================================================
+-- 0036 made a seat's code four characters: 30^4 is 810,000 codes, with a
+-- handful live at any time. Four characters are read down a phone in one
+-- breath, and they are also few enough to guess at given an unlimited oracle.
+-- preview_player_invite was that oracle, callable by anybody, without limit.
+--
+-- So:
+--
+--   1. CHECKING A CODE NEEDS A SESSION. The app signs in anonymously first, as
+--      redeem always did, so every check belongs to somebody and can be
+--      counted. Anonymous sign-ins are rate-limited per address by Supabase
+--      Auth, which is what stops a guesser minting a fresh somebody per guess.
+--   2. FOUR WRONG CODES IN A ROW LOCK CHECKING FOR AN HOUR. A code that
+--      matches clears the count. The lock is a fact about the CALLER and says
+--      nothing about any code, so naming it breaks none of 0009's rules.
+--   3. A CLAIM SPENDS ONLY A CODE THE CALLER HAS JUST CHECKED (see redeem).
+--
+-- What a miss is stays 0009's: unknown, spent, revoked and expired are one
+-- answer, padded to one duration, and each counts as one try.
+--
+-- The count lives in a table, not a log line, because preview's miss path
+-- returns zero rows rather than raising — so the row it writes survives.
+-- =============================================================================
+
+create table if not exists invite_tries (
+  user_id      uuid primary key references auth.users (id) on delete cascade,
+  misses       int  not null default 0,
+  locked_until timestamptz,
+  passed_code  text,
+  passed_at    timestamptz
+);
+
+-- Read and written only by the functions below.
+alter table invite_tries enable row level security;
+revoke all on invite_tries from public, anon, authenticated;
+
+create or replace function invite_try_limit() returns int
+language sql immutable as $$ select 4 $$;
+
+create or replace function invite_lock_length() returns interval
+language sql immutable as $$ select interval '1 hour' $$;
+
+-- How long a checked code stays claimable by the person who checked it.
+create or replace function invite_pass_life() returns interval
+language sql immutable as $$ select interval '1 hour' $$;
+
+-- When the caller may check again, or null if they may now.
+create or replace function invite_locked_until(who uuid) returns timestamptz
+language sql stable security definer set search_path = public as $$
+  select t.locked_until from invite_tries t
+   where t.user_id = who and t.locked_until > now();
+$$;
+
+revoke execute on function invite_locked_until(uuid) from public, anon, authenticated;
+
+-- The caller's own count, for the screen: tries left, and the lock if any.
+create or replace function my_invite_tries()
+returns table (tries_left int, locked_until timestamptz)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select case
+           when t.locked_until > now() then 0
+           when t.locked_until is not null then invite_try_limit()  -- the hour is up
+           else greatest(invite_try_limit() - coalesce(t.misses, 0), 0)
+         end,
+         case when t.locked_until > now() then t.locked_until end
+    from (select auth.uid() as uid) me
+    left join invite_tries t on t.user_id = me.uid
+   where me.uid is not null;
+$$;
+
+revoke execute on function my_invite_tries() from public, anon;
+grant  execute on function my_invite_tries() to authenticated;
+
+create or replace function preview_player_invite(code text)
+returns table (player_name text, group_name text, host_name text)
+language plpgsql
+volatile
+security definer
+set search_path = public
+as $$
+declare
+  caller  uuid := auth.uid();
+  started timestamptz := clock_timestamp();
+  hit     boolean := false;
+  tries   int;
+begin
+  if caller is null then
+    raise exception 'Sign in first — a code is checked for somebody.';
+  end if;
+
+  if invite_locked_until(caller) is not null then
+    raise exception 'Too many codes tried.';
+  end if;
+
+  for player_name, group_name, host_name in
+    select p.display_name,
+           b.group_name,
+           name_in_book(b.id, b.host_user_id)
+    from player_invite i
+    join player p on p.id = i.player_id
+    join book b on b.id = i.book_id
+    where upper(trim(i.code)) = upper(trim(preview_player_invite.code))
+      and i.claimed_at is null
+      and i.revoked_at is null
+      and i.expires_at > now()
+  loop
+    hit := true;
+    return next;
+  end loop;
+
+  if hit then
+    insert into invite_tries as t (user_id, misses, locked_until, passed_code, passed_at)
+    values (caller, 0, null, upper(trim(preview_player_invite.code)), now())
+    on conflict (user_id) do update
+       set misses = 0, locked_until = null,
+           passed_code = excluded.passed_code, passed_at = excluded.passed_at;
+  else
+    -- A lock whose hour is up starts the count again from nothing.
+    insert into invite_tries as t (user_id, misses)
+    values (caller, 1)
+    on conflict (user_id) do update
+       set misses = case when t.locked_until is not null then 1 else t.misses + 1 end,
+           locked_until = null
+    returning t.misses into tries;
+
+    if tries >= invite_try_limit() then
+      update invite_tries set locked_until = now() + invite_lock_length()
+       where user_id = caller;
+    end if;
+
+    raise log 'preview_player_invite miss %: user=%', tries, caller;
+    perform pad_refusal(started);
+  end if;
+end;
+$$;
+
+revoke execute on function preview_player_invite(text) from public, anon;
+grant  execute on function preview_player_invite(text) to authenticated;
+
+create or replace function redeem_player_invite(code text)
+returns uuid
+language plpgsql
+volatile
+security definer
+set search_path = public
+as $$
+declare
+  claimant  uuid := auth.uid();
+  started   timestamptz := clock_timestamp();
+  invite    player_invite;
+  found_any player_invite;
+  mine      uuid;
+  cause     text;
+begin
+  if claimant is null then
+    raise exception 'Sign in first — a claim has to belong to somebody.';
+  end if;
+
+  -- 0037: four tries. A locked caller is told so before the code is read.
+  if invite_locked_until(claimant) is not null then
+    raise exception 'Too many codes tried.';
+  end if;
+
+  -- 0037: a claim spends a code this caller has just CHECKED. Without this,
+  -- redeem is a second oracle the try counter never sees: its refusal raises,
+  -- the raise rolls back any miss it recorded, and a guess that lands takes
+  -- somebody's seat. With it, a code that was not previewed is refused before
+  -- it is looked at — the same message, the same padding, nothing learned.
+  if not exists (select 1 from invite_tries t
+                  where t.user_id = claimant
+                    and t.passed_code = upper(trim(redeem_player_invite.code))
+                    and t.passed_at > now() - invite_pass_life()) then
+    raise log 'redeem_player_invite refused (not checked first): user=%', claimant;
+    perform pad_refusal(started);
+    raise exception 'This invite cannot be used.';
+  end if;
+
+  -- The live one. Every clause that can fail is here, so a code that misses on
+  -- ANY of them lands on the same branch below.
+  select * into invite
+  from player_invite i
+  where upper(trim(i.code)) = upper(trim(redeem_player_invite.code))
+    and i.claimed_at is null
+    and i.revoked_at is null
+    and i.expires_at > now()
+  -- 0032: held until this transaction ends. A second phone tapping the same
+  -- code now waits here, then finds it spent.
+  for update;
+
+  if invite.id is null then
+    -- Work out WHICH of the four it was, for the server log only. Doing this
+    -- lookup on every refusal is also what makes the refusals cost the same:
+    -- unknown and revoked now run the same queries in the same order, and the
+    -- padding below covers what is left.
+    select * into found_any
+    from player_invite i
+    where upper(trim(i.code)) = upper(trim(redeem_player_invite.code));
+
+    cause := case
+      when found_any.id is null            then 'unknown'
+      when found_any.claimed_at is not null then 'already spent'
+      when found_any.revoked_at is not null then 'revoked'
+      else                                       'expired'
+    end;
+
+    raise log 'redeem_player_invite refused (%): user=%', cause, claimant;
+    perform pad_refusal(started);
+    raise exception 'This invite cannot be used.';
+  end if;
+
+  -- Somebody else may have been bound to this row in the meantime. Same
+  -- message, same padding: from outside it is indistinguishable from a spent
+  -- code, which is very nearly what it is.
+  perform 1 from player p where p.id = invite.player_id and p.claimed_by_user_id is not null for update;
+  if found then
+    raise log 'redeem_player_invite refused (seat taken): user=%', claimant;
+    perform pad_refusal(started);
+    raise exception 'This invite cannot be used.';
+  end if;
+
+  -- One person holds at most one seat in a book. Claiming a second would make
+  -- "my nights" ambiguous in the one place it must not be.
+  select p.id into mine
+  from player p
+  where p.book_id = invite.book_id
+    and p.claimed_by_user_id = claimant;
+
+  if mine is not null then
+    raise exception 'You already have a place in this book.';
+  end if;
+
+  -- 0032: only an empty seat is taken. With the lock above this cannot miss,
+  -- and if it ever does the claim fails rather than moving somebody.
+  update player
+     set claimed_by_user_id = claimant
+   where id = invite.player_id
+     and claimed_by_user_id is null;
+  if not found then
+    perform pad_refusal(started);
+    raise exception 'This invite cannot be used.';
+  end if;
+
+  update player_invite
+     set claimed_at = now(), claimed_by = claimant
+   where id = invite.id;
+
+  return invite.player_id;
+end;
+$$;
+
+revoke execute on function redeem_player_invite(text) from public, anon;
+grant  execute on function redeem_player_invite(text) to authenticated;
+
+-- ===== 0038_can_open_games.sql =============================================
+
+-- =============================================================================
+-- Can open games — the host lets a member start a game on their own (B154)
+-- =============================================================================
+-- Owner, 20 December: "once we mark 'can open games' for someone for a given
+-- club this should mean they can act on their own to start a game."
+--
+-- Until now a game in a book could be OPENED only by the book's host
+-- (`session_host_insert`); anybody else recorded one only by being passed it
+-- (0020). That stays the default. This adds one fact per seat:
+--
+--   player.can_open_games   set by the HOST alone. A claimed seat with it on,
+--                           still on the roster, may open a game in the book.
+--
+-- What opening means for them is exactly what being passed a game means:
+-- the session is born with the opener as its writer, so every rule that
+-- already lets a passed recorder seat guests, append entries, count, settle
+-- and close (`can_write_session`, `holds_live_night`) holds for them with no
+-- change. The host reads the night as any host does (`is_book_host`), and the
+-- membership gate on opening (0021's `session_open_spends_host_night`) is
+-- asked of the opener, since it already asks `auth.uid()`.
+--
+-- What it does NOT do: make anybody a host. The book, its roster, its rules
+-- and who may open games stay the host's to change.
+-- =============================================================================
+
+alter table player add column if not exists can_open_games boolean not null default false;
+
+comment on column player.can_open_games is
+  'The host lets this person open a game in the book on their own (0038). Only the book''s host may change it; it means anything only on a claimed seat still on the roster.';
+
+-- `player` is read through column grants since 0007; a new column is not in them.
+grant select (can_open_games) on player to authenticated;
+
+-- Only the host changes it. A recorder may update and insert roster rows for
+-- the night they hold (`player_writer_update`, `player_writer_insert`), and
+-- without this could give themselves the right, or anybody else.
+create or replace function can_open_games_is_the_hosts()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if auth.uid() is null or current_setting('role') not in ('anon', 'authenticated') then
+    return new;
+  end if;
+  if (tg_op = 'INSERT' and new.can_open_games)
+     or (tg_op = 'UPDATE' and new.can_open_games is distinct from old.can_open_games) then
+    if not is_book_host(new.book_id) then
+      raise exception 'can_open_games: only the group''s host decides who can open games.';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists player_can_open_games on player;
+create trigger player_can_open_games
+  before insert or update on player
+  for each row execute function can_open_games_is_the_hosts();
+
+-- Whether the caller may open a game in this book.
+create or replace function may_open_in_book(target_book_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select auth.uid() is not null and (
+    is_book_host(target_book_id)
+    or exists (
+      select 1 from player p
+       where p.book_id = target_book_id
+         and p.claimed_by_user_id = auth.uid()
+         and p.can_open_games
+         and p.removed_at is null
+    )
+  );
+$$;
+
+grant execute on function may_open_in_book(uuid) to authenticated;
+
+drop policy if exists session_host_insert on session;
+drop policy if exists session_opener_insert on session;
+create policy session_opener_insert on session
+  for insert to authenticated
+  with check (may_open_in_book(book_id));
+
+-- And the row they just made is theirs to read. The app inserts with ON
+-- CONFLICT DO NOTHING, which holds the new row to the SELECT policies too, and
+-- every other one asks about the session by id — which, mid-insert, it is not
+-- yet. The host's passes on `is_book_host(book_id)`; this is the recorder's.
+-- It shows nobody anything `can_see_night` does not already show them.
+drop policy if exists session_writer_read on session;
+create policy session_writer_read on session
+  for select to authenticated
+  using (writer_user_id = auth.uid());
+
+-- A game opened by somebody who is not the host is born with them as its
+-- writer. Named to fire before `session_writer_guard` (triggers of one timing
+-- run in name order), which is taught below to let exactly this through.
+create or replace function session_opener_writes()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if auth.uid() is null or current_setting('role') not in ('anon', 'authenticated') then
+    return new;
+  end if;
+  if not is_book_host(new.book_id) and may_open_in_book(new.book_id) then
+    new.writer_user_id := auth.uid();
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists session_opener_is_writer on session;
+create trigger session_opener_is_writer
+  before insert on session
+  for each row execute function session_opener_writes();
+
+-- SECURITY DEFINER now, as it asks who the caller is (`auth.uid()`) and
+-- whether they may open here; it changes nothing it did not change before.
+create or replace function session_writer_moves_only_by_handover()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if coalesce(current_setting('poker.handover', true), '') = 'on' then
+    return new;
+  end if;
+
+  if tg_op = 'INSERT' and new.writer_user_id is not null then
+    -- 0038: the one writer a night may be born with — the member the host
+    -- lets open games, opening one. `session_opener_writes` set it.
+    if new.writer_user_id = auth.uid()
+       and not is_book_host(new.book_id)
+       and may_open_in_book(new.book_id) then
+      return new;
+    end if;
+    raise exception 'A night opens with its host as the writer. It is passed with a code.';
+  end if;
+
+  if tg_op = 'UPDATE' and new.writer_user_id is distinct from old.writer_user_id then
+    raise exception 'The writer of a night changes only by a handover code or the host taking it back.';
+  end if;
+
+  return new;
+end;
+$$;
+
+-- ===== 0039_night_rules.sql =============================================
+
+-- =============================================================================
+-- 0039 — the rules a night is being played under travel with the night (B155)
+-- =============================================================================
+-- APPLIED TO THE LIVE PROJECT 20 December 2026, before any build that reads or
+-- writes the column: the pull names it in its select, and a project without it
+-- would refuse every pull.
+-- It is in that project's migration history as `0038_night_rules`: it was
+-- applied an hour before `0038_can_open_games.sql` reached `main` from another
+-- session and took the number. Same statement, one column.
+--
+-- 15 December: Andro opened a night and passed it to Vahicka. Vahicka's phone
+-- read the night off the server, as a phone taking a night must — and the
+-- server held no rules for it. `money_rule` is the BOOK's standing list, and
+-- the two rules every group starts with never reached it (their ids are not
+-- uuids, so the phone does not queue them); an exemption and a hand-typed share
+-- have no column there by design (0013). Until a night closed, the only copy of
+-- the rules it was being played under was on the phone that opened it.
+--
+-- So the passed night was recorded and closed under no rules at all: no food,
+-- no piggy bank, ₾0 off the table. docs/incident-2026-12-15-passed-night.md.
+--
+-- `session.rules` is the night's own list while it is being played — the same
+-- JSON the close later freezes as `settlement.rules_snapshot`, exemptions and
+-- hand-typed shares included. Written by whoever records the night, when it
+-- opens and whenever a rule changes; read by a phone taking or watching it.
+-- Once the night is settled the settlement's snapshot is the authority and
+-- this column is history.
+--
+-- Nothing else moves. The existing policies already say who may write a
+-- session row (its host, and whoever it was passed to) and who may read one.
+-- =============================================================================
+
+alter table session
+  add column rules jsonb
+  constraint session_rules_is_a_list check (rules is null or jsonb_typeof(rules) = 'array');
+
+comment on column session.rules is
+  'The money rules this night is being played under, as the phone recording it holds them (B155). Null on a night opened before 0039. A settled night''s rules are settlement.rules_snapshot.';

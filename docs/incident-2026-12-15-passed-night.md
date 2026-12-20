@@ -110,3 +110,24 @@ transaction the settlement row was replaced again with him taken out of those
 two lists (rules, transfers, total and verification copied unchanged) and his
 `player` row deleted. `closeOf` over the snapshot without him gives the same
 seven transfers and ₾3,400; verification ok. Kaklebi now has one Nika.
+
+## 20 December — why a phone still showed no deductions, and what closes it
+
+Owner, 20 Dec: 15 December opens with the scores and no deductions. Both halves
+of this note's "still open" were the cause, and both are bugs now:
+
+- **B155, why the night closed with no rules at all.** A live night's rules
+  never reached the server (`money_rule` is empty on the live project: the two
+  standing rules have non-uuid ids and are never queued; exemptions have no
+  column). The phone a night is passed to reads its rules off the server and
+  found none. `0039_night_rules.sql` — `session.rules`, applied to the live
+  project 20 Dec — carries the night's own list from open to close.
+- **B156, why the corrected settlement never reached his phone.** A phone that
+  pulled the night between 10:50 and 15:34 UTC on the 18th froze the rule-less
+  answer and never asked again. The pull now holds every settled night's
+  figures against the server's and takes the server's copy where they differ.
+
+The server was read again on 20 Dec and is right: ₾3,400 off the table, the
+seven transfers above. Nothing was written to this night. A phone shows it once
+it runs a build with the B156 fix and has pulled (on open, or Settings → Fetch
+my nights).

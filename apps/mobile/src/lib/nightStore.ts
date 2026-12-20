@@ -47,6 +47,7 @@ import { backupOf, nightsFrom, type BookBackup, type HeldNight } from './bookBac
 import { timingOf } from './seatClock';
 import { sampleSessionId } from './queueable';
 import { holdOf, setHold, type Hold } from './hold';
+import { sameAnswer, type ServerAnswer } from './settledElsewhere';
 import {
   CURRENT_NIGHT,
   FIRST_TABLE,
@@ -1872,6 +1873,15 @@ async function writeRules(rules: MoneyRule[]): Promise<void> {
   emit();
 
   await queueRuleChanges(sessionId, groupName, before, ordered);
+
+  /*
+   * AND THE NIGHT'S OWN COPY — B155, `0039_night_rules.sql`. `money_rule` is
+   * the book's list and takes neither a rule whose id is not a uuid (the two
+   * every group starts with) nor an exemption nor a hand-typed share. Until
+   * this line, a rule changed mid-game existed on this phone alone until the
+   * close, and a phone the night was passed to played on without it.
+   */
+  await queueTonight();
 }
 
 /** What changed between two lists of rules, as operations. */
@@ -2249,6 +2259,35 @@ export interface ImportedNight {
    * recorded with and are not touched.
    */
   meId?: PlayerId | null;
+  /**
+   * Whose rules `rules` are — B155. `night`: this night's own, off its
+   * settlement or its session row. `book`: the server holds none for the night
+   * and these are the group's standing list, which on a night opened by a build
+   * before 0039 may well be empty. Absent reads as the night's own, which is
+   * what a backup and a restore carry.
+   */
+  rulesFrom?: 'night' | 'book';
+  /** The server's own settled figures for this night — B156, `settledElsewhere.ts`. */
+  serverAnswer?: ServerAnswer;
+}
+
+/**
+ * What a night read off the server settles at.
+ *
+ * Recomputed rather than carried down the wire, and that is safe for one reason
+ * only: settlement is a pure, versioned function of these rows, so the same
+ * inputs give the same result on any device. The rules are the night's own
+ * snapshot, not what the group uses today. Throws what `settle()` throws.
+ */
+function settledFrom(n: ImportedNight): SettlementResult {
+  return settle({
+    players: n.players.map((p) => ({ id: p.id, name: p.name, atTable: p.atTable })),
+    entries: n.entries,
+    finalCounts: new Map(n.counts.map((c) => [c.playerId, c.amount as Money])),
+    rules: n.rules,
+    ...(n.roundingMode == null ? {} : { roundingMode: n.roundingMode }),
+    ...(n.acknowledgement ? { acknowledgedDiscrepancy: n.acknowledgement } : {}),
+  });
 }
 
 /** Whether somebody was at a night: a seat of their own, or money of their own. */
@@ -2376,14 +2415,7 @@ export async function importNights(nights: readonly ImportedNight[]): Promise<nu
      */
     if (n.status === 'settled') {
       try {
-        const result = settle({
-          players: n.players.map((p) => ({ id: p.id, name: p.name, atTable: p.atTable })),
-          entries: n.entries,
-          finalCounts: new Map(n.counts.map((c) => [c.playerId, c.amount as Money])),
-          rules: n.rules,
-          ...(n.roundingMode == null ? {} : { roundingMode: n.roundingMode }),
-          ...(n.acknowledgement ? { acknowledgedDiscrepancy: n.acknowledgement } : {}),
-        });
+        const result = settledFrom(n);
         await db.runAsync(
           `INSERT INTO night_settlement (session_id, computed_at, payload) VALUES (?, ?, ?)
              ON CONFLICT (session_id) DO NOTHING`,
@@ -2429,10 +2461,25 @@ export async function replaceNight(
 ): Promise<void> {
   const db = await getDb();
   const showing = night?.sessionId ?? null;
-  const before = await db.getFirstAsync<{ me_id: string | null }>(
-    `SELECT me_id FROM night WHERE session_id = ?`,
+  const before = await db.getFirstAsync<{ me_id: string | null; rules_json: string | null }>(
+    `SELECT me_id, rules_json FROM night WHERE session_id = ?`,
     n.sessionId,
   );
+
+  /*
+   * THE RULES THIS PHONE HELD FOR THE NIGHT OUTLIVE A SERVER THAT HAS NONE —
+   * B155. Where the server carries the night's own rules (its settlement, or
+   * `session.rules` since 0039) they are the answer, exactly as every other
+   * row here is. Where it does not — a night opened or passed by a build from
+   * before 0039 — what came down is the book's standing list, which is not
+   * about this night and is usually empty, and replacing the phone's rules with
+   * it is how a host who took a night back would have closed it with no
+   * deductions. The phone that opened the night is then the only place its
+   * rules exist, and they stay.
+   */
+  const held = n.rulesFrom === 'book' ? (safeJson(before?.rules_json ?? '') as MoneyRule[] | null) : null;
+  const incoming: ImportedNight =
+    Array.isArray(held) && held.length > 0 ? { ...n, rules: held, rulesFrom: 'night' } : n;
 
   /*
    * NOTHING QUEUED IS THROWN AWAY — 0017. Whatever this phone still had for the
@@ -2460,7 +2507,7 @@ export async function replaceNight(
   await setHold(n.sessionId, hold, { id: bookId, groupName: n.groupName });
   /* Whoever this phone said it was at this night, it still is — a host's own
      seat is known to the phone that recorded it and to nothing on the server. */
-  await importNights([{ ...n, meId: before?.me_id ?? n.meId ?? null }]);
+  await importNights([{ ...incoming, meId: before?.me_id ?? n.meId ?? null }]);
 
   if (hold === 'here') {
     const highest = n.entries.reduce((max, e) => Math.max(max, e.seq), 0);
@@ -2513,6 +2560,67 @@ export async function takeServerCopy(n: ImportedNight): Promise<void> {
   await importNights([n]);
   if (showing !== null && showing !== n.sessionId) await openNightById(showing);
   await refreshOpenGames();
+}
+
+/**
+ * REPLACE this phone's SETTLED copy of a night with the server's, where the
+ * server's settlement is no longer the one this phone froze — B156.
+ *
+ * The third exception to "a pull never overwrites", and the narrowest. Every
+ * one of these has to hold, or the night is left exactly as it is:
+ *
+ *   · settled there AND settled here — an unsettled copy is `checkHolds`' and
+ *     `takeServerCopy`'s business, not this;
+ *   · the server's stored figures differ from this phone's (`sameAnswer`) —
+ *     answer against answer, so nothing is restated by a newer engine;
+ *   · nothing is queued for the night — a phone still sending its own close is
+ *     the authority until that lands;
+ *   · the server's own rows reproduce the server's own figures here — or
+ *     replacing would change the copy without making it agree, on every pull.
+ *
+ * Who "you" are at the night, and whether it is held, are this phone's and
+ * stay: `night_hold` is not touched, and the seat is the server's claim where
+ * it has one and the old copy's where it does not.
+ *
+ * Returns how many were replaced.
+ */
+export async function takeChangedSettlements(nights: readonly ImportedNight[]): Promise<number> {
+  const db = await getDb();
+  let taken = 0;
+
+  for (const n of nights) {
+    if (n.status !== 'settled' || n.serverAnswer === undefined) continue;
+
+    const row = await db.getFirstAsync<NightRow>(
+      `SELECT * FROM night WHERE session_id = ? AND status = 'settled' AND seed_version IS NULL`,
+      n.sessionId,
+    );
+    if (row === null) continue;
+
+    let here: SettlementResult;
+    try {
+      here = settlementOf(await readNight(row));
+    } catch {
+      continue;
+    }
+    if (sameAnswer(here, n.serverAnswer)) continue;
+    if ((await outbox.countFor(n.sessionId)) > 0) continue;
+
+    try {
+      if (!sameAnswer(settledFrom(n), n.serverAnswer)) continue;
+    } catch {
+      continue;
+    }
+
+    const showing = night?.sessionId ?? null;
+    await forgetNight(n.sessionId);
+    await importNights([{ ...n, meId: n.meId ?? row.me_id ?? null }]);
+    if (showing !== null) await openNightById(showing);
+    taken += 1;
+  }
+
+  if (taken > 0) await refreshOpenGames();
+  return taken;
 }
 
 /**
@@ -2702,6 +2810,9 @@ async function queueTonight(): Promise<void> {
     status: night.status,
     tableName: night.tableName,
     roundingMode: night.roundingMode ?? null,
+    // B155: the whole list, every time — this op replaces the one before it in
+    // the queue, so a patch without the rules would un-say them.
+    rules: night.rules,
   });
 }
 

@@ -29,7 +29,7 @@ export const READS = {
    * `table_name` is the only thing telling two nights of one group apart.
    */
   session:
-    'id, started_at, ended_at, status, stakes, default_buyin, rounding_mode, table_name',
+    'id, started_at, ended_at, status, stakes, default_buyin, rounding_mode, table_name, rules',
   /**
    * A name and the terms they are on the roster under — `claimed_by_user_id` is
    * deliberately absent. A member reading the roster has no business knowing
