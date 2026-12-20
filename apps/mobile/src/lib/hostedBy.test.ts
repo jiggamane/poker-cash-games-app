@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hostLine, mayStartHere, offersStart, readsAsHost, type HostFacts } from './hostedBy';
+import { hostLine, mayStartHere, offersStart, readsAsAdmin, readsAsHost, type HostFacts } from './hostedBy';
 
 /**
  * B134 — a claimed member's phone offered *Start a session* in the host's
@@ -110,5 +110,26 @@ describe('a member the host lets open games — B154', () => {
   it('unmarked, is offered none and O1 will not open', () => {
     expect(mayStartHere(vahickasKaklebi)).toBe(false);
     expect(offersStart(vahickasKaklebi, false)).toBe(false);
+  });
+});
+
+describe('a settled night\'s hand-off does not answer for the group — B157', () => {
+  const ownersKaklebi: HostFacts = {
+    hostedElsewhere: false,
+    hostName: null,
+    bookId: 'book-kaklebi',
+    members: [{ id: 'p-andro', name: 'Andro', standing: 'admin' }],
+  };
+  it('the host runs his group with a passed night settled on screen', () => {
+    expect(readsAsAdmin(ownersKaklebi, { hold: 'away', status: 'settled', meId: 'p-andro' })).toBe(true);
+  });
+  it('a night passed away and still being played is read-only here', () => {
+    expect(readsAsAdmin(ownersKaklebi, { hold: 'away', status: 'open', meId: 'p-andro' })).toBe(false);
+  });
+  it('a night passed here and being played is recorded here, whoever hosts', () => {
+    expect(readsAsAdmin(vahickasKaklebi, { hold: 'here', status: 'counting', meId: 'p-vahicka' })).toBe(true);
+  });
+  it('and once settled, a member is a member again', () => {
+    expect(readsAsAdmin(vahickasKaklebi, { hold: 'here', status: 'settled', meId: 'p-vahicka' })).toBe(false);
   });
 });
