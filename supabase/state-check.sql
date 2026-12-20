@@ -213,6 +213,11 @@ probe as (
     (exists (select 1 from p where proname = 'my_invite_tries')
      and not has_function_privilege('anon', 'preview_player_invite(text)', 'execute')) as m37,
 
+    -- 0038 night rules: an unsettled night carries the rules it is played under
+    exists (select 1 from information_schema.columns
+             where table_schema = 'public' and table_name = 'session'
+               and column_name = 'rules') as m38,
+
     -- not a migration, but the app is broken without them
     (select count(*) from information_schema.tables
       where table_schema = 'public'
@@ -274,6 +279,7 @@ select v.n,
     (35, '0035 live nights for the table (owner, 13 December)', x.m35, 'run supabase/migrations/0035_live_nights_for_the_table.sql'),
     (36, '0036 four-character invites (owner, 13 December)', x.m36, 'run supabase/migrations/0036_four_character_invites.sql'),
     (37, '0037 four tries at a code (owner, 13 December)', x.m37, 'run supabase/migrations/0037_four_tries.sql'),
+    (38, '0038 a night carries its rules (B154, 20 December)', x.m38, 'run supabase/migrations/0038_night_rules.sql'),
     (90, 'all fourteen tables present',                  x.tables_ok,     'a migration above is missing — fix those first'),
     (91, 'row-level security on every public table',  x.rls_ok,        'STOP. Some table is readable by anyone. Do not put real money in this project until it is fixed.'),
     (92, 'JWT hook executable by supabase_auth_admin', x.hook_grant_ok, 'run supabase/migrations/0005_watcher_access.sql'),

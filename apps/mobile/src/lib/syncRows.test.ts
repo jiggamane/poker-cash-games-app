@@ -436,6 +436,55 @@ describe('the session patch', () => {
   });
 });
 
+/**
+ * B154 — a night carries its rules. On 15 December a night was passed and the
+ * phone that took it found none on the server: the two standing rules have ids
+ * that are not uuids and never reach `money_rule`, and an exemption has no
+ * column there. `session.rules` (0038) is the night's own list.
+ */
+describe('a night carries its rules', () => {
+  const rules = [
+    {
+      id: 'kitty',
+      name: 'Group piggy bank',
+      active: true,
+      amountKind: 'percent',
+      amount: 10,
+      basis: 'gross',
+      charge: 'winners_only',
+      destination: 'kitty',
+      split: 'evenly',
+      collectorPlayerId: HOST,
+      sortOrder: 2,
+      exemptPlayerIds: [PETR],
+    },
+  ] as never;
+
+  it('on the row it opens with, exemption and all', () => {
+    const w = sessionRow(
+      {
+        groupName: 'g',
+        session: { id: SESSION, startedAt: '2026-12-15T14:14:03Z', defaultBuyIn: 500, seatCount: 5, rules },
+      },
+      BOOK,
+    );
+    expect(w.row.rules).toEqual(rules);
+  });
+
+  it('and whenever they change', () => {
+    expect(sessionPatch({ sessionId: SESSION, rules }).patch).toEqual({ rules });
+  });
+
+  it('an operation queued before 0038 does not say the night has none', () => {
+    const w = sessionRow(
+      { groupName: 'g', session: { id: SESSION, startedAt: 'x', defaultBuyIn: 500, seatCount: 5 } },
+      BOOK,
+    );
+    expect(w.row).not.toHaveProperty('rules');
+    expect(sessionPatch({ sessionId: SESSION, status: 'open' }).patch).not.toHaveProperty('rules');
+  });
+});
+
 describe("the roster's standing answers", () => {
   const p = playerTermsPatch({ playerId: PETR, paysKitty: false, removedAt: null });
 

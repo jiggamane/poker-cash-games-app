@@ -7,7 +7,8 @@ import type {
   RulePeriod,
 } from '@poker-club/core';
 import { isSupabaseConfigured, supabase } from './supabase';
-import { importNights, type ImportedNight } from './nightStore';
+import { importNights, takeChangedSettlements, type ImportedNight } from './nightStore';
+import { serverAnswerOf } from './settledElsewhere';
 import { importRoster, setClubHost } from './clubStore';
 import { claimedSeatAmong, syncSeatsFromServer } from './identity';
 import { READS } from './pullReads';
@@ -188,7 +189,12 @@ async function pullBook(
   );
 
   // B133: the book's ids for a person this phone holds under its own, swapped home.
-  return { nights: await importNights(await toLocalIds(nights)), players: roster.added };
+  const local = await toLocalIds(nights);
+  const added = await importNights(local);
+  // B155: a settled night this phone already held, whose settlement the server
+  // has since replaced. Never a reason to fail the pull that found it.
+  await takeChangedSettlements(local).catch(() => 0);
+  return { nights: added, players: roster.added };
 }
 
 /** Everything read for a book, which one night is cut out of. */
@@ -220,8 +226,19 @@ function toImported(s: SessionRow, r: BookRows): ImportedNight {
   // The night's OWN rules where they exist. A settled night carries the
   // snapshot it was settled with, and using today's rules instead would
   // restate a night the group has already been paid out on.
+  //
+  // THEN THE RULES THE NIGHT IS BEING PLAYED UNDER — B154, 0038. A night not
+  // yet settled has no snapshot, and until `session.rules` existed this fell
+  // straight through to the book's list, which on the live project is empty:
+  // the two standing rules never reach `money_rule`. A phone taking a night
+  // over read no rules at all and closed it with no deductions (15 December).
+  //
+  // The book's list is last, and `rulesFrom` says so: it is not this night's
+  // answer, and `replaceNight` will not let it overwrite one the phone holds.
   const snapshot = settlement?.rules_snapshot;
-  const rules = Array.isArray(snapshot) ? (snapshot as MoneyRule[]) : r.currentRules.map(toRule);
+  const own = Array.isArray(snapshot) ? snapshot : Array.isArray(s.rules) ? s.rules : null;
+  const rules = own === null ? r.currentRules.map(toRule) : (own as MoneyRule[]);
+  const serverAnswer = settlement === undefined ? undefined : serverAnswerOf(settlement);
 
   return {
     sessionId: s.id,
@@ -232,6 +249,8 @@ function toImported(s: SessionRow, r: BookRows): ImportedNight {
     stakes: s.stakes,
     defaultBuyIn: s.default_buyin,
     rules,
+    rulesFrom: own === null ? 'book' : 'night',
+    ...(serverAnswer === undefined ? {} : { serverAnswer }),
     /*
      * The settlement's own inputs are the authority on a settled night: the
      * session row is written once, when the night opens, and a host who
@@ -499,6 +518,8 @@ interface SessionRow {
   default_buyin: number;
   rounding_mode: RoundingMode | null;
   table_name: string | null;
+  /** The night's own rules while it is being played — 0038. Null before it. */
+  rules?: unknown;
 }
 
 interface EntryRow {
@@ -541,6 +562,10 @@ interface SettlementRow {
   rules_snapshot: unknown;
   /** The `NightSnapshot` the figures came from — it carries the rounding rule. */
   inputs_snapshot: unknown;
+  /** The settlement's own figures, which `settledElsewhere` holds the phone's against. */
+  total_off_table?: unknown;
+  computed_transfers?: unknown;
+  final_transfers?: unknown;
   discrepancy_amount: number;
   discrepancy_confirmed_by: string | null;
   discrepancy_confirmed_at: string | null;

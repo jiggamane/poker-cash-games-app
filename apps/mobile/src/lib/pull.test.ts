@@ -24,7 +24,7 @@ describe('what the pull reads', () => {
 
   it('takes everything a night is opened with, how it ended, and which table it was', () => {
     expect(READS.session).toBe(
-      'id, started_at, ended_at, status, stakes, default_buyin, rounding_mode, table_name',
+      'id, started_at, ended_at, status, stakes, default_buyin, rounding_mode, table_name, rules',
     );
   });
 

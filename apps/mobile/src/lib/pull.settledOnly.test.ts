@@ -16,6 +16,7 @@ vi.mock('./nightStore', () => ({
     imported.push(...nights);
     return nights.length;
   },
+  takeChangedSettlements: async () => 0,
 }));
 vi.mock('./clubStore', () => ({
   importRoster: async () => ({ clubId: 'club', added: 0 }),
@@ -30,7 +31,12 @@ const TABLES: Record<string, unknown[]> = {
   book: [{ id: 'book', group_name: 'Kaklebi' }],
   session: [
     { id: 'played-last-week', status: 'settled', started_at: '2026-12-12T13:00:00Z' },
-    { id: 'being-played-now', status: 'live', started_at: '2026-12-19T19:00:00Z' },
+    {
+      id: 'being-played-now',
+      status: 'live',
+      started_at: '2026-12-19T19:00:00Z',
+      rules: [{ id: 'kitty', name: 'Group piggy bank', exemptPlayerIds: ['nika'] }],
+    },
     { id: 'being-counted-now', status: 'counting', started_at: '2026-12-19T18:00:00Z' },
   ],
 };
@@ -72,5 +78,30 @@ describe('the automatic pull', () => {
       'being-played-now',
       'played-last-week',
     ]);
+  });
+});
+
+/**
+ * B154 — the night of 15 December was passed with no rules on the server, and
+ * the phone that took it closed it with no deductions. `money_rule` is empty in
+ * this fixture, exactly as it is on the live project.
+ */
+describe('the rules a night comes down with', () => {
+  it('an unsettled night is read under its own rules', async () => {
+    const { pullBooks } = await import('./pull');
+    await pullBooks();
+    const live = imported.find((n) => n.sessionId === 'being-played-now')!;
+    expect(live.rules).toEqual([
+      { id: 'kitty', name: 'Group piggy bank', exemptPlayerIds: ['nika'] },
+    ]);
+    expect(live.rulesFrom).toBe('night');
+  });
+
+  it('and one the server holds no rules for says they are only the book\'s', async () => {
+    const { pullBooks } = await import('./pull');
+    await pullBooks();
+    const counting = imported.find((n) => n.sessionId === 'being-counted-now')!;
+    expect(counting.rules).toEqual([]);
+    expect(counting.rulesFrom).toBe('book');
   });
 });
