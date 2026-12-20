@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { hostLine, mayStartHere, offersStart, readsAsAdmin, readsAsHost, type HostFacts } from './hostedBy';
+import {
+  hostLine,
+  mayStartHere,
+  offersStart,
+  readsAsAdmin,
+  readsAsHost,
+  standingIsEditable,
+  type HostFacts,
+} from './hostedBy';
 
 /**
  * B134 — a claimed member's phone offered *Start a session* in the host's
@@ -131,5 +139,19 @@ describe('a settled night\'s hand-off does not answer for the group — B157', (
   });
   it('and once settled, a member is a member again', () => {
     expect(readsAsAdmin(vahickasKaklebi, { hold: 'here', status: 'settled', meId: 'p-vahicka' })).toBe(false);
+  });
+});
+
+describe('Standing on GR5 — B158', () => {
+  it('is read-only on a group the server holds, whoever the row is', () => {
+    const kaklebi = { bookId: 'book-kaklebi' };
+    expect(standingIsEditable(kaklebi, { standing: 'member' })).toBe(false);
+    expect(standingIsEditable(kaklebi, { standing: 'name_only' })).toBe(false);
+    expect(standingIsEditable(kaklebi, { standing: 'admin' })).toBe(false);
+  });
+  it('can be said on a group that has never met the server, but not of the row that already is', () => {
+    const local = { bookId: null };
+    expect(standingIsEditable(local, { standing: 'member' })).toBe(true);
+    expect(standingIsEditable(local, { standing: 'admin' })).toBe(false);
   });
 });

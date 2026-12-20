@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { standingIsEditable } from '../src/lib/hostedBy';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, StyleSheet, Switch, View } from 'react-native';
 import { Text, TextInput } from '../src/components/Text';
@@ -40,6 +41,8 @@ export default function MemberSheet() {
 
   const [name, setName] = useState(member?.name ?? '');
   const [busy, setBusy] = useState(false);
+  /* B158: the first tap on *this is me* only says what the second will do. */
+  const [armed, setArmed] = useState(false);
   const [refusal, setRefusal] = useState<string | null>(null);
 
   if (club === null || member === undefined) {
@@ -156,16 +159,34 @@ export default function MemberSheet() {
          * whose admin already exists. "This is me" is therefore mine and wants
          * review — the row itself and its three values are the drawn ones.
          */}
-        {member.standing === 'admin' ? (
+        {/*
+         * B158 · STANDING ON A GROUP THE SERVER HOLDS IS READ-ONLY. Who holds
+         * this phone is the account's claimed seat there (`my_seats`, B126),
+         * and who may run games is *Can open games* — so a tap here could
+         * only make this phone disagree with the server. On 20 December one
+         * did: the owner tapped Vahicka's row, read it as sharing admin, and
+         * found himself a member until he tapped his own row back.
+         *
+         * A group that has never met the server still needs the control — it
+         * is the only way such a phone knows which name is its owner's — and
+         * there it now asks twice: the first tap says what it will do.
+         * ⚠ COPY NOT DRAWN for that second line; listed in `docs/screens.md`.
+         */}
+        {!standingIsEditable(club, member) ? (
           <View style={[styles.row, { borderBottomColor: t.hairline }]}>
             <Text style={[styles.rowLabel, { color: t.text }]}>Standing</Text>
-            <Text style={[styles.rowValue, { color: t.muted }]}>Admin · this is you</Text>
+            <Text style={[styles.rowValue, { color: t.muted }]}>
+              {standingWord(member.standing)}
+              {club.bookId === null ? ' · this is you' : ''}
+            </Text>
           </View>
         ) : (
           <Pressable
             accessibilityRole="button"
             disabled={busy}
             onPress={() => {
+              if (!armed) return setArmed(true);
+              setArmed(false);
               setBusy(true);
               void makeAdmin(club.id, member.id).finally(() => setBusy(false));
             }}
@@ -175,8 +196,10 @@ export default function MemberSheet() {
             ]}
           >
             <Text style={[styles.rowLabel, { color: t.text }]}>Standing</Text>
-            <Text style={[styles.rowValue, { color: t.muted }]}>
-              {member.standing === 'member' ? 'Member' : 'Name only'} · this is me
+            <Text style={[styles.rowValue, { color: armed ? t.amber : t.muted }]}>
+              {armed
+                ? `Tap again: ${member.name} is you on this phone`
+                : `${standingWord(member.standing)} · this is me`}
             </Text>
           </Pressable>
         )}
@@ -293,3 +316,8 @@ const styles = StyleSheet.create({
 
   note: { ...type.footnote, marginTop: 16, marginHorizontal: space.page },
 });
+
+/** The drawn values of GR5's Standing row. */
+function standingWord(standing: 'admin' | 'member' | 'name_only'): string {
+  return standing === 'admin' ? 'Admin' : standing === 'member' ? 'Member' : 'Name only';
+}
