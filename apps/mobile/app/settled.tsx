@@ -10,7 +10,7 @@ import {
   type SettledMode,
   type StoredVerification,
 } from '@poker-club/core';
-import { Card } from '../src/components/Card';
+import { Card, SectionLabel } from '../src/components/Card';
 import { RoundingBar } from '../src/components/RoundingBar';
 import { TermBar } from '../src/components/TermBar';
 import { Screen } from '../src/components/Screen';
@@ -27,7 +27,8 @@ import { nightSpan } from '../src/lib/elapsed';
 import { endedRowLabel, endedRowValue } from '../src/lib/endTime';
 import { setSessionView, useSessionView } from '../src/lib/sessionViewStore';
 import { settlementOf, standingsOf, useNight } from '../src/lib/nightStore';
-import { PAYMENTS_HIDDEN } from '../src/lib/hidden';
+import { GAME_END_V3, PAYMENTS_HIDDEN } from '../src/lib/hidden';
+import { formatToFit } from '../src/lib/money';
 
 /**
  * THE PAST SESSION — `design/handoff-session-views/`, frames `10a`–`10d`, cut
@@ -240,6 +241,16 @@ export default function NightResults() {
         style={[styles.stack, menuOpen && { opacity: MENU_DIM }]}
         pointerEvents={menuOpen ? 'box-only' : 'auto'}
       >
+        {GAME_END_V3 && !onTable && balance !== null && (
+          /*
+           * THE TOTAL IN PLAY — every buy-in of the night together (owner, 20
+           * December, option B on the game-end board: a label like THE BILL's,
+           * without the buy-in count). `balanceCheck().boughtIn`, the figure
+           * Count up's `Balanced $39,000 in play` and the CHIPS block read. Not
+           * on On table, whose CHIPS block already states it.
+           */
+          <SectionLabel text="In play" right={formatToFit(balance.boughtIn, ROW_FITS)} quiet />
+        )}
         {/* ONE LIFTED CARD with the rows straight inside it: the night pass
             reads the block below as the next sibling of the rows' parent and
             counts it against the eight-row budget. */}

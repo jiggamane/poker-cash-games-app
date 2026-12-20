@@ -528,7 +528,7 @@ ${pcol('A · Deductions', 'fix', 'tA-06', 'A row: In play · $39,000 | 44 buy-in
 ${pcol('A · Settled', 'fix', 'tA-08', 'The same row, with Rounding and Ended', 'The record’s facts card: in play, the step, the end. Costs the list nothing — the eight-row budget is unchanged. On table already has the figure in CHIPS, so the row would be on the two Final views only.')}
 ${sep}
 ${pcol('B · Deductions', 'fix', 'tB-06', 'A label: IN PLAY · 44 BUY-INS | $39,000', 'A SectionLabel heading the screen, as THE BILL and the rule labels. The first thing read.')}
-${pcol('B · Settled', 'gap', 'tB-08', 'The label above the list', '<b>Prominent, but it costs a row:</b> the settled list’s eight-player budget (ui-journeys) has no slack, and a label above it leaves room for seven.')}
+${pcol('B · Settled', 'fix', 'tB-08', 'The label above the list', '<b>Chosen, 20 December, without the buy-in count:</b> IN PLAY · $39,000. Built; the settled list’s eight-player budget (ui-journeys) still holds — the earlier warning was measured with the chips-out mark on this row, which is not here.')}
 </div>`)];
 
 /* What each piece is, and where the app already draws it. */

@@ -7,6 +7,7 @@ import {
   manualChargeOf,
   money,
   reconcile,
+  balanceCheck,
   resolveLedger,
   resultFormula,
   settle,
@@ -192,6 +193,8 @@ export default function Deductions() {
   const shown = rulesShown(night.rules, deductions);
   /* v3: the scores are shown once anything comes off; until then the note says nothing does. */
   const anything = deductions.some((d) => d.total > 0);
+  /* The night's buy-ins together — see the label at the top of the screen. */
+  const inPlay = balanceCheck(resolveLedger(night.entries), night.finalCounts, []).boughtIn;
   const billIn = deductions.some((d) => d.destination === 'bill' && d.total > 0);
 
   /* "$120 back to Marek, $50 to Lena · $126 to the piggy bank" — where the money
@@ -326,6 +329,16 @@ export default function Deductions() {
       {/* v3 (`GAME_END_V3`): with nothing coming off, the scores would be the
           standings Count up already showed, so the screen opens on its own
           existing sentence instead, above the bill and the two ways to add. */}
+      {GAME_END_V3 && (
+        /*
+         * THE TOTAL IN PLAY — every buy-in of the night together (owner, 20
+         * December, option B on the game-end board: a label like THE BILL's,
+         * without the buy-in count). `balanceCheck().boughtIn`, the figure
+         * Count up's `Balanced $39,000 in play` and the CHIPS block read. Not
+         * on On table, whose CHIPS block already states it.
+         */
+        <SectionLabel text="In play" right={formatMoney(inPlay)} quiet />
+      )}
       {GAME_END_V3 && !anything && (
         <Text style={[styles.note, { color: t.muted }]}>Nothing comes off tonight</Text>
       )}

@@ -3925,6 +3925,16 @@ board's "Proposed v3"). One switch in `src/lib/hidden.ts`; false puts the
   empty line still says "worked out at settle-up"), G4 above, G5–G7 (B151).
   **Not yet seen on a phone.**
 
+### The total in play (owner, 20 December)
+
+Option B on the board's *The total in play* artboard, without the buy-in count
+("they don't make much sense"): a `SectionLabel` **IN PLAY** with
+`balanceCheck().boughtIn` at its right — the figure Count up's *Balanced … in
+play* and the CHIPS block read — heading Deductions and the settled night's two
+Final views, and `/watch` through `NightResult`. Not on On table, whose CHIPS
+block states it. Behind `GAME_END_V3`. The settled list's eight-row budget in
+`ui-journeys.mjs` still passes with it. **Not yet seen on a phone.**
+
 ## GR5 · *Can open games* (B154, 20 December)
 
 COPY NOT DRAWN. The row's label is the owner's own words ("can open games"),
