@@ -30,8 +30,9 @@ to the owner).
 - **Both sides of hosting** (6 to 8): the member's Start card, the admin's
   card saying a night was opened, and the member who has the right and no host
   night left.
-- **Limited to their own nights** (10, 11): a missed night is a dated row with
-  nothing on it; a running night they are not seated in is one line.
+- **Limited to their own nights** (10, 11): a night they cannot read does not
+  exist for them (owner, 20 December). No dated row, no count, no card for a
+  running night they are not seated in.
 - **A member reads the page too** (3), and *Who can do what* (4) is the same
   sheet for everyone.
 - **Hand over** (14, 15) needs a plan and is held; **taking a dark group over**
@@ -39,7 +40,6 @@ to the owner).
 
 ## Open
 
-- A missed night as a dated row, or left out.
 - Leaderboards for someone limited to their own nights.
 - Whether the old admin keeps hosting after handing over.
 - *Take this night*, the admin taking a night a member opened: no sheet drawn.

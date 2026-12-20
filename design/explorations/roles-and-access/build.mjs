@@ -90,7 +90,6 @@ const cellOf = (v) => (v === 1 ? '<span class="c">●</span>' : v === 0 ? '<span
 const matrix = `<div class="ra-m"><span></span>${['You', 'Can host', 'In the app', 'Name only'].map((h) => `<span class="h">${h}</span>`).join('')}${MATRIX.map(([l, ...vs]) => `<span class="l">${l}</span>${vs.map(cellOf).join('')}`).join('')}</div>`;
 
 const night = (date, players, amount, tone) => row({ name: date, meta: players, amount, tone });
-const blind = (date) => row({ name: date, meta: 'You didn’t play', dim: true });
 
 /* ── the phones ───────────────────────────────────────────────────────── */
 const SCREENS = [
@@ -158,17 +157,17 @@ const SCREENS = [
         note('Everyone always reads the nights they played.'),
       ], bar: bar('Save') }) },
   { id: 'read-sessions', sec: 'read', name: '10 · Sessions, for someone limited to their own', nav: 'push',
-    note: 'Tomáš played four of six. The two he missed are rows with a date and nothing else: no players, no figures, and they do not open. The other choice is to leave them out; a dated row was drawn because a gap in the list reads as the app losing a night.',
+    note: 'Tomáš played four of six, and four is all there is. The two nights he missed are not rows, not dates and not a count: nothing on his phone says they happened. Owner, 20 December: don’t show him nights he has no access to.',
     html: push({ title: 'Sessions', sub: GROUP, body: [card([
-      night('Fri 20 Nov', '7 players', '−$900', 'red'), night('Fri 13 Nov', '6 players', '+$1,280', 'win'), night('Fri 6 Nov', '6 players', '−$600', 'red'),
-      blind('Fri 30 Oct'), night('Fri 23 Oct', '6 players', '−$400', 'red'), blind('Fri 16 Oct'),
+      night('Fri 20 Nov', '7 players', '−$900', 'red'), night('Fri 13 Nov', '6 players', '+$1,280', 'win'), night('Fri 6 Nov', '6 players', '−$600', 'red'), night('Fri 23 Oct', '6 players', '−$400', 'red'),
     ])] }) },
   { id: 'read-live', sec: 'read', name: '11 · A night is on and they are not in it', nav: 'push',
-    note: 'The same person on a Thursday he skipped. The group says a night is running and that he is not seated, with no pot, no names and nothing to open. If he turns up and is seated, the card becomes the live one and he sees the whole night from its start.',
+    note: 'The same person on a Thursday he skipped. The group looks as it does on any other day: no card, no line, no pill. The counts are his own, so Sessions says 4 nights where the admin’s says 6. If he turns up and is seated, the live card appears and he sees the whole night from its start.',
     html: push({ title: 'The group', sub: `${GROUP} · Andro runs it`, body: [
-      card2('A night is on', 'You’re not seated tonight', ''),
       label('Play', { quiet: true }),
-      card([row({ lead: ico('clock', 20), name: 'Sessions', meta: '4 nights you played' }), row({ lead: ico('bars', 20), name: 'Leaderboards', meta: 'From the nights you played' })]),
+      card([row({ lead: ico('clock', 20), name: 'Sessions', meta: '4 nights · last 20 Nov' }), row({ lead: ico('bars', 20), name: 'Leaderboards', meta: 'Over 4 nights' })]),
+      label('People', { quiet: true }),
+      card([row({ lead: ico('people', 20), name: 'Players', meta: '8 players' }), row({ lead: ico('pass', 20), name: 'Roles and access', meta: 'Andro runs it · Lena can host' })]),
     ] }) },
 
   /* one person, and handing on */
@@ -219,7 +218,7 @@ const SCREENS = [
 const SECTIONS = [
   ['page', 'The page', 'One admin and two rights. Each right is a row that reads as a sentence and opens one sheet.'],
   ['host', 'Hosting without the admin', 'Setting it, and the three phones it changes: the member who can, the admin who is told, the member who can but has no night left.'],
-  ['read', 'Reading nights they didn’t play', 'Setting it, and what somebody limited to their own nights sees in the three places a night shows.'],
+  ['read', 'Reading nights they didn’t play', 'Setting it, and what somebody limited to their own nights sees: their own nights and nothing about the rest.'],
   ['person', 'One person, and handing the group on', 'The same rights from a player’s sheet, and the two ways a group gets a new admin.'],
 ];
 const DECIDED = [
@@ -229,12 +228,12 @@ const DECIDED = [
   ['No plan is named', 'Needs a plan, host night used until a date. The admin sees a person’s plan on the pass sheet and nowhere else, as decided on 26 September.'],
   ['Hosts read everything', 'Whoever may run the group’s nights has to be able to read them. Shown as a locked tick, not a rule in a note.'],
   ['The admin is told, and can take the night', 'A card on The group and on Home. Taking a right away does not end a night that is running.'],
+  ['A night they cannot read does not exist for them', 'Owner, 20 December. No dated row, no count, no card for a running night they are not seated in. Every count on their phone is over their own nights.'],
   ['A member sees the page too', 'Who runs it, who can host, and their own line. No switches.'],
   ['Handing over needs a plan and is held', 'Two steps of one sheet. The step before the hold says what moves and what stays.'],
 ];
 const OPEN = [
-  ['A missed night: a dated row, or nothing', 'Drawn as a dated row with no figures on Sessions. Leaving it out is the other choice.'],
-  ['Leaderboards for someone limited to their own', 'Drawn as a line only: from the nights you played. Whether it is that or hidden was left open on 6 December; a total over nights they cannot open would give those nights away.'],
+    ['Leaderboards for someone limited to their own', 'Drawn as a line only, counted over the nights they played. The table itself is not drawn: every figure on it has to come from those nights alone, or the totals give the others away.'],
   ['Does Andro keep hosting after handing over', 'Drawn as a switch on the confirm step, on. It could simply be Lena’s to give afterwards.'],
   ['Take this night', 'The admin taking a night a member opened is a new act with no sheet drawn. It should be the pass sheet’s confirm, and the member’s phone reads Watching · passed to Andro.'],
   ['When a host adds a name at the table', 'Allowed on Who can do what. Whether that name then needs the admin’s nod is not drawn.'],
