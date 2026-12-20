@@ -18,7 +18,7 @@ import { useElapsed } from '../src/lib/elapsed';
 import { useOnline } from '../src/lib/online';
 import { useNotice } from '../src/lib/handover';
 import { canTakeGame, membershipOf } from '../src/lib/membership';
-import { hostLine, offersStart, readsAsHost } from '../src/lib/hostedBy';
+import { hostLine, offersStart, readsAsAdmin } from '../src/lib/hostedBy';
 import { useMemberships } from '../src/lib/membershipStore';
 import { PassCard } from '../src/components/PassCard';
 import { toggleTheme } from '../src/lib/themeStore';
@@ -98,7 +98,8 @@ export default function ClubHome() {
   /* B134: the server's word on whose group this is outranks the roster, which
      on a claimed member's phone says nothing true about it (`hostedBy.ts`). A
      night passed to this phone is still this phone's to run. */
-  const host = night?.hold === 'here' || readsAsHost(club, meId);
+  /* B157: a passed night answers only while it is being played. */
+  const host = readsAsAdmin(club, night);
 
   /*
    * ONE CARD PER GAME. A club can have two tables going at once, so this is a

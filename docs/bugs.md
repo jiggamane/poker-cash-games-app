@@ -231,6 +231,24 @@ Locked by   syncRows.test.ts "a night carries its rules", pull.test.ts "an
             supabase/test/25_night_rules.sql
 ```
 
+### B157 — the host cannot open a row of his own Players list after passing a night
+
+```
+Screen      GR4 Players (and every screen `useIsAdmin` gates; Home's host read)
+Seen        20 Dec, the owner on build 16: "I can't tap in Vahicka in players
+            list". Every row read-only, the member band shown.
+Actual      useIsAdmin() returned false whenever the night on screen was held
+            `away` — passed to another phone — whatever its status. The owner's
+            phone last showed 15 December, passed to Vahicka and settled since,
+            so the hand-off of a finished night decided who runs the group.
+            Home read `hold === 'here'` the same way (B152's shape).
+Expected    a passed night answers only while it is being played; after that
+            the server's word on who hosts the group decides (B153).
+Fix         `readsAsAdmin` in hostedBy.ts, used by useIsAdmin and Home.
+Locked by   hostedBy.test.ts "a settled night's hand-off does not answer for
+            the group".
+```
+
 ### B156 — a phone keeps the settlement it pulled after the server's has been replaced
 
 ```

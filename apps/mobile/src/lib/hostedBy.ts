@@ -55,6 +55,28 @@ export function readsAsHost(club: HostFacts | null, meId: string | undefined): b
 }
 
 /**
+ * Whether the reader runs the group's screens — `useIsAdmin`, as a pure rule.
+ *
+ * B157. A night passed to another phone (`away`) makes this phone read-only on
+ * that night, and a night passed HERE makes it the recorder — but only while
+ * the night is being played. On 20 December the owner could not open a single
+ * row of his own Players list: the night his phone last showed was 15
+ * December's, passed to Vahicka and long settled, and `away` was answering for
+ * the whole group. A settled night writes nothing, so its hand-off says
+ * nothing about who runs the group; the server's answer does (`readsAsHost`).
+ */
+export function readsAsAdmin(
+  club: HostFacts | null,
+  night: { hold?: 'away' | 'here'; status: string; meId?: string } | null,
+): boolean {
+  if (night !== null && night.status !== 'settled') {
+    if (night.hold === 'away') return false;
+    if (night.hold === 'here') return true;
+  }
+  return readsAsHost(club, night?.meId);
+}
+
+/**
  * Home's eyebrow: `Your group`, or `Hosted by …` (the boards `home` and
  * `home-member`). The server's name for the host first — on a member's phone
  * the roster's admin is the member's own seeded seat, not the host.

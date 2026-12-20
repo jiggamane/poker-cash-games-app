@@ -1,6 +1,6 @@
 import { useClub } from './clubStore';
 import { useNight } from './nightStore';
-import { readsAsHost } from './hostedBy';
+import { readsAsAdmin } from './hostedBy';
 
 /**
  * Whether the phone reading this screen runs the group.
@@ -26,16 +26,14 @@ export function useIsAdmin(): boolean {
   const night = useNight();
 
   /*
-   * A NIGHT PASSED TO ANOTHER PHONE is read here, whoever this phone is. The
+   * A NIGHT PASSED TO ANOTHER PHONE is read here, whoever this phone is, and
+   * the phone it was passed to records it — while it is being played. The
    * store refuses the write anyway (`NightIsAwayError`); this is what removes
-   * the control rather than letting it throw. See `hold.ts`.
+   * the control rather than letting it throw. See `hold.ts`, and B157 for why
+   * a settled night's hand-off no longer answers for the group.
+   *
+   * And a group another account hosts is not this phone's to run, whatever
+   * its roster says — B134, `hostedBy.ts`.
    */
-  if (night?.hold === 'away') return false;
-  /* And the phone it was passed to records it, whatever the club's roster says
-     about who the admin is. */
-  if (night?.hold === 'here') return true;
-
-  /* And a group another account hosts is not this phone's to run, whatever
-     its roster says — B134, `hostedBy.ts`. */
-  return readsAsHost(club, night?.meId);
+  return readsAsAdmin(club, night);
 }
