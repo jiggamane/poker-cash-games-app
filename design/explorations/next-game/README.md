@@ -18,6 +18,8 @@ to the owner).
 
 ## What the draft decides
 
+- **One game at a time** (owner, 20 December): a group has a next game or it
+  has none. No list of dates, no calendar.
 - **The question is a card on Home with the answers on it** (5, 6): In, Maybe,
   Can't. One tap, changeable until the table opens.
 - **Setting a game is offered, not typed** (1): the group's usual nights, time
@@ -36,7 +38,6 @@ to the owner).
 
 ## Open
 
-- One game at a time, or a calendar.
 - Whether a place belongs in the app at all.
 - A reminder that reaches only those with no answer needs notifications.
 - The link in the message: the app's links open nothing without the app today.
