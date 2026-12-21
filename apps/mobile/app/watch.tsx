@@ -467,8 +467,10 @@ const verb = (t: string): string =>
 const clock = (iso: string): string =>
   new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 
+/* SHORT, as `/settled` writes it, since the view control joined the title row
+   (21 December): `Wednesday 30 Sept` beside it wrapped on a narrow phone. */
 const nightDate = (iso: string): string =>
-  new Date(iso).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' });
+  new Date(iso).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
 
 function elapsed(startedAt: string, endedAt: string | null): string {
   const end = endedAt === null ? Date.now() : new Date(endedAt).getTime();

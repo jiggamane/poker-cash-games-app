@@ -1,6 +1,6 @@
 import type { Money } from '@poker-club/core';
 import { Text } from './Text';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { T } from '../design/scale';
 import { useTheme } from '../design/useTheme';
 import { formatToFit } from '../lib/money';
@@ -20,12 +20,24 @@ import { formatToFit } from '../lib/money';
  */
 export function InPlayMeta({ lead, amount }: { lead?: string; amount: Money }) {
   const t = useTheme();
-  return (
-    <Text style={[styles.meta, { color: t.onTopMuted }]} numberOfLines={1}>
-      {lead === undefined ? '' : `${lead} · `}
+  const total = (
+    <Text style={[styles.total, { color: t.onTopMuted }]} numberOfLines={1}>
+      {lead === undefined ? '' : ' · '}
       <Text style={[styles.figure, { color: t.onTop }]}>{formatToFit(amount, FITS)}</Text>
       {' in play'}
     </Text>
+  );
+  if (lead === undefined) return total;
+  /* TWO TEXTS IN A ROW, SO IT IS THE LEAD THAT GIVES. As one string the line
+     cut its own end, and the end is the money: `/watch` read `settled ·
+     $5,000 in p…` at 393 points on the first build. */
+  return (
+    <View style={styles.row}>
+      <Text style={[styles.lead, { color: t.onTopMuted }]} numberOfLines={1}>
+        {lead}
+      </Text>
+      {total}
+    </View>
   );
 }
 
@@ -36,6 +48,8 @@ const FITS = 1_000_000;
 const styles = StyleSheet.create({
   /* The meta line's own type (`Screen`'s `T.lookMeta`), and the figure a weight
      up in the head face, as every total on these screens is drawn. */
-  meta: { ...T.lookMeta, flexShrink: 1 },
+  row: { flexDirection: 'row', alignItems: 'center', flexShrink: 1, minWidth: 0 },
+  lead: { ...T.lookMeta, flexShrink: 1 },
+  total: { ...T.lookMeta, flexShrink: 0 },
   figure: { fontFamily: 'head', fontWeight: '700' },
 });
