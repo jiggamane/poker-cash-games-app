@@ -2,9 +2,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../src/components/Text';
-import { resolveLedger, settle, type Money, type PlayerId } from '@poker-club/core';
+import { balanceCheck, resolveLedger, settle, type Money, type PlayerId } from '@poker-club/core';
 import { formatMoney } from '../src/lib/money';
 import { NightResult } from '../src/components/NightResult';
+import { InPlayMeta } from '../src/components/InPlayMeta';
+import { GAME_END_V3 } from '../src/lib/hidden';
 import { ViewControl } from '../src/components/SessionViews';
 import { Screen } from '../src/components/Screen';
 import { ToolsButton } from '../src/components/ToolsButton';
@@ -213,7 +215,18 @@ function Night({ night, me }: { night: WatchedNight; me: PlayerId | null }) {
        * ever. Once the night has ended the line is E6's: the state last.
        */
       {...(ended
-        ? { meta: metaLine(night) }
+        ? GAME_END_V3
+          ? {
+              /* AND THE TOTAL IN PLAY AFTER IT, as `/settled` has it (owner,
+                 21 December). `NightResult`'s own call, on the same ledger. */
+              metaNode: (
+                <InPlayMeta
+                  lead={metaLine(night)}
+                  amount={balanceCheck(ledger, new Map(), []).boughtIn}
+                />
+              ),
+            }
+          : { meta: metaLine(night) }
         : {
             metaNode: (
               <View style={styles.roleRow}>
@@ -233,17 +246,19 @@ function Night({ night, me }: { night: WatchedNight; me: PlayerId | null }) {
          on Tonight for every other phone (`ToolsButton`, 26 October; one icon
          since 9 November): a watcher
          is a player in the hands, and the calculator is for them most of all. */
-      metaTrailing={
-        !ended ? (
-          <ToolsButton />
-        ) : result === null ? undefined : (
+      metaTrailing={!ended ? <ToolsButton /> : undefined}
+      /* THE VIEW CONTROL IS ON THE TITLE ROW once the night has ended, exactly
+         as on `/settled` (owner, 21 December) — the meta line keeps its width
+         for the total. */
+      trailing={
+        ended && result !== null ? (
           <ViewControl
             view={view}
             open={menuOpen}
             onOpenChange={setMenuOpen}
             onPick={setSessionView}
           />
-        )
+        ) : undefined
       }
       backTo="the club"
       scroll={false}

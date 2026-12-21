@@ -25,6 +25,7 @@ import {
   rateLabel,
 } from '../src/lib/money';
 import { Card, CardRow, SectionLabel } from '../src/components/Card';
+import { InPlayMeta } from '../src/components/InPlayMeta';
 import { Icon, type IconName } from '../src/components/Icon';
 import { RoundingBar } from '../src/components/RoundingBar';
 import { Screen } from '../src/components/Screen';
@@ -256,6 +257,9 @@ export default function Deductions() {
       title="Deductions"
       backTo="Count up"
       trailing={<Step label={STEP} />}
+      /* THE TOTAL IN PLAY, on the meta line as `/settled` has it (owner, 21
+         December); it was a label over the list for a day. */
+      {...(GAME_END_V3 ? { metaNode: <InPlayMeta amount={inPlay} /> } : {})}
       /*
        * THE BAR, since the full board — and that is a reversal. In the app it
        * was an outlined button, deliberately not the filled primary, because
@@ -329,16 +333,6 @@ export default function Deductions() {
       {/* v3 (`GAME_END_V3`): with nothing coming off, the scores would be the
           standings Count up already showed, so the screen opens on its own
           existing sentence instead, above the bill and the two ways to add. */}
-      {GAME_END_V3 && (
-        /*
-         * THE TOTAL IN PLAY — every buy-in of the night together (owner, 20
-         * December, option B on the game-end board: a label like THE BILL's,
-         * without the buy-in count). `balanceCheck().boughtIn`, the figure
-         * Count up's `Balanced $39,000 in play` and the CHIPS block read. Not
-         * on On table, whose CHIPS block already states it.
-         */
-        <SectionLabel text="In play" right={formatMoney(inPlay)} quiet />
-      )}
       {GAME_END_V3 && !anything && (
         <Text style={[styles.note, { color: t.muted }]}>Nothing comes off tonight</Text>
       )}

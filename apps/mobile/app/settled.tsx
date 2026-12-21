@@ -11,6 +11,7 @@ import {
   type StoredVerification,
 } from '@poker-club/core';
 import { Card } from '../src/components/Card';
+import { InPlayMeta } from '../src/components/InPlayMeta';
 import { RoundingBar } from '../src/components/RoundingBar';
 import { TermBar } from '../src/components/TermBar';
 import { Screen } from '../src/components/Screen';
@@ -28,7 +29,6 @@ import { endedRowLabel, endedRowValue } from '../src/lib/endTime';
 import { setSessionView, useSessionView } from '../src/lib/sessionViewStore';
 import { settlementOf, standingsOf, useNight } from '../src/lib/nightStore';
 import { GAME_END_V3, PAYMENTS_HIDDEN } from '../src/lib/hidden';
-import { formatToFit } from '../src/lib/money';
 
 /**
  * THE PAST SESSION — `design/handoff-session-views/`, frames `10a`–`10d`, cut
@@ -72,7 +72,6 @@ import { formatToFit } from '../src/lib/money';
  * lives in Settings. Recorded in `docs/screens.md`.
  */
 export default function NightResults() {
-  const t = useTheme();
   const night = useNight();
   /*
    * THE VIEW IS THE READER'S, NOT THE NIGHT'S — the handoff's own rule:
@@ -164,15 +163,7 @@ export default function NightResults() {
        */
       {...(GAME_END_V3
         ? {
-            metaNode: (
-              <Text style={[styles.meta, { color: t.onTopMuted }]} numberOfLines={1}>
-                {`${metaLine(night)} · `}
-                <Text style={[styles.metaFigure, { color: t.onTop }]}>
-                  {formatToFit(balance.boughtIn, ROW_FITS)}
-                </Text>
-                {' in play'}
-              </Text>
-            ),
+            metaNode: <InPlayMeta lead={metaLine(night)} amount={balance.boughtIn} />,
           }
         : { meta: metaLine(night) })}
       /*
@@ -456,19 +447,7 @@ function metaLine(night: NonNullable<ReturnType<typeof useNight>>): string {
 const nightDate = (iso: string): string =>
   new Date(iso).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
 
-/*
- * The net at 19/700, with the name and the spend line taking the rest of the
- * row. The same threshold `NightResult`'s rows use, and for the same reason:
- * everything under seven figures is drawn in full, and a night past that gets
- * a compact figure rather than a clipped one.
- */
-const ROW_FITS = 1_000_000;
-
 const styles = StyleSheet.create({
-  /* The meta line's own type (`Screen`'s `T.lookMeta`), and the figure in it a
-     weight up in the head face, as every total on this screen is drawn. */
-  meta: { ...T.lookMeta, flexShrink: 1 },
-  metaFigure: { fontFamily: 'head', fontWeight: '700' },
   /*
    * THE FAILED-CHECK BLOCK, drawn as E5's *Out of balance* alarm is: the two
    * say the same kind of thing — this night does not add up, here is what is

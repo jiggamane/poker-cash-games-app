@@ -3950,10 +3950,15 @@ same day; they were `Final, detailed` / `Final, grouped`), on `/watch` too, sinc
 the names are one function. With the short names the date ends 39 points clear
 of the control at 320 wide; under larger text it wraps rather than collides.
 
-*Open.* `/watch` and Deductions are unchanged: both still draw the `IN PLAY`
-label, and `/watch` still has its control on the meta line, whose `3h 17m · 6
-players · settled` has no room for the total as well. **Not yet seen on a
-phone.**
+**`/watch` and Deductions the same** (owner: *"do the same on watch and
+deductions"*), through one component, `InPlayMeta`. A watched night that has
+ended reads `3h 17m · 6 players · settled · $5,000 in play` with its control on
+the title row; Deductions has no other meta words and reads `$5,000 in play`
+under its title. The `IN PLAY` label is gone from all three.
+
+*Open.* `/watch`'s line is long and is one line: where it does not fit, it is
+the total at the end that is cut. **None of the three seen on a phone; `/watch`
+not seen at all** — the browser build cannot open a watched night cold.
 
 ## GR5 · *Can open games* (B154, 20 December)
 
