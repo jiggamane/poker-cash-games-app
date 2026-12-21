@@ -52,6 +52,33 @@ const getDb = (): Promise<SQLite.SQLiteDatabase> =>
       INSERT OR IGNORE INTO outbox_counter (id, value) VALUES (1, 0);
     `);
 
+    /*
+     * WHEN EACH OPERATION WAS FIRST QUEUED — B163. The queue knew how many and
+     * never how long, so two seconds and two hours of unsent play read the same
+     * on the phone holding them. Null on anything queued by an older build,
+     * which is by definition not recent.
+     */
+    try {
+      await db.execAsync(`ALTER TABLE outbox_op ADD COLUMN queued_at TEXT;`);
+    } catch {
+      // Already there.
+    }
+
+    /*
+     * WHAT WAS NEVER QUEUED BECAUSE IT COULD NEVER BE SENT — B162. One row per
+     * operation, keyed as its queue item would have been, so the same seat
+     * refused twice is one fact and queueing it successfully later removes it.
+     */
+    await db.execAsync(`
+      CREATE TABLE IF NOT EXISTS outbox_dropped (
+        id          TEXT PRIMARY KEY NOT NULL,
+        session_id  TEXT NOT NULL,
+        kind        TEXT NOT NULL,
+        reason      TEXT NOT NULL,
+        at          TEXT NOT NULL
+      );
+    `);
+
     // Entries queued by an older build, carried over rather than dropped:
     // they are money the server has not seen yet.
     await migrateLegacyOutbox(db);
@@ -134,17 +161,20 @@ export class SqliteOutboxStore implements OutboxStore {
 
     // Re-queueing keeps its place in the line. Jumping to the back would let a
     // corrected session row overtake the entries that depend on it.
-    const existing = await db.getFirstAsync<{ op_order: number }>(
-      `SELECT op_order FROM outbox_op WHERE id = ?`,
+    const existing = await db.getFirstAsync<{ op_order: number; queued_at: string | null }>(
+      `SELECT op_order, queued_at FROM outbox_op WHERE id = ?`,
       item.id,
     );
     const order = existing?.op_order ?? (await nextOrder(db));
+    // And its age with it — B163: a count re-typed a minute ago that has been
+    // waiting since nine o'clock has been waiting since nine o'clock.
+    const queuedAt = existing === null ? new Date().toISOString() : existing.queued_at;
 
     await db.withTransactionAsync(async () => {
       await db.runAsync(
         `INSERT OR REPLACE INTO outbox_op
-           (id, session_id, op_order, kind, payload, attempts, last_error)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+           (id, session_id, op_order, kind, payload, attempts, last_error, queued_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
         item.id,
         item.sessionId,
         order,
@@ -152,7 +182,10 @@ export class SqliteOutboxStore implements OutboxStore {
         JSON.stringify(item.payload),
         item.attempts,
         item.lastError ?? null,
+        queuedAt,
       );
+      // It can be sent after all: it is no longer something that was dropped.
+      await db.runAsync(`DELETE FROM outbox_dropped WHERE id = ?`, item.id);
 
       if (item.kind === 'entry.append') {
         // Only ever moves forward, so a replayed insert cannot lower it.
@@ -291,7 +324,79 @@ export class SqliteOutboxStore implements OutboxStore {
     await db.withTransactionAsync(async () => {
       await db.runAsync(`DELETE FROM outbox_op WHERE session_id = ?`, sessionId);
       await db.runAsync(`DELETE FROM seq_high_water WHERE session_id = ?`, sessionId);
+      await db.runAsync(`DELETE FROM outbox_dropped WHERE session_id = ?`, sessionId);
     });
+  }
+
+  /**
+   * Write down an operation that was not queued because the server could never
+   * take it — B162. Never throws into the tap that caused it: a record that
+   * cannot be written must not become a buy-in that cannot be recorded.
+   */
+  async noteDropped(d: { id: string; sessionId: string; kind: string; reason: string }): Promise<void> {
+    try {
+      const db = await getDb();
+      await db.runAsync(
+        `INSERT INTO outbox_dropped (id, session_id, kind, reason, at) VALUES (?, ?, ?, ?, ?)
+         ON CONFLICT (id) DO UPDATE SET reason = excluded.reason`,
+        d.id,
+        d.sessionId,
+        d.kind,
+        d.reason,
+        new Date().toISOString(),
+      );
+    } catch {
+      // Nothing to do about it here, and the tap must still succeed.
+    }
+  }
+
+  /** The thing it was about no longer exists here, so it is not owed to anyone. */
+  async forgetDropped(id: string): Promise<void> {
+    const db = await getDb();
+    await db.runAsync(`DELETE FROM outbox_dropped WHERE id = ?`, id);
+  }
+
+  /** Everything dropped, oldest first, or one night's. */
+  async dropped(
+    sessionId?: string,
+  ): Promise<Array<{ id: string; sessionId: string; kind: string; reason: string; at: string }>> {
+    const db = await getDb();
+    const rows = await db.getAllAsync<{ id: string; session_id: string; kind: string; reason: string; at: string }>(
+      sessionId === undefined
+        ? `SELECT * FROM outbox_dropped ORDER BY at ASC`
+        : `SELECT * FROM outbox_dropped WHERE session_id = ? ORDER BY at ASC`,
+      ...(sessionId === undefined ? [] : [sessionId]),
+    );
+    return rows.map((r) => ({ id: r.id, sessionId: r.session_id, kind: r.kind, reason: r.reason, at: r.at }));
+  }
+
+  /**
+   * What one night has recorded here that the server does not have — B163.
+   * Everything queued for it, of every kind, and everything dropped; and the
+   * moment the oldest of them was made. `undated` is whether something queued
+   * by a build from before the stamp is among them.
+   */
+  async unsentFor(
+    sessionId: string,
+  ): Promise<{ waiting: number; dropped: number; oldestAt: string | null; undated: boolean }> {
+    const db = await getDb();
+    const q = await db.getFirstAsync<{ n: number; oldest: string | null; undated: number }>(
+      `SELECT COUNT(*) AS n, MIN(queued_at) AS oldest,
+              COALESCE(SUM(CASE WHEN queued_at IS NULL THEN 1 ELSE 0 END), 0) AS undated
+         FROM outbox_op WHERE session_id = ?`,
+      sessionId,
+    );
+    const d = await db.getFirstAsync<{ n: number; oldest: string | null }>(
+      `SELECT COUNT(*) AS n, MIN(at) AS oldest FROM outbox_dropped WHERE session_id = ?`,
+      sessionId,
+    );
+    const stamps = [q?.oldest ?? null, d?.oldest ?? null].filter((x): x is string => x !== null).sort();
+    return {
+      waiting: q?.n ?? 0,
+      dropped: d?.n ?? 0,
+      oldestAt: stamps[0] ?? null,
+      undated: (q?.undated ?? 0) > 0,
+    };
   }
 
   async markAttempt(id: EntryId, error: string): Promise<void> {
@@ -304,7 +409,7 @@ export class SqliteOutboxStore implements OutboxStore {
   }
 
   /** What is waiting, and why it is waiting — for the line the host reads. */
-  async status(): Promise<{ waiting: number; lastError: string | null }> {
+  async status(): Promise<{ waiting: number; lastError: string | null; dropped: number }> {
     const db = await getDb();
     const row = await db.getFirstAsync<{ n: number; last_error: string | null }>(
       `SELECT COUNT(*) AS n,
@@ -312,7 +417,8 @@ export class SqliteOutboxStore implements OutboxStore {
                 WHERE last_error IS NOT NULL ORDER BY op_order ASC LIMIT 1) AS last_error
          FROM outbox_op`,
     );
-    return { waiting: row?.n ?? 0, lastError: row?.last_error ?? null };
+    const gone = await db.getFirstAsync<{ n: number }>(`SELECT COUNT(*) AS n FROM outbox_dropped`);
+    return { waiting: row?.n ?? 0, lastError: row?.last_error ?? null, dropped: gone?.n ?? 0 };
   }
 
   async highestSeq(sessionId: string): Promise<number> {

@@ -31,6 +31,8 @@ import {
   type Standing,
 } from '../src/lib/nightStore';
 import { usePending } from '../src/lib/pending';
+import { unsentRow, useUnsent } from '../src/lib/unsent';
+import { useNow } from '../src/lib/elapsed';
 import { takeBack, useLate, useNotice, useRole, type Role } from '../src/lib/handover';
 import { useIsAdmin } from '../src/lib/whoIsReading';
 import { useClub } from '../src/lib/clubStore';
@@ -104,6 +106,10 @@ export default function Session() {
   /* N11: entries this phone has written and nobody else can see yet. Asked
      for by session so a second table's queue is not counted onto this one. */
   const pending = usePending(night?.sessionId);
+  /* B163: whether the queue for this night has STOPPED — everything it is
+     owed, and for how long. Not N11, which is the ordinary few seconds. */
+  const unsent = useUnsent(night?.sessionId);
+  const now = useNow();
   const late = useLate(night?.sessionId);
   const [drawer, setDrawer] = useState(false);
 
@@ -121,6 +127,8 @@ export default function Session() {
   const role = useRole(night?.sessionId);
   const club = useClub();
   const { who } = useSession();
+  /* Only a phone that can send has a queue that can be said to have stopped. */
+  const stalled = unsentRow(unsent, who.kind === 'person', now.getTime());
   const notice = useNotice(night?.sessionId);
   const [trouble, setTrouble] = useState<string | null>(null);
 
@@ -384,6 +392,38 @@ export default function Session() {
            * N12 · changes from another phone, waiting to be reviewed. Above the
            * dock because it is about what the dock records, and on the sheet.
            */}
+          {/*
+           * B163 · THE QUEUE HAS STOPPED. What this phone has recorded for the
+           * night and the server does not have, once the oldest of it is two
+           * minutes old. In N12's shape and N12's place, because it is the same
+           * kind of fact — something about what the dock records that the
+           * recorder has to know now — and above N12, because changes that are
+           * not leaving matter more than changes waiting to come in.
+           *
+           * `Details` opens Settings, where the account line says why: no
+           * signal, a sign-in the server stopped accepting, a refusal.
+           *
+           * ⚠ COPY NOT DRAWN — both strings are a draft, in docs/screens.md.
+           */}
+          {stalled !== null && (
+            <View style={styles.lateSlot}>
+              <Pressable
+                testID="unsent-row"
+                accessibilityRole="button"
+                accessibilityLabel={stalled.label}
+                onPress={() => router.push('/settings')}
+                style={({ pressed }) => [styles.late, { backgroundColor: t.surface, boxShadow: t.lift, opacity: pressed ? 0.6 : 1 }]}
+              >
+                <View style={[styles.countPill, { backgroundColor: t.text }]}>
+                  <Text style={[styles.countLabel, { color: t.onFill }]}>{stalled.count}</Text>
+                </View>
+                <Text style={[styles.lateLine, { color: t.text }]} numberOfLines={1}>
+                  {stalled.line}
+                </Text>
+                <Text style={[styles.review, { color: t.text }]}>Details</Text>
+              </Pressable>
+            </View>
+          )}
           {late.toReview > 0 && (
             <View style={styles.lateSlot}>
               <Pressable
