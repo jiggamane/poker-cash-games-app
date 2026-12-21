@@ -203,6 +203,60 @@ Locked by   hostedBy.test.ts (a hosted-elsewhere club reads as not host and
             supabase/test/05_member_read.sql (a member can read host_user_id)
 ```
 
+### B161 — a phone recording a game sends nothing for hours and nobody at the table is told
+
+```
+Screen      Tonight, on the phone recording the game
+Seen        15 Dec, live: Vahicka's phone took the passed game at 18:38 and
+            sent nothing until 18 Dec (B145). Every watcher read the table as
+            it stood at the pass.
+Actual      the only sign is N11's `N waiting` in the dock's hint slot: it
+            counts entries only (not seats, counts, the session row or the
+            close), it has no age — two seconds and two hours read the same —
+            and it is gone while the drawer is open. Why the queue is stuck is
+            said in Settings and nowhere else.
+Expected    a queue that has stopped moving says so on the screen the
+            recorder is looking at, with how long.
+Fix         the queue stamps each operation when it is first queued
+            (`outbox_op.queued_at`). `unsent.ts` decides: anything for this
+            night older than two minutes, on a phone that can send, draws a
+            row above the dock in N12's shape — the count, `changes not sent
+            since 20:41`, and `Details`, which opens Settings where the reason
+            is. N11's count is untouched for the ordinary few seconds.
+            ⚠ COPY NOT DRAWN: both strings are this session's draft, listed in
+            docs/screens.md for the owner.
+Locked by   unsent.test.ts; outboxStore.unsent.test.ts (the stamp survives a
+            re-queue; one night's queue is not counted onto another's)
+Open        not seen on a phone. Watchers are told nothing yet ("last heard
+            from the recorder") — the next step of the plan.
+```
+
+### B162 — the queue throws away what it cannot send, and says nothing
+
+```
+Screen      none — which is the fault
+Seen        21 Dec, reading sync.ts after B155 and B159: both were this.
+Actual      fourteen `if (!isUuid(…)) return;` lines. A seat, a count, a rule,
+            a payment or a person whose id the server cannot take is dropped
+            before it is queued: not sent, not counted, not written anywhere.
+            The rules of 12 and 15 December went this way (B159), and so does
+            every row about the seeded host seat on a night it plays in
+            (B132).
+Expected    nothing a person recorded on a real night disappears without a
+            trace. If it cannot be sent, the phone knows and says.
+Fix         one gate, `leaves()` in sync.ts. A night or a club that is itself
+            not the server's (the sample night, B56) still queues nothing, by
+            design. On a real one, an operation carrying an id the server
+            cannot take is written to `outbox_dropped` — what, for which
+            night, which id, when — and counted into B161's row and
+            `syncStatus().dropped`. Queueing the same operation successfully
+            later clears its record.
+Locked by   sync.drops.test.ts; sync.noSilentReturn.test.ts (no queue
+            function in sync.ts may return on an id check without going
+            through the gate)
+Open        Settings does not list them yet; no words are drawn for it.
+```
+
 ### B155 — a night that is passed arrives without its rules, and closes with no deductions
 
 ```
