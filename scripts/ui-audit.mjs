@@ -147,7 +147,9 @@ const PARAMS = {
    * and this pass would measure the short sheet for ever, which is B14's
    * mechanism exactly — a route in the list, a state never on screen.
    */
-  '/rule': '?kind=per_player_time',
+  // B161: a FEE, named — bare, a new rule drafts as a piggy bank, which since
+  // 21 Dec offers two kinds and so is no longer the tallest state.
+  '/rule': '?kind=per_player_time&destination=host_fee',
   '/share': '?rule=kitchen&player=seed-lena',
   // Dana is the one the seeded night has already cashed out, so this is the
   // summary card with all THREE figures on it. Bare, the route renders one

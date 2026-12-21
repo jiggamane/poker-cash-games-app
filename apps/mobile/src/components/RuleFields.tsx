@@ -184,6 +184,7 @@ export function RuleFields({
   people,
   collectors,
   spent,
+  payers,
 }: {
   rule: MoneyRule;
   onChange: (patch: Partial<MoneyRule>) => void;
@@ -198,9 +199,28 @@ export function RuleFields({
   collectors?: readonly RulePerson[];
   /** What the bill has cost so far. Zero before a night has begun. */
   spent: Money;
+  /**
+   * B161 · WHO PAYS IN — the group's piggy bank only (rev 18, GR8: "piggy bank
+   * charge, who collects, who pays in"). Each person's *Pays into the piggy
+   * bank* (GR5), shown and changed here too. Absent everywhere else.
+   */
+  payers?: {
+    members: readonly RulePerson[];
+    out: ReadonlySet<string>;
+    onToggle: (id: string) => void;
+  };
 }) {
   const t = useTheme();
   const isBill = rule.destination === 'bill';
+  /*
+   * B161: THE PIGGY BANK IS A CUT OF WINNINGS. A share of each win, or a sum
+   * the winners share — so it offers those two kinds and nothing else, and
+   * never asks who is charged (the winners) or, for a share of each win, how a
+   * total is split (there is none). The other four kinds, *Charged to* and
+   * *Split* stay for every other rule.
+   */
+  const isKitty = rule.destination === 'kitty';
+  const kinds = isKitty ? KINDS.filter((k) => k.key === 'percent' || k.key === 'fixed') : KINDS;
   const percent = rule.amountKind === 'percent';
   /**
    * The rule states what ONE person pays, so there is no total to divide: the
@@ -249,7 +269,7 @@ export function RuleFields({
             {/* Six kinds do not fit a segmented control at phone width, and
                 they are not two choices any more: they are a list. */}
             <View style={styles.chips}>
-              {KINDS.map((k) => {
+              {kinds.map((k) => {
                 const on = rule.amountKind === k.key;
                 return (
                   <Pressable
@@ -352,7 +372,8 @@ export function RuleFields({
               variant="preset"
               selected={rule.maxPerPlayer === undefined}
               onPress={() => onChange({ maxPerPlayer: undefined })}
-              style={styles.preset}
+              // B161: two words in a row of four — the widest of them.
+              style={styles.presetWide}
             />
             {[50, 100].map((v) => (
               <Button
@@ -392,6 +413,7 @@ export function RuleFields({
         </Section>
       )}
 
+      {!isKitty && (
       <Section label="Charged to">
         <Radio
           on={rule.charge === 'winners_only'}
@@ -406,8 +428,9 @@ export function RuleFields({
           onPress={() => onChange({ charge: 'everyone_flat', split: 'evenly' })}
         />
       </Section>
+      )}
 
-      {!perPerson && (
+      {!perPerson && !(isKitty && percent) && (
         <Section label="Split">
           <Segment
             options={[
@@ -511,6 +534,37 @@ export function RuleFields({
           </Text>
         </Section>
       )}
+
+      {isKitty && payers !== undefined && (
+        /* ⚠ COPY: the section label is rev 18's own words for GR8; the line
+           under it is mine, listed in `docs/screens.md`. */
+        <Section label="Who pays in">
+          <View style={styles.chips}>
+            {payers.members.map((p) => {
+              const on = !payers.out.has(p.id);
+              return (
+                <Pressable
+                  key={p.id}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: on }}
+                  onPress={() => payers.onToggle(p.id)}
+                  style={[
+                    styles.chip,
+                    on
+                      ? { backgroundColor: t.text, borderColor: t.text }
+                      : { backgroundColor: t.surface, boxShadow: t.lift, borderColor: t.hairline },
+                  ]}
+                >
+                  <Text style={[styles.chipLabel, { color: on ? t.onFill : t.text }]}>{p.name}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+          <Text style={[styles.explain, { color: t.muted }]}>
+            Filled names pay into the piggy bank when they win. Tap a name to leave them out of it.
+          </Text>
+        </Section>
+      )}
     </>
   );
 }
@@ -548,6 +602,10 @@ function Segment({
             style={[styles.segmentItem, on && { backgroundColor: t.text }]}
           >
             <Text
+              // B161: three labels to a row at phone width — shrink to fit, never wrap or cut.
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.75}
               style={[on ? styles.segmentOn : styles.segmentOff, { color: on ? t.onFill : t.muted }]}
             >
               {o.label}
@@ -630,6 +688,7 @@ const styles = StyleSheet.create({
 
   presets: { flexDirection: 'row', gap: 8 },
   preset: { flex: 1, height: 44, paddingHorizontal: 0 },
+  presetWide: { flex: 1.6, height: 44, paddingHorizontal: 6 },
   setBox: {
     flex: 1,
     height: 44,
