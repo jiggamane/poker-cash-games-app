@@ -428,13 +428,15 @@ function feedOf(night: WatchedNight): FeedRow[] {
   return rows.sort((a, b) => b.at.localeCompare(a.at));
 }
 
-/** "3h 17m · 6 players · settled", once the night has ended. */
+/**
+ * "3h 17m", once the night has ended — and the total in play after it.
+ *
+ * It was `3h 17m · 6 players · settled`. Owner, 21 December: "cut player count
+ * and settlement status" — with the total on the line the three did not fit at
+ * 393 points, and the list under it says both anyway.
+ */
 function metaLine(night: WatchedNight): string {
-  const parts: string[] = [elapsed(night.startedAt, night.endedAt), `${night.playerCount} players`];
-  /* AND THE STATE LAST, as `settled.tsx` writes it — E6 takes the status pill
-     off a confirmed result, and this is where the word goes instead. */
-  parts.push('settled');
-  return parts.join(' · ');
+  return elapsed(night.startedAt, night.endedAt);
 }
 
 /**

@@ -3952,13 +3952,17 @@ of the control at 320 wide; under larger text it wraps rather than collides.
 
 **`/watch` and Deductions the same** (owner: *"do the same on watch and
 deductions"*), through one component, `InPlayMeta`. A watched night that has
-ended reads `3h 17m · 6 players · settled · $5,000 in play` with its control on
+ended reads `3h 17m · $5,000 in play` (the player count and `settled` were cut
+from that line on the owner's word: the three did not fit) with its control on
 the title row; Deductions has no other meta words and reads `$5,000 in play`
 under its title. The `IN PLAY` label is gone from all three.
 
-*Open.* `/watch`'s line is long and is one line: where it does not fit, it is
-the total at the end that is cut. **None of the three seen on a phone; `/watch`
-not seen at all** — the browser build cannot open a watched night cold.
+The line is two texts, so where it is ever too long it is the lead that is cut
+and never the total. `/watch`'s title is the short date now, as `/settled`'s.
+
+*Open.* **None of the three seen on a phone.** `/watch` was photographed once
+in the browser with the seeded night fed to it by hand; a real watched night
+has not been seen.
 
 ## GR5 · *Can open games* (B154, 20 December)
 
