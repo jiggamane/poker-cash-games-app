@@ -231,6 +231,29 @@ Locked by   syncRows.test.ts "a night carries its rules", pull.test.ts "an
             supabase/test/25_night_rules.sql
 ```
 
+### B162 — the group's piggy bank rule offers six ways to charge and no way to say who pays in
+
+```
+Screen      Settings → money rules → the piggy bank (O5, scope club)
+Seen        21 Dec, owner: the payers list used to be on this sheet; the
+            labels do not fit their buttons; too many options for how and who
+            pays it.
+Actual      the group's rule opened the generic rule editor: six kinds, Charged
+            to, Split, and nothing about who pays in — rev 18 puts "who pays in"
+            on GR8, and it lived only on each person's GR5 switch. The editor
+            also needed a night to open at all, and offered last night's table
+            as collectors rather than the group.
+Expected    a piggy bank is a cut of winnings: a share of each win or a sum the
+            winners share, who holds it, and who pays in.
+Fix         RuleFields: for a piggy bank, two kinds, no Charged to, no Split on
+            a share of each win, and *Who pays in* (the GR5 switches, saved
+            with the rule) on the group's own rule. rule.tsx opens the group's
+            rule with no night, over the roster. Segment labels shrink to fit
+            on one line.
+Locked by   check:ui (the rule sheet across six devices). The payers list has
+            no automated check yet.
+```
+
 ### B160 — "Pays into the piggy bank" changed nobody's figure
 
 ```

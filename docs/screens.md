@@ -3949,3 +3949,10 @@ Name only). On a group that has never met the server it is still the *this is
 me* control, and its first tap now reads "Tap again: <name> is you on this
 phone" — COPY NOT DRAWN, mine, for review. "this is me" / "this is you" were
 already invented, flagged in `member.tsx`.
+
+## O5 · the group's piggy bank rule (B162, 21 December)
+
+*Who pays in* is rev 18's own phrase for GR8. The line under it — "Filled names
+pay into the piggy bank when they win. Tap a name to leave them out of it." — is
+COPY NOT DRAWN, mine, for review. Filled means pays in; L6's tonight sheet keeps
+its own reading (filled = off for tonight).

@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
-import { resolveLedger, type MoneyRule } from '@poker-club/core';
+import { resolveLedger, type Money, type MoneyRule } from '@poker-club/core';
 import { Button } from '../src/components/Button';
 import { kindPatch, RuleFields, ruleProblem } from '../src/components/RuleFields';
 import { Sheet } from '../src/components/Sheet';
-import { setClubRules, useClub } from '../src/lib/clubStore';
+import { setClubRules, setPaysKitty, useClub } from '../src/lib/clubStore';
 import { deleteRule, draftRule, saveRule, standingsOf, useNight } from '../src/lib/nightStore';
 
 /**
@@ -63,17 +63,27 @@ export default function RuleEditor() {
   const [edited, setEdited] = useState<MoneyRule | null>(null);
   const rule = edited ?? existing ?? blank;
   const [busy, setBusy] = useState(false);
+  /* B162: who pays into the group's piggy bank, as edited here, until Save. */
+  const [notPaying, setNotPaying] = useState<Set<string> | null>(null);
 
   const ledger = useMemo(() => (night === null ? null : resolveLedger(night.entries)), [night]);
 
-  if (night === null || ledger === null) {
+  /* B162: the group's own rule needs no night — its people are the roster. */
+  if (forClub ? club === null : night === null || ledger === null) {
     return <Sheet title="Rule">{null}</Sheet>;
   }
 
-  const people = standingsOf(night, ledger)
-    .filter((s) => s.played)
-    .map((s) => ({ id: s.id, name: s.name }));
-  const problem = ruleProblem(rule, ledger.totalExpenses);
+  const roster = (club?.members ?? []).map((m) => ({ id: m.id, name: m.name }));
+  const people =
+    forClub || night === null || ledger === null
+      ? roster
+      : standingsOf(night, ledger)
+          .filter((s) => s.played)
+          .map((s) => ({ id: s.id, name: s.name }));
+  const spentSoFar = forClub || ledger === null ? (0 as Money) : ledger.totalExpenses;
+  const problem = ruleProblem(rule, spentSoFar);
+  const standingOut = new Set((club?.members ?? []).filter((m) => !m.paysKitty).map((m) => m.id));
+  const out = notPaying ?? standingOut;
 
   async function save() {
     if (problem !== null || busy) return;
@@ -83,6 +93,13 @@ export default function RuleEditor() {
       if (forClub && club !== null) {
         const rest = club.rules.filter((r) => r.id !== saved.id);
         await setClubRules(club.id, [...rest, saved]);
+        // B162: and whoever was switched in or out of the piggy bank here.
+        if (saved.destination === 'kitty' && notPaying !== null) {
+          for (const m of club.members) {
+            const pays = !notPaying.has(m.id);
+            if (pays !== m.paysKitty) await setPaysKitty(club.id, m.id, pays);
+          }
+        }
       } else {
         await saveRule(saved);
       }
@@ -130,9 +147,23 @@ export default function RuleEditor() {
         // Everybody the night knows, not only the people at the table: a
         // collector who never sits down is written onto the night as a player
         // who is not at it, and dropping them here would quietly hand their
-        // money to the group.
-        collectors={night.players.map((p) => ({ id: p.id, name: p.name }))}
-        spent={ledger.totalExpenses}
+        // money to the group. The group's own rule: everybody on its roster.
+        collectors={forClub || night === null ? roster : night.players.map((p) => ({ id: p.id, name: p.name }))}
+        spent={spentSoFar}
+        {...(forClub
+          ? {
+              payers: {
+                members: roster,
+                out,
+                onToggle: (id: string) => {
+                  const next = new Set(out);
+                  if (next.has(id)) next.delete(id);
+                  else next.add(id);
+                  setNotPaying(next);
+                },
+              },
+            }
+          : {})}
       />
     </Sheet>
   );
