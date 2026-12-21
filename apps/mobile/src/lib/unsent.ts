@@ -4,7 +4,7 @@ import { outbox } from './sync';
 
 /**
  * WHAT THIS PHONE HAS RECORDED FOR A NIGHT THAT THE SERVER DOES NOT HAVE, AND
- * FOR HOW LONG — B161.
+ * FOR HOW LONG — B163.
  *
  * On 15 December a phone took a passed game and sent nothing for the rest of
  * the night. The only sign on it was N11's `N waiting` in the dock: entries

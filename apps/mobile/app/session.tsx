@@ -106,7 +106,7 @@ export default function Session() {
   /* N11: entries this phone has written and nobody else can see yet. Asked
      for by session so a second table's queue is not counted onto this one. */
   const pending = usePending(night?.sessionId);
-  /* B161: whether the queue for this night has STOPPED — everything it is
+  /* B163: whether the queue for this night has STOPPED — everything it is
      owed, and for how long. Not N11, which is the ordinary few seconds. */
   const unsent = useUnsent(night?.sessionId);
   const now = useNow();
@@ -393,7 +393,7 @@ export default function Session() {
            * dock because it is about what the dock records, and on the sheet.
            */}
           {/*
-           * B161 · THE QUEUE HAS STOPPED. What this phone has recorded for the
+           * B163 · THE QUEUE HAS STOPPED. What this phone has recorded for the
            * night and the server does not have, once the oldest of it is two
            * minutes old. In N12's shape and N12's place, because it is the same
            * kind of fact — something about what the dock records that the

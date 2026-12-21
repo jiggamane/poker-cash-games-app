@@ -53,7 +53,7 @@ const getDb = (): Promise<SQLite.SQLiteDatabase> =>
     `);
 
     /*
-     * WHEN EACH OPERATION WAS FIRST QUEUED — B161. The queue knew how many and
+     * WHEN EACH OPERATION WAS FIRST QUEUED — B163. The queue knew how many and
      * never how long, so two seconds and two hours of unsent play read the same
      * on the phone holding them. Null on anything queued by an older build,
      * which is by definition not recent.
@@ -166,7 +166,7 @@ export class SqliteOutboxStore implements OutboxStore {
       item.id,
     );
     const order = existing?.op_order ?? (await nextOrder(db));
-    // And its age with it — B161: a count re-typed a minute ago that has been
+    // And its age with it — B163: a count re-typed a minute ago that has been
     // waiting since nine o'clock has been waiting since nine o'clock.
     const queuedAt = existing === null ? new Date().toISOString() : existing.queued_at;
 
@@ -371,7 +371,7 @@ export class SqliteOutboxStore implements OutboxStore {
   }
 
   /**
-   * What one night has recorded here that the server does not have — B161.
+   * What one night has recorded here that the server does not have — B163.
    * Everything queued for it, of every kind, and everything dropped; and the
    * moment the oldest of them was made. `undated` is whether something queued
    * by a build from before the stamp is among them.

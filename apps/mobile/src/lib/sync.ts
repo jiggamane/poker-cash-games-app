@@ -109,7 +109,7 @@ const isUuid = leavesThePhone;
  *     was thrown away without a trace: the rules of 12 and 15 December (B159),
  *     every row about the seeded host seat (B132). It still cannot be queued —
  *     one unsendable row stops its night — so it is WRITTEN DOWN instead
- *     (`outbox_dropped`), counted on Tonight (B161) and in `syncStatus`.
+ *     (`outbox_dropped`), counted on Tonight (B163) and in `syncStatus`.
  *
  * `sync.noSilentReturn.test.ts` holds this file to it: no queue function may
  * test an id except through here.

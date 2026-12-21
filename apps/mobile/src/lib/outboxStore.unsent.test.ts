@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { expoSqlite, reset } from './testSqlite';
 
 /**
- * B161, B162 — the queue's own record of how long and of what it refused,
+ * B163, B162 — the queue's own record of how long and of what it refused,
  * against a real SQLite.
  */
 vi.mock('react-native', () => ({ Platform: { OS: 'ios' } }));

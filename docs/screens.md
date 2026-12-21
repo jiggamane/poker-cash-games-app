@@ -3950,7 +3950,7 @@ me* control, and its first tap now reads "Tap again: <name> is you on this
 phone" — COPY NOT DRAWN, mine, for review. "this is me" / "this is you" were
 already invented, flagged in `member.tsx`.
 
-## Tonight · the queue has stopped (B161, 21 December)
+## Tonight · the queue has stopped (B163, 21 December)
 
 A row above the dock on the phone recording the game, in N12's shape (count
 pill, a line, one word at the right), shown once anything this phone has

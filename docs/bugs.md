@@ -203,7 +203,7 @@ Locked by   hostedBy.test.ts (a hosted-elsewhere club reads as not host and
             supabase/test/05_member_read.sql (a member can read host_user_id)
 ```
 
-### B161 — a phone recording a game sends nothing for hours and nobody at the table is told
+### B163 — a phone recording a game sends nothing for hours and nobody at the table is told
 
 ```
 Screen      Tonight, on the phone recording the game
@@ -248,7 +248,7 @@ Fix         one gate, `leaves()` in sync.ts. A night or a club that is itself
             not the server's (the sample night, B56) still queues nothing, by
             design. On a real one, an operation carrying an id the server
             cannot take is written to `outbox_dropped` — what, for which
-            night, which id, when — and counted into B161's row and
+            night, which id, when — and counted into B163's row and
             `syncStatus().dropped`. Queueing the same operation successfully
             later clears its record.
 Locked by   sync.drops.test.ts; sync.noSilentReturn.test.ts (no queue

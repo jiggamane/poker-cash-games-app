@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('./sync', () => ({ outbox: {} }));
 
 /**
- * B161 — 15 December. A phone recorded a passed game for hours and sent none
+ * B163 — 15 December. A phone recorded a passed game for hours and sent none
  * of it, and nothing on Tonight said so.
  */
 const at = (h: number, m: number): string => new Date(2026, 11, 15, h, m, 0).toISOString();
