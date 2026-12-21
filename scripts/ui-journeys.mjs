@@ -1467,13 +1467,13 @@ async function playANight(name, rebuys) {
     });
 
   await holds(
-    'the settled night opens on Final, detailed, with the deductions under the list',
-    (await onScreen('Final, detailed')) >= 1 &&
+    'the settled night opens on Full, with the deductions under the list',
+    (await onScreen('Full')) >= 1 &&
       (await onScreen('Deductions')) === 1 &&
       /* The block under the table, not the screen one push down: its own label
          is uppercased by the stylesheet and its total sits beside it. */
       (await page.locator('[data-testid="session-row"]:visible').count()) > 0,
-    'the settled night does not open on Final, detailed with a list under it',
+    'the settled night does not open on Full with a list under it',
   );
 
   /*
@@ -1500,7 +1500,7 @@ async function playANight(name, rebuys) {
     'and picking one swaps the list under it',
     /* `before spends` is On table's own annotation and appears on every row, so
        it is on screen exactly when that view is. */
-    (await onScreen('Final, detailed')) === 0 &&
+    (await onScreen('Full')) === 0 &&
       (await onScreen('On table')) >= 1 &&
       (await page.locator(':text-is("before spends"):visible').count()) > 0,
     'picking On table left the Final list on screen',
@@ -1580,7 +1580,7 @@ async function playANight(name, rebuys) {
   await stop('night settled · on table');
 
   /* Back to the default, which is what the legs below are written against. */
-  await pickView('Final, detailed');
+  await pickView('Full');
 
   /*
    * AND THE DEDUCTIONS BLOCK NAMES WHO FRONTED WHAT.

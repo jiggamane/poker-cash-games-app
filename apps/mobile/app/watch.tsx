@@ -2,9 +2,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../src/components/Text';
-import { resolveLedger, settle, type Money, type PlayerId } from '@poker-club/core';
+import { balanceCheck, resolveLedger, settle, type Money, type PlayerId } from '@poker-club/core';
 import { formatMoney } from '../src/lib/money';
 import { NightResult } from '../src/components/NightResult';
+import { InPlayMeta } from '../src/components/InPlayMeta';
+import { GAME_END_V3 } from '../src/lib/hidden';
 import { ViewControl } from '../src/components/SessionViews';
 import { Screen } from '../src/components/Screen';
 import { ToolsButton } from '../src/components/ToolsButton';
@@ -213,7 +215,18 @@ function Night({ night, me }: { night: WatchedNight; me: PlayerId | null }) {
        * ever. Once the night has ended the line is E6's: the state last.
        */
       {...(ended
-        ? { meta: metaLine(night) }
+        ? GAME_END_V3
+          ? {
+              /* AND THE TOTAL IN PLAY AFTER IT, as `/settled` has it (owner,
+                 21 December). `NightResult`'s own call, on the same ledger. */
+              metaNode: (
+                <InPlayMeta
+                  lead={metaLine(night)}
+                  amount={balanceCheck(ledger, new Map(), []).boughtIn}
+                />
+              ),
+            }
+          : { meta: metaLine(night) }
         : {
             metaNode: (
               <View style={styles.roleRow}>
@@ -233,17 +246,19 @@ function Night({ night, me }: { night: WatchedNight; me: PlayerId | null }) {
          on Tonight for every other phone (`ToolsButton`, 26 October; one icon
          since 9 November): a watcher
          is a player in the hands, and the calculator is for them most of all. */
-      metaTrailing={
-        !ended ? (
-          <ToolsButton />
-        ) : result === null ? undefined : (
+      metaTrailing={!ended ? <ToolsButton /> : undefined}
+      /* THE VIEW CONTROL IS ON THE TITLE ROW once the night has ended, exactly
+         as on `/settled` (owner, 21 December) — the meta line keeps its width
+         for the total. */
+      trailing={
+        ended && result !== null ? (
           <ViewControl
             view={view}
             open={menuOpen}
             onOpenChange={setMenuOpen}
             onPick={setSessionView}
           />
-        )
+        ) : undefined
       }
       backTo="the club"
       scroll={false}
@@ -413,13 +428,15 @@ function feedOf(night: WatchedNight): FeedRow[] {
   return rows.sort((a, b) => b.at.localeCompare(a.at));
 }
 
-/** "3h 17m · 6 players · settled", once the night has ended. */
+/**
+ * "3h 17m", once the night has ended — and the total in play after it.
+ *
+ * It was `3h 17m · 6 players · settled`. Owner, 21 December: "cut player count
+ * and settlement status" — with the total on the line the three did not fit at
+ * 393 points, and the list under it says both anyway.
+ */
 function metaLine(night: WatchedNight): string {
-  const parts: string[] = [elapsed(night.startedAt, night.endedAt), `${night.playerCount} players`];
-  /* AND THE STATE LAST, as `settled.tsx` writes it — E6 takes the status pill
-     off a confirmed result, and this is where the word goes instead. */
-  parts.push('settled');
-  return parts.join(' · ');
+  return elapsed(night.startedAt, night.endedAt);
 }
 
 /**
@@ -452,8 +469,10 @@ const verb = (t: string): string =>
 const clock = (iso: string): string =>
   new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 
+/* SHORT, as `/settled` writes it, since the view control joined the title row
+   (21 December): `Wednesday 30 Sept` beside it wrapped on a narrow phone. */
 const nightDate = (iso: string): string =>
-  new Date(iso).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' });
+  new Date(iso).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
 
 function elapsed(startedAt: string, endedAt: string | null): string {
   const end = endedAt === null ? Date.now() : new Date(endedAt).getTime();

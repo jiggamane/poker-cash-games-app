@@ -176,14 +176,14 @@ const pickView = async (label) => {
 await page.locator('[data-testid="session-view-control"]').first().click();
 await page.waitForTimeout(500);
 await shot('10b-settled-view-menu');
-await page.getByText('Final, grouped', { exact: true }).first().click();
+await page.getByText('Grouped', { exact: true }).first().click();
 await page.waitForTimeout(900);
 await shot('11-settled-final-grouped');
 
 await pickView('On table');
 await shot('11c-settled-on-table');
 
-await pickView('Final, detailed');
+await pickView('Full');
 
 /* `Who has paid` until 5 September; the game-end cut titles the same route
    `Who pays whom`, and the door to it is the settled night's footer button of

@@ -3935,6 +3935,35 @@ Final views, and `/watch` through `NightResult`. Not on On table, whose CHIPS
 block states it. Behind `GAME_END_V3`. The settled list's eight-row budget in
 `ui-journeys.mjs` still passes with it. **Not yet seen on a phone.**
 
+### The total in play moves to the header (owner, 21 December)
+
+The owner on the 20 December label: *"I didn't like the way it looked."* Ten
+placements were drawn over the real screen (five in the body, five in the
+header) and **H1** was picked: on `/settled` the meta line reads `08:56 → 12:12
+· $5,000 in play`, the figure in the head face at 700, and the `IN PLAY` label
+over the list is gone. On all three views, On table included.
+
+**The view control is on the title row** (*"I'd like filter to go up"*), in
+`Screen`'s `trailing` as `/stats` has its dropdown; the 9 September cut had it on
+the meta line. **The views are named `Full`, `Grouped`, `On table`** (owner, the
+same day; they were `Final, detailed` / `Final, grouped`), on `/watch` too, since
+the names are one function. With the short names the date ends 39 points clear
+of the control at 320 wide; under larger text it wraps rather than collides.
+
+**`/watch` and Deductions the same** (owner: *"do the same on watch and
+deductions"*), through one component, `InPlayMeta`. A watched night that has
+ended reads `3h 17m · $5,000 in play` (the player count and `settled` were cut
+from that line on the owner's word: the three did not fit) with its control on
+the title row; Deductions has no other meta words and reads `$5,000 in play`
+under its title. The `IN PLAY` label is gone from all three.
+
+The line is two texts, so where it is ever too long it is the lead that is cut
+and never the total. `/watch`'s title is the short date now, as `/settled`'s.
+
+*Open.* **None of the three seen on a phone.** `/watch` was photographed once
+in the browser with the seeded night fed to it by hand; a real watched night
+has not been seen.
+
 ## GR5 · *Can open games* (B154, 20 December)
 
 COPY NOT DRAWN. The row's label is the owner's own words ("can open games"),

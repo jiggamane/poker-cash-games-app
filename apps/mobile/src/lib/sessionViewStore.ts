@@ -86,13 +86,18 @@ export function setSessionView(next: SessionView): void {
  * The control's own label, which is always the ACTIVE view's name and never a
  * static word — the handoff is explicit about that, and it is what makes the
  * closed control readable as a state rather than as a menu button.
+ *
+ * `Full` / `Grouped` / `On table` since 21 December, on the owner's word; they
+ * were `Final, detailed` / `Final, grouped`, the 9 September cut's names. The
+ * control is on the title row now and the short names are what leave the date
+ * its room.
  */
 export function sessionViewLabel(v: SessionView): string {
   switch (v) {
     case 'finalDetailed':
-      return 'Final, detailed';
+      return 'Full';
     case 'finalGrouped':
-      return 'Final, grouped';
+      return 'Grouped';
     case 'onTable':
       return 'On table';
   }
