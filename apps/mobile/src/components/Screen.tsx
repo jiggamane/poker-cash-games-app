@@ -62,6 +62,9 @@ export function Screen({
    *
    * NO CONTROLS, ever. Text or a tag, nothing you can press. That rule is what
    * keeps a push and a sheet telling different stories.
+   * ⚠ TWO EXCEPTIONS, BOTH THE OWNER'S: the dropdown on `/stats`, and since
+   * 21 December the view control on `/settled` ("I'd like filter to go up").
+   * A menu that reads the list another way; still nothing that saves or closes.
    *
    * ONE THING AT A TIME, and never alongside a badge. Two elements pulling at
    * opposite ends of the row leave the title — the one child that shrinks — to

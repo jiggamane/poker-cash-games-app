@@ -10,7 +10,7 @@ import {
   type SettledMode,
   type StoredVerification,
 } from '@poker-club/core';
-import { Card, SectionLabel } from '../src/components/Card';
+import { Card } from '../src/components/Card';
 import { RoundingBar } from '../src/components/RoundingBar';
 import { TermBar } from '../src/components/TermBar';
 import { Screen } from '../src/components/Screen';
@@ -72,6 +72,7 @@ import { formatToFit } from '../src/lib/money';
  * lives in Settings. Recorded in `docs/screens.md`.
  */
 export default function NightResults() {
+  const t = useTheme();
   const night = useNight();
   /*
    * THE VIEW IS THE READER'S, NOT THE NIGHT'S — the handoff's own rule:
@@ -152,11 +153,39 @@ export default function NightResults() {
   return (
     <Screen
       title={nightDate(night.startedAt)}
-      meta={metaLine(night)}
-      /* THE CONTROL SHARES THE META LINE — the handoff puts it there rather
-         than under it, because it is the state of the list rather than a
-         heading for it. */
-      metaTrailing={
+      /*
+       * THE TOTAL IN PLAY IS ON THE META LINE, AFTER THE TIMES — `08:56 → 12:12
+       * · $5,000 in play` (owner, 21 December, H1 of the header round; the
+       * 20 December `IN PLAY` label over the list is gone: "I didn't like the
+       * way it looked"). `balanceCheck().boughtIn`, the figure Count up's
+       * `Balanced $39,000 in play` and the CHIPS block read. On all three
+       * views: a header that changed with the view would read as the night
+       * changing.
+       */
+      {...(GAME_END_V3
+        ? {
+            metaNode: (
+              <Text style={[styles.meta, { color: t.onTopMuted }]} numberOfLines={1}>
+                {`${metaLine(night)} · `}
+                <Text style={[styles.metaFigure, { color: t.onTop }]}>
+                  {formatToFit(balance.boughtIn, ROW_FITS)}
+                </Text>
+                {' in play'}
+              </Text>
+            ),
+          }
+        : { meta: metaLine(night) })}
+      /*
+       * THE CONTROL IS ON THE TITLE ROW (owner, 21 December: "I'd like filter
+       * to go up"), in `trailing` as `/stats` has its own — which gives the
+       * meta line its whole width for the total. It was on the meta line by the
+       * 9 September cut.
+       *
+       * THE DATE CANNOT REACH IT: `nightDate` is one fixed short format and the
+       * view names are short (`Full`, `Grouped`, `On table`); the title wraps
+       * before it would ever run under the control.
+       */
+      trailing={
         <ViewControl
           view={view}
           open={menuOpen}
@@ -241,16 +270,6 @@ export default function NightResults() {
         style={[styles.stack, menuOpen && { opacity: MENU_DIM }]}
         pointerEvents={menuOpen ? 'box-only' : 'auto'}
       >
-        {GAME_END_V3 && !onTable && balance !== null && (
-          /*
-           * THE TOTAL IN PLAY — every buy-in of the night together (owner, 20
-           * December, option B on the game-end board: a label like THE BILL's,
-           * without the buy-in count). `balanceCheck().boughtIn`, the figure
-           * Count up's `Balanced $39,000 in play` and the CHIPS block read. Not
-           * on On table, whose CHIPS block already states it.
-           */
-          <SectionLabel text="In play" right={formatToFit(balance.boughtIn, ROW_FITS)} quiet />
-        )}
         {/* ONE LIFTED CARD with the rows straight inside it: the night pass
             reads the block below as the next sibling of the rows' parent and
             counts it against the eight-row budget. */}
@@ -427,7 +446,13 @@ function metaLine(night: NonNullable<ReturnType<typeof useNight>>): string {
   return nightSpan(night.startedAt, night.endedAt ?? last);
 }
 
-/* "Sat 29 Aug". SHORT, so the title holds one line at full width. */
+/*
+ * "Sat 29 Aug". SHORT, so the title holds one line beside the view control,
+ * which has been on the title row since 21 December. One fixed format, so the
+ * widest title this screen can draw is known (`Wed 30 Sept`): measured at 320
+ * points with `Grouped`, the widest view name, the date ends 39 clear of the
+ * control. Past that — larger text — the title wraps rather than collides.
+ */
 const nightDate = (iso: string): string =>
   new Date(iso).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
 
@@ -440,6 +465,10 @@ const nightDate = (iso: string): string =>
 const ROW_FITS = 1_000_000;
 
 const styles = StyleSheet.create({
+  /* The meta line's own type (`Screen`'s `T.lookMeta`), and the figure in it a
+     weight up in the head face, as every total on this screen is drawn. */
+  meta: { ...T.lookMeta, flexShrink: 1 },
+  metaFigure: { fontFamily: 'head', fontWeight: '700' },
   /*
    * THE FAILED-CHECK BLOCK, drawn as E5's *Out of balance* alarm is: the two
    * say the same kind of thing — this night does not add up, here is what is

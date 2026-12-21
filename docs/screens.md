@@ -3935,6 +3935,26 @@ Final views, and `/watch` through `NightResult`. Not on On table, whose CHIPS
 block states it. Behind `GAME_END_V3`. The settled list's eight-row budget in
 `ui-journeys.mjs` still passes with it. **Not yet seen on a phone.**
 
+### The total in play moves to the header (owner, 21 December)
+
+The owner on the 20 December label: *"I didn't like the way it looked."* Ten
+placements were drawn over the real screen (five in the body, five in the
+header) and **H1** was picked: on `/settled` the meta line reads `08:56 → 12:12
+· $5,000 in play`, the figure in the head face at 700, and the `IN PLAY` label
+over the list is gone. On all three views, On table included.
+
+**The view control is on the title row** (*"I'd like filter to go up"*), in
+`Screen`'s `trailing` as `/stats` has its dropdown; the 9 September cut had it on
+the meta line. **The views are named `Full`, `Grouped`, `On table`** (owner, the
+same day; they were `Final, detailed` / `Final, grouped`), on `/watch` too, since
+the names are one function. With the short names the date ends 39 points clear
+of the control at 320 wide; under larger text it wraps rather than collides.
+
+*Open.* `/watch` and Deductions are unchanged: both still draw the `IN PLAY`
+label, and `/watch` still has its control on the meta line, whose `3h 17m · 6
+players · settled` has no room for the total as well. **Not yet seen on a
+phone.**
+
 ## GR5 · *Can open games* (B154, 20 December)
 
 COPY NOT DRAWN. The row's label is the owner's own words ("can open games"),
