@@ -57,6 +57,7 @@ import {
   type PlayHistory,
 } from '../src/lib/clubStore';
 import { mayStartHere } from '../src/lib/hostedBy';
+import { withStandingExemptions } from '../src/lib/ruleIds';
 import { draftRule, startNight, tableNameProblem, useOpenGames } from '../src/lib/nightStore';
 
 /**
@@ -302,7 +303,8 @@ export default function NewNight() {
       await startNight({
         clubId: club.id,
         groupName: club.name,
-        rules: liveRules,
+        // B160: the group's *Pays into the piggy bank* answers, applied.
+        rules: withStandingExemptions(liveRules, club.members),
         // Snapshotted at birth like everything else on this sheet, and in
         // words, because the blinds are the one setting nothing computes with
         // — see `startNight`. What the night states it was played at can never

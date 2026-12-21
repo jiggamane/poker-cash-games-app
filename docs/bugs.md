@@ -231,6 +231,44 @@ Locked by   syncRows.test.ts "a night carries its rules", pull.test.ts "an
             supabase/test/25_night_rules.sql
 ```
 
+### B160 — "Pays into the piggy bank" changed nobody's figure
+
+```
+Screen      GR5 the player sheet → every night's piggy bank
+Seen        21 Dec, reading the code for the owner: Nika's switch, set off on
+            the server on 18 Dec, would not have kept him out of the next
+            night's piggy bank.
+Actual      `pays_kitty` was stored and synced, and nothing read it. The engine
+            exempts only `exemptPlayerIds` on the night's own rule, which O1
+            starts empty; 15 December's exemptions were typed into its
+            re-settlement by hand. And a pull wrote the flag only for somebody
+            new to the phone, so a change made elsewhere never arrived.
+Expected    a person switched off pays into no piggy bank from the next night.
+Fix         `withStandingExemptions` (ruleIds.ts) at O1: every piggy-bank rule
+            opens exempting them, on top of anybody named. The pull refreshes
+            the flag unless a change to it is queued here.
+Locked by   ruleIds.test.ts "the piggy bank's standing exemptions".
+```
+
+### B159 — a group's money rules never leave the phone that made them
+
+```
+Screen      Settings → the group's money rules; a member's O1 (B154)
+Seen        21 Dec: the owner's rules are on his phone; Kaklebi has none on
+            the server, so a game Vahicka opens would carry none.
+Actual      the rules kept the sample group's ids, `kitchen` and `kitty`, and
+            `queueRule` skipped any rule whose id or collector is not a uuid —
+            silently, for ever. A collector left unset ('' , B151) was skipped
+            the same way.
+Expected    the group's rules on the server, where every phone reads them.
+Fix         ruleIds.ts: `withServerIds` gives such rules uuids, once, on open
+            (`sendRulesWithServerIds`, after the host-seat rekey) and sends
+            them; the last game's copy follows. `serverCollector` sends the
+            host's seat where the phone holds nobody the server can name — the
+            server copy only; the phone's rule is unchanged.
+Locked by   ruleIds.test.ts "rules the server will take".
+```
+
 ### B158 — one tap on Standing makes somebody else "you", and reads as sharing admin
 
 ```

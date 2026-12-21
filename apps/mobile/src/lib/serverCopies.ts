@@ -1,6 +1,6 @@
 import { localStatusOf, readOpenCount, takeServerCopy } from './nightStore';
 import { pullBooks, pullNight } from './pull';
-import { rekeyHostSeat } from './clubStore';
+import { rekeyHostSeat, sendRulesWithServerIds } from './clubStore';
 import type { ImportedNight } from './nightStore';
 
 /**
@@ -54,6 +54,8 @@ export async function takeSettledCopies(): Promise<void> {
 export async function bringServerCopies(now: number = Date.now()): Promise<void> {
   /* The phone's own seat, given a real id before anything is sent — B132. */
   await rekeyHostSeat().catch(() => undefined);
+  /* B159: a group's rules that never left the phone, given ids and sent. */
+  await sendRulesWithServerIds().catch(() => undefined);
   await takeSettledCopies().catch(() => undefined);
   if (!shouldPull(now, lastPull, await readOpenCount())) return;
   lastPull = now;

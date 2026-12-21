@@ -17,6 +17,7 @@ import { sameName } from './rosterMerge';
 import { isHostNightGate, isNoPlanForGroup } from './planWords';
 import { SqliteOutboxStore } from './outboxStore';
 import { leavesThePhone } from './queueable';
+import { serverCollector } from './ruleIds';
 import { canSend, whoIs } from './who';
 import { heldBookFor, heldHere, holdOf, noteHandedIn, setHold, type HoldRow } from './hold';
 import {
@@ -204,7 +205,9 @@ export async function queueRule(
   groupName: string,
   rule: MoneyRule,
 ): Promise<void> {
-  if (!isUuid(sessionId) || !isUuid(rule.id) || !isUuid(rule.collectorPlayerId)) return;
+  /* B159: a collector the server cannot take is resolved when it is sent
+     (`serverCollector`), not a reason to keep the rule on the phone for ever. */
+  if (!isUuid(sessionId) || !isUuid(rule.id)) return;
 
   await enqueueOp<RulePayload>(outbox, {
     id: `rule:${rule.id}`,
@@ -370,6 +373,11 @@ export async function queuePlayerOpens(clubId: string, opens: PlayerOpensPayload
     kind: 'player.opens',
     payload: opens,
   });
+}
+
+/** Whether this phone holds a change to somebody's terms the server has not had yet — B160. */
+export async function playerTermsQueued(playerId: string): Promise<boolean> {
+  return (await outbox.peek(`player-terms:${playerId}`)) != null;
 }
 
 /** Whether this phone holds a change to that mark the server has not had yet. */
@@ -755,7 +763,15 @@ async function deliver(queued: OutboxItem, held: HoldRow | null): Promise<void> 
       return write(entryRow(item.sessionId, item.payload as EntryPayload));
     case 'rule.upsert': {
       const p = item.payload as RulePayload;
-      return write(ruleRow(p, await bookFor(p.groupName)));
+      const seat = adminSeatOf(p.groupName);
+      const collector = serverCollector(
+        p.rule.collectorPlayerId,
+        seat === null ? null : await serverIdOf(seat),
+      );
+      // Nobody the server could name holds it, and nothing on this phone can
+      // say who: the rule stays here rather than halt the queue (B159).
+      if (collector === null) return;
+      return write(ruleRow({ ...p, rule: { ...p.rule, collectorPlayerId: collector } }, await bookFor(p.groupName)));
     }
     case 'count.upsert':
       return write(countRow(item.payload as CountPayload));
