@@ -22,7 +22,7 @@ export function InPlayMeta({ lead, amount }: { lead?: string; amount: Money }) {
   const t = useTheme();
   const total = (
     <Text style={[styles.total, { color: t.onTopMuted }]} numberOfLines={1}>
-      {lead === undefined ? '' : ' · '}
+      {lead === undefined ? '' : '\u00A0· '}
       <Text style={[styles.figure, { color: t.onTop }]}>{formatToFit(amount, FITS)}</Text>
       {' in play'}
     </Text>
