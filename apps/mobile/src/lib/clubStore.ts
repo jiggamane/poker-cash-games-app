@@ -20,6 +20,7 @@ import { dropPlayerFromPlay, openNight, renamePlayerInPlay, setMeSeat } from './
 import { leavesThePhone } from './queueable';
 import { clubForBook, rosterAdditions, sameName, type RosterPerson } from './rosterMerge';
 import { aliasesFor, recordAliases } from './playerAlias';
+import { withServerIds } from './ruleIds';
 import { PROMOTE_CLAIMED, SET_INVITED } from './seatReconcile';
 import { isSupabaseConfigured, supabase } from './supabase';
 import { EMPTY_TABLE_RULES, readTableRules, type TableRules } from '@poker-club/core';
@@ -30,6 +31,7 @@ import {
   queuePlayerTerms,
   queuePlayerOpens,
   playerOpensQueued,
+  playerTermsQueued,
   queueRosterPlayer,
   queueRule,
   queueRuleDelete,
@@ -722,6 +724,41 @@ export async function setClubBuyIn(clubId: string, amount: Money): Promise<void>
  * worth of edit rather than on a Save.
  */
 /**
+ * The rules of every group this phone hosts, given ids the server will take
+ * and sent — B159, `ruleIds.ts`. Once: a second run finds nothing to rename.
+ * The last game's copy is renamed the same way, so the next night opens with
+ * the ids the server now has. Groups another account hosts are skipped: their
+ * rules are the host's (`takeBookRules`).
+ */
+export async function sendRulesWithServerIds(): Promise<number> {
+  const db = await getDb();
+  let sent = 0;
+  for (const club of state.clubs) {
+    if (club.hostedElsewhere) continue;
+    const { rules, renamed } = withServerIds(club.rules, randomUUID);
+    if (renamed.size === 0) continue;
+    const last = await db.getFirstAsync<{ rules_json: string | null }>(
+      `SELECT rules_json FROM club_last_game WHERE club_id = ?`,
+      club.id,
+    );
+    if (last?.rules_json) {
+      const lastRules = (JSON.parse(last.rules_json) as MoneyRule[]).map((r) =>
+        renamed.has(r.id) ? { ...r, id: renamed.get(r.id)! } : r,
+      );
+      await db.runAsync(
+        `UPDATE club_last_game SET rules_json = ? WHERE club_id = ?`,
+        JSON.stringify(lastRules),
+        club.id,
+      );
+    }
+    // Through `setClubRules`: it writes the club and queues every rule.
+    await setClubRules(club.id, rules);
+    sent += 1;
+  }
+  return sent;
+}
+
+/**
  * The host's money rules, written onto a club in a group another account
  * hosts — B154. Nothing is queued: they are the host's to change, and the
  * server would refuse them from this phone.
@@ -1267,6 +1304,21 @@ export async function importRoster(book: {
    * every pull, unless this phone holds a change to it that has not gone up —
    * then the phone's is the newer answer, as with the group's settings.
    */
+  /*
+   * B160: and whether they pay into the piggy bank, which now decides a figure
+   * (`withStandingExemptions`). It came down only for somebody new to this
+   * phone, so an answer changed on another phone never arrived.
+   */
+  for (const p of book.players) {
+    if (p.paysKitty === undefined || (await playerTermsQueued(p.id))) continue;
+    await db.runAsync(
+      `UPDATE club_member SET pays_kitty = ? WHERE club_id = ? AND id = ?`,
+      p.paysKitty ? 1 : 0,
+      clubId,
+      p.id,
+    );
+  }
+
   for (const p of book.players) {
     if (p.canOpenGames === undefined || (await playerOpensQueued(p.id))) continue;
     await db.runAsync(

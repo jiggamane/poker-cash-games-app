@@ -141,6 +141,7 @@ const CLUB: Record<string, string> = {
   addMember: 'player.upsert',
   renameMember: 'player.upsert',
   setPaysKitty: 'player.terms',
+  sendRulesWithServerIds: 'rule.upsert, through setClubRules — rules that never left the phone (B159)',
   setCanOpenGames: 'player.opens — only the host may send it (0038, B154)',
   takeBookRules: 'nothing: this is the pull writing the host’s rules onto a member’s club (B154)',
   removeMember: 'player.terms — removed_at, never a delete',
