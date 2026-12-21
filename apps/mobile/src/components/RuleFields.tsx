@@ -372,7 +372,8 @@ export function RuleFields({
               variant="preset"
               selected={rule.maxPerPlayer === undefined}
               onPress={() => onChange({ maxPerPlayer: undefined })}
-              style={styles.preset}
+              // B161: two words in a row of four — the widest of them.
+              style={styles.presetWide}
             />
             {[50, 100].map((v) => (
               <Button
@@ -687,6 +688,7 @@ const styles = StyleSheet.create({
 
   presets: { flexDirection: 'row', gap: 8 },
   preset: { flex: 1, height: 44, paddingHorizontal: 0 },
+  presetWide: { flex: 1.6, height: 44, paddingHorizontal: 6 },
   setBox: {
     flex: 1,
     height: 44,

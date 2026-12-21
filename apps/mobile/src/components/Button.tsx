@@ -148,7 +148,17 @@ export function Button({
         style,
       ]}
     >
-      <Text style={[styles.label, { color }]}>{label}</Text>
+      {/* B161: a preset is a share of a row the board fixed — "No ceiling",
+          "₾1,000" — so its label shrinks to fit on one line rather than being
+          cut at the edge (seen on the owner's phone, 21 Dec). */}
+      <Text
+        style={[styles.label, { color }]}
+        {...(variant === 'preset'
+          ? { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.7 }
+          : {})}
+      >
+        {label}
+      </Text>
     </Pressable>
   );
 }
