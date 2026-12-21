@@ -200,7 +200,7 @@ export function RuleFields({
   /** What the bill has cost so far. Zero before a night has begun. */
   spent: Money;
   /**
-   * B162 · WHO PAYS IN — the group's piggy bank only (rev 18, GR8: "piggy bank
+   * B161 · WHO PAYS IN — the group's piggy bank only (rev 18, GR8: "piggy bank
    * charge, who collects, who pays in"). Each person's *Pays into the piggy
    * bank* (GR5), shown and changed here too. Absent everywhere else.
    */
@@ -213,7 +213,7 @@ export function RuleFields({
   const t = useTheme();
   const isBill = rule.destination === 'bill';
   /*
-   * B162: THE PIGGY BANK IS A CUT OF WINNINGS. A share of each win, or a sum
+   * B161: THE PIGGY BANK IS A CUT OF WINNINGS. A share of each win, or a sum
    * the winners share — so it offers those two kinds and nothing else, and
    * never asks who is charged (the winners) or, for a share of each win, how a
    * total is split (there is none). The other four kinds, *Charged to* and
@@ -601,7 +601,7 @@ function Segment({
             style={[styles.segmentItem, on && { backgroundColor: t.text }]}
           >
             <Text
-              // B162: three labels to a row at phone width — shrink to fit, never wrap or cut.
+              // B161: three labels to a row at phone width — shrink to fit, never wrap or cut.
               numberOfLines={1}
               adjustsFontSizeToFit
               minimumFontScale={0.75}

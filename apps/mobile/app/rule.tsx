@@ -63,12 +63,12 @@ export default function RuleEditor() {
   const [edited, setEdited] = useState<MoneyRule | null>(null);
   const rule = edited ?? existing ?? blank;
   const [busy, setBusy] = useState(false);
-  /* B162: who pays into the group's piggy bank, as edited here, until Save. */
+  /* B161: who pays into the group's piggy bank, as edited here, until Save. */
   const [notPaying, setNotPaying] = useState<Set<string> | null>(null);
 
   const ledger = useMemo(() => (night === null ? null : resolveLedger(night.entries)), [night]);
 
-  /* B162: the group's own rule needs no night — its people are the roster. */
+  /* B161: the group's own rule needs no night — its people are the roster. */
   if (forClub ? club === null : night === null || ledger === null) {
     return <Sheet title="Rule">{null}</Sheet>;
   }
@@ -93,7 +93,7 @@ export default function RuleEditor() {
       if (forClub && club !== null) {
         const rest = club.rules.filter((r) => r.id !== saved.id);
         await setClubRules(club.id, [...rest, saved]);
-        // B162: and whoever was switched in or out of the piggy bank here.
+        // B161: and whoever was switched in or out of the piggy bank here.
         if (saved.destination === 'kitty' && notPaying !== null) {
           for (const m of club.members) {
             const pays = !notPaying.has(m.id);

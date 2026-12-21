@@ -231,7 +231,7 @@ Locked by   syncRows.test.ts "a night carries its rules", pull.test.ts "an
             supabase/test/25_night_rules.sql
 ```
 
-### B162 — the group's piggy bank rule offers six ways to charge and no way to say who pays in
+### B161 — the group's piggy bank rule offers six ways to charge and no way to say who pays in
 
 ```
 Screen      Settings → money rules → the piggy bank (O5, scope club)
