@@ -1,0 +1,119 @@
+# Send tonight's JavaScript to the TestFlight app over the air — no new build.
+#
+# WHY THIS EXISTS (21 December). The Expo account's free iOS builds for the month
+# ran out on the day of a game (`testflight.yml` failed: "used its iOS builds
+# from the Free plan this month"). A build installed from TestFlight carries
+# expo-updates, fetches JavaScript from `updates.url` on its channel
+# (`production` in eas.json), and opens only an update whose runtimeVersion
+# matches its own — `{ policy: 'appVersion' }` under EAS_PROJECT=build, so the
+# app version in app.json (0.1.0). An update does not use a build.
+#
+# ONLY SAFE WHILE NOTHING NATIVE HAS CHANGED since the installed build: no new
+# native module, no SDK move, no app.json plugin. JavaScript that calls native
+# code the build does not have crashes on open. Check
+# `git diff <build commit> -- apps/mobile/package.json apps/mobile/app.json
+# apps/mobile/app.config.js` is empty before running this.
+#
+# Manual, like the other two: it changes what every TestFlight phone loads on
+# its next cold start (open, close fully, open again).
+name: Update the TestFlight app over the air
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testflight
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      # Settings facts first, in ten seconds, before two minutes of npm ci.
+      - name: Check the settings are there
+        working-directory: .
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+        run: |
+          missing=""
+          if [ -z "$EXPO_TOKEN" ]; then missing="$missing secret:EXPO_TOKEN"; fi
+          if [ -z "$SUPABASE_URL" ]; then missing="$missing secret:EXPO_PUBLIC_SUPABASE_URL"; fi
+          if [ -z "$SUPABASE_KEY" ]; then missing="$missing secret:EXPO_PUBLIC_SUPABASE_ANON_KEY"; fi
+          if [ -n "$missing" ]; then
+            {
+              echo "## Nothing was built"
+              echo
+              echo "Missing or malformed in **Settings → Secrets and variables → Actions**:"
+              echo
+              for m in $missing; do echo "- \`$m\`"; done
+              echo
+              echo 'docs/testflight.md says where each one comes from.'
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::settings missing — see the run summary"
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+        working-directory: .
+
+      # The same gate as everything else that reaches a phone.
+      - run: npm run check
+        working-directory: .
+
+      # The builder never sees this runner's environment or .env, only the EAS
+      # environment named by the profile ("production" in eas.json). So the
+      # Supabase keys and the build stamp are written there before every build:
+      # a build without them installs and then refuses every request
+      # (docs/app-store-launch.md B1). Sensitive, not secret — Metro has to read
+      # them to inline them, and the anon key ships in the bundle regardless.
+      - name: Give the builder the Supabase keys and the build stamp
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EAS_PROJECT: build
+          SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+        run: |
+          set_var() {
+            npx eas-cli@latest env:set --non-interactive --environment production \
+              --visibility sensitive --name "$1" --value "$2"
+          }
+          set_var EXPO_PUBLIC_SUPABASE_URL "$SUPABASE_URL"
+          set_var EXPO_PUBLIC_SUPABASE_ANON_KEY "$SUPABASE_KEY"
+          for pair in $(node ../../scripts/build-stamp.mjs); do
+            set_var "${pair%%=*}" "${pair#*=}"
+          done
+
+      - name: Publish the update to the production channel
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EAS_PROJECT: build
+        run: |
+          set -o pipefail
+          npx eas-cli@latest update --channel production --environment production \
+            --platform ios --non-interactive \
+            --message "$(git log -1 --pretty=%s | cut -c1-200)" \
+            2>&1 | tee "$RUNNER_TEMP/update.log"
+          {
+            echo "## TestFlight app, updated over the air"
+            echo
+            echo 'Open the app, close it fully, open it again: the second start runs this.'
+            echo
+            echo '```'
+            tail -n 40 "$RUNNER_TEMP/update.log"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
