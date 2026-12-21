@@ -3949,3 +3949,25 @@ Name only). On a group that has never met the server it is still the *this is
 me* control, and its first tap now reads "Tap again: <name> is you on this
 phone" — COPY NOT DRAWN, mine, for review. "this is me" / "this is you" were
 already invented, flagged in `member.tsx`.
+
+## Tonight · the queue has stopped (B161, 21 December)
+
+A row above the dock on the phone recording the game, in N12's shape (count
+pill, a line, one word at the right), shown once anything this phone has
+recorded for the night has gone unsent for two minutes. Above N12's row when
+both show. N11's `N waiting` in the dock is unchanged.
+
+**⚠ COPY NOT DRAWN — a draft, for the owner:**
+
+| Where | String |
+| --- | --- |
+| the line | `changes not sent since 20:41` (`change` for one; the time dropped where it is not known) |
+| the word at the right | `Details` — opens Settings, where the account line gives the reason |
+
+Watched by: `unsent.test.ts` (when it shows and what it says),
+`outboxStore.unsent.test.ts`. **Not held by `check:ui`** — no check can make a
+queue two minutes old on a signed-in phone — **and not seen on a phone.**
+
+Decided here, not by a doc: it does not show on a phone with no account (that
+is *Saved on this phone*, which Settings says), and the count includes what the
+queue could never send (B162).

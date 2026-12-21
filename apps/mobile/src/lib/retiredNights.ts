@@ -37,7 +37,7 @@ export const RETIRED_NIGHT_TABLES = {
     'night',
   ],
   hold: ['night_hold', 'pass_notice'],
-  outbox: ['outbox_op', 'seq_high_water'],
+  outbox: ['outbox_op', 'seq_high_water', 'outbox_dropped'],
 } as const;
 
 const placeholders = RETIRED_NIGHT_IDS.map(() => '?').join(', ');

@@ -93,6 +93,52 @@ export const outbox = new SqliteOutboxStore();
  */
 const isUuid = leavesThePhone;
 
+/**
+ * THE ONE GATE — B162. May this operation be queued?
+ *
+ * There were fourteen copies of `if (!isUuid(…)) return;` below, and each one
+ * was two different decisions written as one line:
+ *
+ *   · THE SCOPE IS NOT THE SERVER'S — the sample night, a night from before ids
+ *     were uuids, a club the phone never minted a real id for. Nothing about it
+ *     ever leaves, by design (B56), and there is nothing to say: false, quietly.
+ *
+ *   · THE SCOPE IS REAL AND SOMETHING INSIDE IT IS NOT — a seat, a count, a
+ *     rule, a payment naming an id the server cannot take. That is a thing a
+ *     person recorded on a real night that will never arrive, and until now it
+ *     was thrown away without a trace: the rules of 12 and 15 December (B159),
+ *     every row about the seeded host seat (B132). It still cannot be queued —
+ *     one unsendable row stops its night — so it is WRITTEN DOWN instead
+ *     (`outbox_dropped`), counted on Tonight (B161) and in `syncStatus`.
+ *
+ * `sync.noSilentReturn.test.ts` holds this file to it: no queue function may
+ * test an id except through here.
+ */
+async function leaves(
+  kind: OutboxItem['kind'],
+  opId: string,
+  scopeId: string,
+  ids: Record<string, string> = {},
+): Promise<boolean> {
+  if (!isUuid(scopeId)) return false;
+  const bad = Object.entries(ids).filter(([, id]) => !isUuid(id));
+  if (bad.length === 0) return true;
+  await outbox.noteDropped({
+    id: opId,
+    sessionId: scopeId,
+    kind,
+    reason: `${bad.map(([what, id]) => `${what} ${id === '' ? '(none)' : id}`).join(', ')}: not an id the server takes`,
+  });
+  return false;
+}
+
+/**
+ * Removing something the server never had is not a drop: a rule that could not
+ * be sent was never there to delete. The one place an id is tested outside
+ * `leaves`, and named so that it cannot be mistaken for one of the fourteen.
+ */
+const wasNeverSent = (id: string): boolean => !isUuid(id);
+
 // ---------------------------------------------------------------------------
 // Queueing
 // ---------------------------------------------------------------------------
@@ -118,7 +164,7 @@ export async function queueSessionOpen(args: {
   tableName?: string | null;
 }): Promise<void> {
   const { sessionId, groupName } = args;
-  if (!isUuid(sessionId)) return;
+  if (!(await leaves('session.open', `session-open:${sessionId}`, sessionId))) return;
 
   await enqueueOp<SessionOpenPayload>(outbox, {
     id: `session-open:${sessionId}`,
@@ -150,7 +196,7 @@ export async function queuePlayer(
   groupName: string,
   player: { id: string; name: string; atTable: boolean },
 ): Promise<void> {
-  if (!isUuid(sessionId) || !isUuid(player.id)) return;
+  if (!(await leaves('player.upsert', `player:${player.id}`, sessionId, { player: player.id }))) return;
 
   await enqueueOp<PlayerPayload>(outbox, {
     id: `player:${player.id}`,
@@ -190,7 +236,7 @@ export async function queueRosterPlayer(
   groupName: string,
   player: { id: string; name: string },
 ): Promise<void> {
-  if (!isUuid(clubId) || !isUuid(player.id)) return;
+  if (!(await leaves('player.upsert', `player:${player.id}`, clubId, { player: player.id }))) return;
 
   await enqueueOp<PlayerPayload>(outbox, {
     id: `player:${player.id}`,
@@ -207,7 +253,7 @@ export async function queueRule(
 ): Promise<void> {
   /* B159: a collector the server cannot take is resolved when it is sent
      (`serverCollector`), not a reason to keep the rule on the phone for ever. */
-  if (!isUuid(sessionId) || !isUuid(rule.id)) return;
+  if (!(await leaves('rule.upsert', `rule:${rule.id}`, sessionId, { rule: rule.id }))) return;
 
   await enqueueOp<RulePayload>(outbox, {
     id: `rule:${rule.id}`,
@@ -222,7 +268,7 @@ export async function queueCount(
   playerId: PlayerId,
   amount: Money,
 ): Promise<void> {
-  if (!isUuid(sessionId) || !isUuid(playerId)) return;
+  if (!(await leaves('count.upsert', `count:${sessionId}:${playerId}`, sessionId, { player: playerId }))) return;
 
   await enqueueOp<CountPayload>(outbox, {
     // One per player per night: counting somebody twice replaces the first.
@@ -242,7 +288,14 @@ export async function queueCount(
  * REPLACES the pending write rather than racing it.
  */
 export async function queueCountCleared(sessionId: string, playerId: PlayerId): Promise<void> {
-  if (!isUuid(sessionId) || !isUuid(playerId)) return;
+  const countId = `count:${sessionId}:${playerId}`;
+  // A count that was never sent has nothing on the server to clear — and it is
+  // no longer a count that failed to arrive, either.
+  if (wasNeverSent(playerId)) {
+    await outbox.forgetDropped(countId);
+    return;
+  }
+  if (!(await leaves('count.delete', countId, sessionId))) return;
 
   await enqueueOp<{ sessionId: string; playerId: PlayerId }>(outbox, {
     id: `count:${sessionId}:${playerId}`,
@@ -273,7 +326,7 @@ export async function queueBook(args: {
   previousName?: string;
   book: BookPayload['book'];
 }): Promise<void> {
-  if (!isUuid(args.clubId)) return;
+  if (!(await leaves('book.upsert', `book:${args.clubId}`, args.clubId))) return;
 
   const id = `book:${args.clubId}`;
 
@@ -325,7 +378,7 @@ export async function bookSettingsQueued(clubId: string): Promise<boolean> {
  * never be marked finished with no result behind it.
  */
 export async function queueSessionPatch(patch: SessionPatchPayload): Promise<void> {
-  if (!isUuid(patch.sessionId)) return;
+  if (!(await leaves('session.patch', `session-patch:${patch.sessionId}`, patch.sessionId))) return;
 
   await enqueueOp<SessionPatchPayload>(outbox, {
     id: `session-patch:${patch.sessionId}`,
@@ -353,7 +406,7 @@ export async function queueSessionPatch(patch: SessionPatchPayload): Promise<voi
  * settlement. This is only ever the correction afterwards.
  */
 export async function queueSessionEnded(payload: SessionEndedPayload): Promise<void> {
-  if (!isUuid(payload.sessionId)) return;
+  if (!(await leaves('session.ended', `session-ended:${payload.sessionId}`, payload.sessionId))) return;
 
   await enqueueOp<SessionEndedPayload>(outbox, {
     id: `session-ended:${payload.sessionId}`,
@@ -365,7 +418,7 @@ export async function queueSessionEnded(payload: SessionEndedPayload): Promise<v
 
 /** Whether the host lets somebody open a game on their own — B154. */
 export async function queuePlayerOpens(clubId: string, opens: PlayerOpensPayload): Promise<void> {
-  if (!isUuid(clubId) || !isUuid(opens.playerId)) return;
+  if (!(await leaves('player.opens', `player-opens:${opens.playerId}`, clubId, { player: opens.playerId }))) return;
 
   await enqueueOp<PlayerOpensPayload>(outbox, {
     id: `player-opens:${opens.playerId}`,
@@ -390,7 +443,7 @@ export async function queuePlayerTerms(
   clubId: string,
   terms: PlayerTermsPayload,
 ): Promise<void> {
-  if (!isUuid(clubId) || !isUuid(terms.playerId)) return;
+  if (!(await leaves('player.terms', `player-terms:${terms.playerId}`, clubId, { player: terms.playerId }))) return;
 
   await enqueueOp<PlayerTermsPayload>(outbox, {
     id: `player-terms:${terms.playerId}`,
@@ -413,7 +466,7 @@ export async function queueRuleDelete(
   groupName: string,
   ruleId: string,
 ): Promise<void> {
-  if (!isUuid(scopeId) || !isUuid(ruleId)) return;
+  if (!(await leaves('rule.delete', `rule:${ruleId}`, scopeId)) || wasNeverSent(ruleId)) return;
 
   await enqueueOp<RuleDeletePayload & { groupName: string }>(outbox, {
     id: `rule:${ruleId}`,
@@ -425,10 +478,12 @@ export async function queueRuleDelete(
 
 /** A transfer paid, or a tick taken back. See `paymentRow` for why one kind. */
 export async function queuePayment(payload: PaymentPayload): Promise<void> {
+  const paymentId = `payment:${payload.sessionId}:${payload.fromPlayerId}:${payload.toPlayerId}`;
   if (
-    !isUuid(payload.sessionId) ||
-    !isUuid(payload.fromPlayerId) ||
-    !isUuid(payload.toPlayerId)
+    !(await leaves('payment.set', paymentId, payload.sessionId, {
+      from: payload.fromPlayerId,
+      to: payload.toPlayerId,
+    }))
   ) {
     return;
   }
@@ -442,7 +497,7 @@ export async function queuePayment(payload: PaymentPayload): Promise<void> {
 }
 
 export async function queueClose(payload: ClosePayload): Promise<void> {
-  if (!isUuid(payload.sessionId)) return;
+  if (!(await leaves('session.close', `close:${payload.sessionId}`, payload.sessionId))) return;
 
   await enqueueOp<ClosePayload>(outbox, {
     id: `close:${payload.sessionId}`,
@@ -1016,6 +1071,8 @@ async function sendClose(p: ClosePayload): Promise<void> {
 export interface SyncStatus {
   waiting: number;
   lastError: string | null;
+  /** Operations that could never be sent and were written down instead — B162. */
+  dropped: number;
 }
 
 export const syncStatus = (): Promise<SyncStatus> => outbox.status();
